@@ -1,11 +1,11 @@
 import { fal } from "@fal-ai/client";
-import { getErrorMessage } from "../errorMessage.ts";
+import { getErrorMessage } from "../../../../shared/errors/getErrorMessage.ts";
 import type {
   GenerateImageResult,
   ImageProviderClient,
   ParameterValue,
   ProviderExecutionRequest,
-} from "../../types/imageGeneration";
+} from "../../../../types/imageGeneration.ts";
 
 function getStringParameter(
   parameters: Record<string, ParameterValue>,
@@ -128,7 +128,7 @@ function parseFalLoras(
 
       if (!path) {
         throw new Error(
-          `LoRA entry ${index + 1} must include a valid \"path\" value.`,
+          `LoRA entry ${index + 1} must include a valid "path" value.`,
         );
       }
 
@@ -136,7 +136,7 @@ function parseFalLoras(
 
       if (isRecord(entry) && entry.scale !== undefined && scale === undefined) {
         throw new Error(
-          `LoRA entry ${index + 1} has an invalid \"scale\" value.`,
+          `LoRA entry ${index + 1} has an invalid "scale" value.`,
         );
       }
 

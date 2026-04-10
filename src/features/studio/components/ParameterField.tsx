@@ -2,17 +2,19 @@ import { Settings2 } from "lucide-react";
 import type {
   ModelParameterDefinition,
   ParameterValue,
-} from "../types/imageGeneration";
+} from "../../../types/imageGeneration.ts";
+
+interface ParameterFieldProps {
+  definition: ModelParameterDefinition;
+  value: ParameterValue;
+  onChange: (value: ParameterValue) => void;
+}
 
 export function ParameterField({
   definition,
   value,
   onChange,
-}: {
-  definition: ModelParameterDefinition;
-  value: ParameterValue;
-  onChange: (value: ParameterValue) => void;
-}) {
+}: ParameterFieldProps) {
   const isNumber = definition.type === "number";
   const hasRange =
     isNumber &&
@@ -20,7 +22,7 @@ export function ParameterField({
     typeof definition.max === "number";
 
   return (
-    <div className="space-y-3 rounded-xl border border-white/5 bg-white/[0.02] p-4 transition-colors focus-within:border-white/10 focus-within:bg-white/[0.04]">
+    <div className="space-y-3 rounded-xl border border-white/5 bg-white/2 p-4 transition-colors focus-within:border-white/10 focus-within:bg-white/4">
       <div className="flex items-center justify-between gap-4">
         <div className="space-y-0.5">
           <label className="text-[11px] font-semibold uppercase tracking-wider text-neutral-400">
@@ -45,7 +47,7 @@ export function ParameterField({
           <div className="relative">
             <select
               value={typeof value === "string" ? value : String(value ?? "")}
-              onChange={(e) => onChange(e.target.value)}
+              onChange={(event) => onChange(event.target.value)}
               className="w-full appearance-none rounded-lg border border-white/10 bg-neutral-950/50 px-3 py-2.5 text-sm text-neutral-200 outline-none transition-all hover:bg-neutral-900 focus:border-blue-500/50 focus:ring-1 focus:ring-blue-500/50"
             >
               {definition.options?.map((option) => (
@@ -73,7 +75,7 @@ export function ParameterField({
                 min={definition.min}
                 max={definition.max}
                 step={definition.step}
-                onChange={(e) => onChange(Number(e.target.value))}
+                onChange={(event) => onChange(Number(event.target.value))}
                 className="h-1.5 w-full cursor-pointer appearance-none rounded-full bg-white/10 accent-blue-500 outline-none"
               />
             ) : null}
@@ -87,8 +89,10 @@ export function ParameterField({
               min={definition.min}
               max={definition.max}
               step={definition.step}
-              onChange={(e) =>
-                onChange(e.target.value === "" ? "" : Number(e.target.value))
+              onChange={(event) =>
+                onChange(
+                  event.target.value === "" ? "" : Number(event.target.value),
+                )
               }
               className="w-full rounded-lg border border-white/10 bg-neutral-950/50 px-3 py-2.5 text-sm text-neutral-200 outline-none transition-all hover:bg-neutral-900 focus:border-blue-500/50 focus:ring-1 focus:ring-blue-500/50"
               placeholder={definition.placeholder}
@@ -102,7 +106,7 @@ export function ParameterField({
               value={typeof value === "string" ? value : String(value ?? "")}
               placeholder={definition.placeholder}
               rows={definition.rows ?? 4}
-              onChange={(e) => onChange(e.target.value)}
+              onChange={(event) => onChange(event.target.value)}
               className="w-full resize-y rounded-lg border border-white/10 bg-neutral-950/50 px-3 py-2.5 font-mono text-sm text-neutral-200 outline-none transition-all hover:bg-neutral-900 focus:border-blue-500/50 focus:ring-1 focus:ring-blue-500/50"
             />
           ) : (
@@ -110,7 +114,7 @@ export function ParameterField({
               type="text"
               value={typeof value === "string" ? value : String(value ?? "")}
               placeholder={definition.placeholder}
-              onChange={(e) => onChange(e.target.value)}
+              onChange={(event) => onChange(event.target.value)}
               className="w-full rounded-lg border border-white/10 bg-neutral-950/50 px-3 py-2.5 text-sm text-neutral-200 outline-none transition-all hover:bg-neutral-900 focus:border-blue-500/50 focus:ring-1 focus:ring-blue-500/50"
             />
           ))}
@@ -124,7 +128,7 @@ export function ParameterField({
               <input
                 type="checkbox"
                 checked={value === true}
-                onChange={(e) => onChange(e.target.checked)}
+                onChange={(event) => onChange(event.target.checked)}
                 className="peer sr-only"
               />
               <div className="peer h-5 w-9 rounded-full bg-white/10 after:absolute after:start-[2px] after:top-[2px] after:h-4 after:w-4 after:rounded-full after:border after:border-neutral-300 after:bg-white after:transition-all after:content-[''] peer-checked:bg-blue-500 peer-checked:after:translate-x-full peer-checked:after:border-white peer-focus:outline-none focus-within:ring-2 focus-within:ring-blue-500/50"></div>

@@ -1,17 +1,17 @@
-import { GoogleGenAI } from '@google/genai';
+import { GoogleGenAI } from "@google/genai";
 import type {
   GenerateImageResult,
   ImageProviderClient,
   ParameterValue,
   ProviderExecutionRequest,
-} from '../../types/imageGeneration';
+} from "../../../../types/imageGeneration.ts";
 
 function getStringParameter(
   parameters: Record<string, ParameterValue>,
   key: string,
 ): string | undefined {
   const value = parameters[key];
-  return typeof value === 'string' && value.trim() ? value : undefined;
+  return typeof value === "string" && value.trim() ? value : undefined;
 }
 
 function getBooleanParameter(
@@ -19,7 +19,7 @@ function getBooleanParameter(
   key: string,
 ): boolean | undefined {
   const value = parameters[key];
-  return typeof value === 'boolean' ? value : undefined;
+  return typeof value === "boolean" ? value : undefined;
 }
 
 function toInlineData(imageDataUrl: string) {
@@ -28,7 +28,7 @@ function toInlineData(imageDataUrl: string) {
   );
 
   if (!matches) {
-    throw new Error('Unsupported reference image format for Gemini.');
+    throw new Error("Unsupported reference image format for Gemini.");
   }
 
   return {
@@ -44,8 +44,7 @@ export class GeminiProviderClient implements ImageProviderClient {
     request: ProviderExecutionRequest,
   ): Promise<GenerateImageResult> {
     const ai = new GoogleGenAI({ apiKey: request.apiKey });
-
-    const parts: any[] = [];
+    const parts: Array<Record<string, unknown>> = [];
 
     for (const referenceImage of request.referenceImages) {
       parts.push(toInlineData(referenceImage));
@@ -53,15 +52,16 @@ export class GeminiProviderClient implements ImageProviderClient {
 
     parts.push({ text: request.prompt });
 
-    const config: any = {
+    const config: Record<string, unknown> = {
       responseModalities:
-        getStringParameter(request.parameters, 'responseMode') === 'image-and-text'
-          ? ['TEXT', 'IMAGE']
-          : ['IMAGE'],
+        getStringParameter(request.parameters, "responseMode") ===
+        "image-and-text"
+          ? ["TEXT", "IMAGE"]
+          : ["IMAGE"],
     };
 
-    const aspectRatio = getStringParameter(request.parameters, 'aspectRatio');
-    const imageSize = getStringParameter(request.parameters, 'imageSize');
+    const aspectRatio = getStringParameter(request.parameters, "aspectRatio");
+    const imageSize = getStringParameter(request.parameters, "imageSize");
 
     if (aspectRatio || imageSize) {
       config.imageConfig = {
@@ -70,8 +70,14 @@ export class GeminiProviderClient implements ImageProviderClient {
       };
     }
 
-    const thinkingLevel = getStringParameter(request.parameters, 'thinkingLevel');
-    const includeThoughts = getBooleanParameter(request.parameters, 'includeThoughts');
+    const thinkingLevel = getStringParameter(
+      request.parameters,
+      "thinkingLevel",
+    );
+    const includeThoughts = getBooleanParameter(
+      request.parameters,
+      "includeThoughts",
+    );
 
     if (thinkingLevel || includeThoughts !== undefined) {
       config.thinkingConfig = {
@@ -80,7 +86,7 @@ export class GeminiProviderClient implements ImageProviderClient {
       };
     }
 
-    if (getBooleanParameter(request.parameters, 'webSearchGrounding')) {
+    if (getBooleanParameter(request.parameters, "webSearchGrounding")) {
       config.tools = [{ googleSearch: {} }];
     }
 
@@ -93,8 +99,8 @@ export class GeminiProviderClient implements ImageProviderClient {
     const candidate = response.candidates?.[0];
     const responseParts = candidate?.content?.parts ?? [];
 
-    let imageUrl = '';
-    let text = '';
+    let imageUrl = "";
+    let text = "";
 
     for (const part of responseParts) {
       if (part.thought) {
@@ -112,7 +118,7 @@ export class GeminiProviderClient implements ImageProviderClient {
     }
 
     if (!imageUrl) {
-      throw new Error('Gemini returned no image output.');
+      throw new Error("Gemini returned no image output.");
     }
 
     return {

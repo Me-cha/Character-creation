@@ -1,4 +1,5 @@
 import { getErrorMessage } from "../../../shared/errors/getErrorMessage.ts";
+import { logDebug } from "../../../shared/logging/clientLogger.ts";
 import type {
   GenerateImageRequest,
   GenerationType,
@@ -71,6 +72,7 @@ export class StudioGenerationService {
   async generate(
     request: GenerateImageRequest,
   ): Promise<StudioGenerationOutcome> {
+    const startedAt = Date.now();
     const provider = providerCatalogRegistry.requireProvider(
       request.providerId,
     );
@@ -84,6 +86,15 @@ export class StudioGenerationService {
     );
 
     validateGenerationRequest(request, provider, model, generationType);
+
+    logDebug("studio.generation.start", {
+      generationType,
+      modelId: model.id,
+      parameters: request.parameters,
+      prompt: request.prompt,
+      providerId: provider.id,
+      referenceImages: request.referenceImages,
+    });
 
     try {
       const client = providerClientFactory.create(provider.id);
@@ -114,11 +125,35 @@ export class StudioGenerationService {
         createSavePayload(request, provider, model, generationType),
       );
 
+      logDebug("studio.generation.success", {
+        durationMs: Date.now() - startedAt,
+        generationType,
+        modelId: model.id,
+        outputDir,
+        providerId: provider.id,
+        result,
+      });
+
       return {
         historyItem,
         outputDir,
       };
     } catch (error) {
+      logDebug(
+        "studio.generation.error",
+        {
+          durationMs: Date.now() - startedAt,
+          error,
+          generationType,
+          modelId: model.id,
+          parameters: request.parameters,
+          prompt: request.prompt,
+          providerId: provider.id,
+          referenceImages: request.referenceImages,
+        },
+        "error",
+      );
+
       if (error instanceof StudioValidationError) {
         throw error;
       }

@@ -4,6 +4,7 @@ import type {
   ParameterValue,
   ProviderExecutionRequest,
 } from "../../../../types/imageGeneration.ts";
+import { createRequestLogger } from "../../../../shared/logging/clientLogger.ts";
 
 interface OpenAIImagePayload {
   background?: string;
@@ -56,23 +57,65 @@ async function postJson(
   endpoint: string,
   apiKey: string,
   body: Record<string, unknown>,
+  context: {
+    generationType: ProviderExecutionRequest["generationType"];
+    modelId: string;
+    providerId: ProviderExecutionRequest["provider"]["id"];
+  },
 ): Promise<OpenAIImagePayload> {
-  const response = await fetch(`https://api.openai.com/v1${endpoint}`, {
+  const requestLogger = createRequestLogger({
+    event: "provider.openai.request",
+    endpoint: `https://api.openai.com/v1${endpoint}`,
+    generationType: context.generationType,
     method: "POST",
-    headers: {
-      Authorization: `Bearer ${apiKey}`,
-      "Content-Type": "application/json",
+    modelId: context.modelId,
+    providerId: context.providerId,
+    request: {
+      body,
+      headers: {
+        Authorization: `Bearer ${apiKey}`,
+        "Content-Type": "application/json",
+      },
     },
-    body: JSON.stringify(body),
   });
+  let hasLoggedError = false;
 
-  const payload = await response.json();
+  try {
+    const response = await fetch(`https://api.openai.com/v1${endpoint}`, {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${apiKey}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify(body),
+    });
 
-  if (!response.ok) {
-    throw new Error(payload.error?.message || "OpenAI request failed.");
+    const payload = await response.json();
+
+    if (!response.ok) {
+      hasLoggedError = true;
+      requestLogger.error(payload, {
+        response: payload,
+        status: response.status,
+        statusText: response.statusText,
+      });
+      throw new Error(payload.error?.message || "OpenAI request failed.");
+    }
+
+    requestLogger.success({
+      response: payload,
+      status: response.status,
+      statusText: response.statusText,
+    });
+
+    return payload as OpenAIImagePayload;
+  } catch (error) {
+    if (!hasLoggedError) {
+      requestLogger.error(error);
+    }
+
+    throw error;
   }
-
-  return payload as OpenAIImagePayload;
 }
 
 export class OpenAIProviderClient implements ImageProviderClient {
@@ -109,9 +152,22 @@ export class OpenAIProviderClient implements ImageProviderClient {
           image_url: imageUrl,
         })),
         input_fidelity: getStringParameter(request.parameters, "inputFidelity"),
+      }, {
+        generationType: request.generationType,
+        modelId: request.model.id,
+        providerId: request.provider.id,
       });
     } else {
-      payload = await postJson("/images/generations", request.apiKey, baseBody);
+      payload = await postJson(
+        "/images/generations",
+        request.apiKey,
+        baseBody,
+        {
+          generationType: request.generationType,
+          modelId: request.model.id,
+          providerId: request.provider.id,
+        },
+      );
     }
 
     const firstImage = payload.data?.[0];

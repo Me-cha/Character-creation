@@ -1,5 +1,6 @@
 import { fal } from "@fal-ai/client";
 import { getErrorMessage } from "../../../../shared/errors/getErrorMessage.ts";
+import { createRequestLogger } from "../../../../shared/logging/clientLogger.ts";
 import type {
   GenerateImageResult,
   ImageProviderClient,
@@ -222,9 +223,30 @@ export class FalProviderClient implements ImageProviderClient {
         }
       }
 
-      const result = await fal.subscribe(request.model.id, {
-        input,
+      const requestLogger = createRequestLogger({
+        event: "provider.fal.subscribe",
+        endpoint: request.model.id,
+        generationType: request.generationType,
+        method: "SDK",
+        modelId: request.model.id,
+        providerId: request.provider.id,
+        request: {
+          input,
+        },
       });
+
+      let result;
+
+      try {
+        result = await fal.subscribe(request.model.id, {
+          input,
+        });
+      } catch (error) {
+        requestLogger.error(error);
+        throw error;
+      }
+
+      requestLogger.success({ result });
 
       const resultImageUrl = result.data?.images?.[0]?.url;
 

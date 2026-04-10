@@ -2,6 +2,7 @@ import { useCallback } from "react";
 import { useDropzone } from "react-dropzone";
 import { useShallow } from "zustand/react/shallow";
 import { getErrorMessage } from "../../../shared/errors/getErrorMessage.ts";
+import { logUiRuntime } from "../../../shared/logging/clientLogger.ts";
 import { useGenerateImageMutation } from "../api/useGenerateImageMutation.ts";
 import { providerCatalogRegistry } from "../services/providerCatalogRegistry.ts";
 import { createReferenceImages } from "../services/referenceImageService.ts";
@@ -81,19 +82,58 @@ export function useStudioController() {
     );
   const generateImageMutation = useGenerateImageMutation();
 
+  const reportUiError = (
+    event: string,
+    message: string,
+    details?: unknown,
+    level: "warn" | "error" = "error",
+  ) => {
+    studio.setError(message);
+    logUiRuntime(
+      event,
+      {
+        message,
+        providerId: provider.id,
+        modelId: model.id,
+        generationType: activeGenerationType,
+        ...((details && typeof details === "object" && !Array.isArray(details)
+          ? details
+          : details === undefined
+            ? {}
+            : { details }) as Record<string, unknown>),
+      },
+      level,
+    );
+  };
+
   const handleGenerate = async () => {
     if (!studio.prompt.trim()) {
-      studio.setError("Enter a prompt before generating.");
+      reportUiError(
+        "ui.generation.validation",
+        "Enter a prompt before generating.",
+        { validation: "missing-prompt" },
+        "warn",
+      );
       return;
     }
 
     if (requiresReferenceImage && studio.referenceImages.length === 0) {
-      studio.setError("Upload a reference image.");
+      reportUiError(
+        "ui.generation.validation",
+        "Upload a reference image.",
+        { validation: "missing-reference-image" },
+        "warn",
+      );
       return;
     }
 
     if (!resolvedApiKey.trim()) {
-      studio.setError(`Add a ${provider.label} API key.`);
+      reportUiError(
+        "ui.generation.validation",
+        `Add a ${provider.label} API key.`,
+        { validation: "missing-api-key" },
+        "warn",
+      );
       return;
     }
 
@@ -116,7 +156,11 @@ export function useStudioController() {
       studio.setResultImage(outcome.historyItem.imageUrl);
       studio.addHistoryItem(outcome.historyItem);
     } catch (error) {
-      studio.setError(getErrorMessage(error, "Failed to generate image."));
+      reportUiError(
+        "ui.generation.failed",
+        getErrorMessage(error, "Failed to generate image."),
+        { error },
+      );
     }
   };
 
@@ -137,7 +181,11 @@ export function useStudioController() {
         studio.addReferenceImages(nextImages);
         studio.clearError();
       } catch (error) {
-        studio.setError(getErrorMessage(error, "Failed to load image."));
+        reportUiError(
+          "ui.reference-images.failed",
+          getErrorMessage(error, "Failed to load image."),
+          { error, fileCount: filesToRead.length },
+        );
       }
     },
     [

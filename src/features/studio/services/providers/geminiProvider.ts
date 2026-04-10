@@ -1,4 +1,5 @@
 import { GoogleGenAI } from "@google/genai";
+import { createRequestLogger } from "../../../../shared/logging/clientLogger.ts";
 import type {
   GenerateImageResult,
   ImageProviderClient,
@@ -90,11 +91,33 @@ export class GeminiProviderClient implements ImageProviderClient {
       config.tools = [{ googleSearch: {} }];
     }
 
-    const response = await ai.models.generateContent({
-      model: request.model.id,
-      contents: { parts },
-      config,
+    const requestLogger = createRequestLogger({
+      event: "provider.gemini.generate-content",
+      endpoint: `google-genai:${request.model.id}`,
+      generationType: request.generationType,
+      method: "SDK",
+      modelId: request.model.id,
+      providerId: request.provider.id,
+      request: {
+        config,
+        contents: { parts },
+      },
     });
+
+    let response;
+
+    try {
+      response = await ai.models.generateContent({
+        model: request.model.id,
+        contents: { parts },
+        config,
+      });
+    } catch (error) {
+      requestLogger.error(error);
+      throw error;
+    }
+
+    requestLogger.success({ response });
 
     const candidate = response.candidates?.[0];
     const responseParts = candidate?.content?.parts ?? [];

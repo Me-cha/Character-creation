@@ -1,5 +1,6 @@
 import type { GenerationSavePayload } from "../types/studio.ts";
 import { StudioPersistenceError } from "./errors/studioErrors.ts";
+import { createRequestLogger, logDebug } from "../../../shared/logging/clientLogger.ts";
 
 interface SaveOutputResponse {
   error?: string;
@@ -11,28 +12,65 @@ export async function saveGenerationOutput(
   imageDataUrl: string,
   payload: GenerationSavePayload,
 ): Promise<string | undefined> {
-  const response = await fetch("/api/save-output", {
+  const requestLogger = createRequestLogger({
+    event: "local-api.save-output",
+    endpoint: "/api/save-output",
     method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify({
+    request: {
       imageDataUrl,
       payload,
-    }),
+    },
   });
+  let hasLoggedError = false;
 
-  const responseBody = (await response.json().catch(() => undefined)) as
-    | SaveOutputResponse
-    | undefined;
+  try {
+    const response = await fetch("/api/save-output", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        imageDataUrl,
+        payload,
+      }),
+    });
 
-  if (!response.ok) {
-    throw new StudioPersistenceError(
-      responseBody?.error || "Failed to save output locally.",
-    );
+    const responseBody = (await response.json().catch(() => undefined)) as
+      | SaveOutputResponse
+      | undefined;
+
+    if (!response.ok) {
+      hasLoggedError = true;
+      requestLogger.error(
+        new StudioPersistenceError(
+          responseBody?.error || "Failed to save output locally.",
+        ),
+        {
+          response: responseBody,
+          status: response.status,
+          statusText: response.statusText,
+        },
+      );
+      throw new StudioPersistenceError(
+        responseBody?.error || "Failed to save output locally.",
+      );
+    }
+
+    requestLogger.success({
+      outputDir: responseBody?.outputDir,
+      response: responseBody,
+      status: response.status,
+      statusText: response.statusText,
+    });
+
+    return responseBody?.outputDir;
+  } catch (error) {
+    if (!hasLoggedError) {
+      requestLogger.error(error);
+    }
+
+    throw error;
   }
-
-  return responseBody?.outputDir;
 }
 
 export async function saveGenerationOutputBestEffort(
@@ -42,7 +80,14 @@ export async function saveGenerationOutputBestEffort(
   try {
     return await saveGenerationOutput(imageDataUrl, payload);
   } catch (error) {
-    console.warn("Unable to persist generated output locally.", error);
+    logDebug(
+      "local-api.save-output.best-effort-failed",
+      {
+        error,
+        payload,
+      },
+      "warn",
+    );
     return undefined;
   }
 }

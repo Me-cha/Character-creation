@@ -3,6 +3,7 @@ import type {
   ModelParameterDefinition,
   ParameterValue,
 } from "../../../types/imageGeneration.ts";
+import { LoraListField } from "./LoraListField.tsx";
 import { ParameterField } from "./ParameterField.tsx";
 
 interface AdvancedConfigSectionProps {
@@ -18,6 +19,28 @@ export function AdvancedConfigSection({
   parameterValues,
   onParameterChange,
 }: AdvancedConfigSectionProps) {
+  const renderParameter = (parameter: ModelParameterDefinition) => {
+    if (parameter.key === "loras") {
+      return (
+        <LoraListField
+          key={parameter.key}
+          definition={parameter}
+          value={parameterValues[parameter.key]}
+          onChange={(value) => onParameterChange(parameter.key, value)}
+        />
+      );
+    }
+
+    return (
+      <ParameterField
+        key={parameter.key}
+        definition={parameter}
+        value={parameterValues[parameter.key]}
+        onChange={(value) => onParameterChange(parameter.key, value)}
+      />
+    );
+  };
+
   return (
     <section className="space-y-4">
       <div className="flex items-center gap-2.5">
@@ -29,16 +52,7 @@ export function AdvancedConfigSection({
         </h2>
       </div>
 
-      <div className="space-y-3">
-        {primaryParameters.map((parameter) => (
-          <ParameterField
-            key={parameter.key}
-            definition={parameter}
-            value={parameterValues[parameter.key]}
-            onChange={(value) => onParameterChange(parameter.key, value)}
-          />
-        ))}
-      </div>
+      <div className="space-y-3">{primaryParameters.map(renderParameter)}</div>
 
       {additionalParameters.length > 0 && (
         <details className="group rounded-xl border border-white/5 bg-white/1">
@@ -46,14 +60,7 @@ export function AdvancedConfigSection({
             Additional Options
           </summary>
           <div className="space-y-3 p-4 pt-0">
-            {additionalParameters.map((parameter) => (
-              <ParameterField
-                key={parameter.key}
-                definition={parameter}
-                value={parameterValues[parameter.key]}
-                onChange={(value) => onParameterChange(parameter.key, value)}
-              />
-            ))}
+            {additionalParameters.map(renderParameter)}
           </div>
         </details>
       )}

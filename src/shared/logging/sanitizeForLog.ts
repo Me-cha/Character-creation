@@ -71,7 +71,11 @@ function sanitizeForLogInternal(
   seen: WeakSet<object>,
   parentKey?: string,
 ): unknown {
-  if (value == null || typeof value === "number" || typeof value === "boolean") {
+  if (
+    value == null ||
+    typeof value === "number" ||
+    typeof value === "boolean"
+  ) {
     return value;
   }
 

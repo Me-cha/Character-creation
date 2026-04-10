@@ -1,0 +1,125 @@
+import { GoogleGenAI } from '@google/genai';
+import type {
+  GenerateImageResult,
+  ImageProviderClient,
+  ParameterValue,
+  ProviderExecutionRequest,
+} from '../../types/imageGeneration';
+
+function getStringParameter(
+  parameters: Record<string, ParameterValue>,
+  key: string,
+): string | undefined {
+  const value = parameters[key];
+  return typeof value === 'string' && value.trim() ? value : undefined;
+}
+
+function getBooleanParameter(
+  parameters: Record<string, ParameterValue>,
+  key: string,
+): boolean | undefined {
+  const value = parameters[key];
+  return typeof value === 'boolean' ? value : undefined;
+}
+
+function toInlineData(imageDataUrl: string) {
+  const matches = imageDataUrl.match(
+    /^data:([a-zA-Z0-9]+\/[a-zA-Z0-9+.-]+);base64,(.+)$/,
+  );
+
+  if (!matches) {
+    throw new Error('Unsupported reference image format for Gemini.');
+  }
+
+  return {
+    inlineData: {
+      mimeType: matches[1],
+      data: matches[2],
+    },
+  };
+}
+
+export class GeminiProviderClient implements ImageProviderClient {
+  async generate(
+    request: ProviderExecutionRequest,
+  ): Promise<GenerateImageResult> {
+    const ai = new GoogleGenAI({ apiKey: request.apiKey });
+
+    const parts: any[] = [];
+
+    for (const referenceImage of request.referenceImages) {
+      parts.push(toInlineData(referenceImage));
+    }
+
+    parts.push({ text: request.prompt });
+
+    const config: any = {
+      responseModalities:
+        getStringParameter(request.parameters, 'responseMode') === 'image-and-text'
+          ? ['TEXT', 'IMAGE']
+          : ['IMAGE'],
+    };
+
+    const aspectRatio = getStringParameter(request.parameters, 'aspectRatio');
+    const imageSize = getStringParameter(request.parameters, 'imageSize');
+
+    if (aspectRatio || imageSize) {
+      config.imageConfig = {
+        ...(aspectRatio ? { aspectRatio } : {}),
+        ...(imageSize ? { imageSize } : {}),
+      };
+    }
+
+    const thinkingLevel = getStringParameter(request.parameters, 'thinkingLevel');
+    const includeThoughts = getBooleanParameter(request.parameters, 'includeThoughts');
+
+    if (thinkingLevel || includeThoughts !== undefined) {
+      config.thinkingConfig = {
+        ...(thinkingLevel ? { thinkingLevel } : {}),
+        ...(includeThoughts !== undefined ? { includeThoughts } : {}),
+      };
+    }
+
+    if (getBooleanParameter(request.parameters, 'webSearchGrounding')) {
+      config.tools = [{ googleSearch: {} }];
+    }
+
+    const response = await ai.models.generateContent({
+      model: request.model.id,
+      contents: { parts },
+      config,
+    });
+
+    const candidate = response.candidates?.[0];
+    const responseParts = candidate?.content?.parts ?? [];
+
+    let imageUrl = '';
+    let text = '';
+
+    for (const part of responseParts) {
+      if (part.thought) {
+        continue;
+      }
+
+      if (part.inlineData) {
+        imageUrl = `data:${part.inlineData.mimeType};base64,${part.inlineData.data}`;
+        continue;
+      }
+
+      if (part.text) {
+        text += part.text;
+      }
+    }
+
+    if (!imageUrl) {
+      throw new Error('Gemini returned no image output.');
+    }
+
+    return {
+      imageUrl,
+      text: text || undefined,
+      providerId: request.provider.id,
+      modelId: request.model.id,
+    };
+  }
+}

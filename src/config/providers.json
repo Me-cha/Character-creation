@@ -1,0 +1,1047 @@
+{
+  "providers": [
+    {
+      "id": "gemini",
+      "label": "Gemini",
+      "description": "Google native image generation and editing.",
+      "apiKey": {
+        "label": "Gemini API Key",
+        "envKey": "VITE_GEMINI_API_KEY",
+        "storageKey": "character-creation.api-key.gemini",
+        "docsUrl": "https://ai.google.dev/gemini-api/docs/api-key"
+      },
+      "models": [
+        {
+          "id": "gemini-3.1-flash-image-preview",
+          "label": "Gemini 3.1 Flash Image Preview",
+          "description": "Fast image generation and editing with 512 to 4K output.",
+          "supportsGenerationTypes": ["text-to-image", "image-to-image"],
+          "defaultGenerationType": "text-to-image",
+          "imageInputs": {
+            "max": 4,
+            "requiredForTypes": ["image-to-image"]
+          },
+          "parameters": [
+            {
+              "key": "aspectRatio",
+              "label": "Aspect Ratio",
+              "type": "select",
+              "group": "size",
+              "defaultValue": "1:1",
+              "options": [
+                { "value": "1:1", "label": "1:1 Square" },
+                { "value": "3:4", "label": "3:4 Portrait" },
+                { "value": "4:3", "label": "4:3 Landscape" },
+                { "value": "9:16", "label": "9:16 Mobile" },
+                { "value": "16:9", "label": "16:9 Cinematic" },
+                { "value": "4:5", "label": "4:5 Feed" },
+                { "value": "5:4", "label": "5:4 Classic" },
+                { "value": "4:1", "label": "4:1 Panorama" },
+                { "value": "1:4", "label": "1:4 Tall" }
+              ]
+            },
+            {
+              "key": "imageSize",
+              "label": "Image Size",
+              "type": "select",
+              "group": "size",
+              "defaultValue": "1K",
+              "options": [
+                { "value": "512", "label": "512" },
+                { "value": "1K", "label": "1K" },
+                { "value": "2K", "label": "2K" },
+                { "value": "4K", "label": "4K" }
+              ]
+            },
+            {
+              "key": "responseMode",
+              "label": "Response Mode",
+              "type": "select",
+              "group": "quality",
+              "defaultValue": "image-only",
+              "options": [
+                { "value": "image-only", "label": "Image Only" },
+                { "value": "image-and-text", "label": "Image + Text" }
+              ]
+            },
+            {
+              "key": "thinkingLevel",
+              "label": "Thinking Level",
+              "type": "select",
+              "group": "additional",
+              "defaultValue": "minimal",
+              "options": [
+                { "value": "minimal", "label": "Minimal" },
+                { "value": "high", "label": "High" }
+              ]
+            },
+            {
+              "key": "includeThoughts",
+              "label": "Include Thoughts",
+              "type": "boolean",
+              "group": "additional",
+              "defaultValue": false,
+              "description": "Returns the model's visible reasoning text when available."
+            },
+            {
+              "key": "webSearchGrounding",
+              "label": "Enable Web Search Grounding",
+              "type": "boolean",
+              "group": "additional",
+              "defaultValue": false,
+              "description": "Lets Gemini use Google Search for current context."
+            }
+          ]
+        },
+        {
+          "id": "gemini-3-pro-image-preview",
+          "label": "Gemini 3 Pro Image Preview",
+          "description": "Higher fidelity Gemini image model for heavier prompts.",
+          "supportsGenerationTypes": ["text-to-image", "image-to-image"],
+          "defaultGenerationType": "text-to-image",
+          "imageInputs": {
+            "max": 4,
+            "requiredForTypes": ["image-to-image"]
+          },
+          "parameters": [
+            {
+              "key": "aspectRatio",
+              "label": "Aspect Ratio",
+              "type": "select",
+              "group": "size",
+              "defaultValue": "1:1",
+              "options": [
+                { "value": "1:1", "label": "1:1 Square" },
+                { "value": "3:4", "label": "3:4 Portrait" },
+                { "value": "4:3", "label": "4:3 Landscape" },
+                { "value": "9:16", "label": "9:16 Mobile" },
+                { "value": "16:9", "label": "16:9 Cinematic" },
+                { "value": "4:5", "label": "4:5 Feed" },
+                { "value": "5:4", "label": "5:4 Classic" }
+              ]
+            },
+            {
+              "key": "imageSize",
+              "label": "Image Size",
+              "type": "select",
+              "group": "size",
+              "defaultValue": "2K",
+              "options": [
+                { "value": "1K", "label": "1K" },
+                { "value": "2K", "label": "2K" },
+                { "value": "4K", "label": "4K" }
+              ]
+            },
+            {
+              "key": "responseMode",
+              "label": "Response Mode",
+              "type": "select",
+              "group": "quality",
+              "defaultValue": "image-only",
+              "options": [
+                { "value": "image-only", "label": "Image Only" },
+                { "value": "image-and-text", "label": "Image + Text" }
+              ]
+            },
+            {
+              "key": "webSearchGrounding",
+              "label": "Enable Web Search Grounding",
+              "type": "boolean",
+              "group": "additional",
+              "defaultValue": false
+            }
+          ]
+        },
+        {
+          "id": "gemini-2.5-flash-image",
+          "label": "Gemini 2.5 Flash Image",
+          "description": "Lower-latency Gemini image model.",
+          "supportsGenerationTypes": ["text-to-image", "image-to-image"],
+          "defaultGenerationType": "text-to-image",
+          "imageInputs": {
+            "max": 3,
+            "requiredForTypes": ["image-to-image"]
+          },
+          "parameters": [
+            {
+              "key": "aspectRatio",
+              "label": "Aspect Ratio",
+              "type": "select",
+              "group": "size",
+              "defaultValue": "1:1",
+              "options": [
+                { "value": "1:1", "label": "1:1 Square" },
+                { "value": "3:4", "label": "3:4 Portrait" },
+                { "value": "4:3", "label": "4:3 Landscape" },
+                { "value": "9:16", "label": "9:16 Mobile" },
+                { "value": "16:9", "label": "16:9 Cinematic" }
+              ]
+            },
+            {
+              "key": "responseMode",
+              "label": "Response Mode",
+              "type": "select",
+              "group": "quality",
+              "defaultValue": "image-only",
+              "options": [
+                { "value": "image-only", "label": "Image Only" },
+                { "value": "image-and-text", "label": "Image + Text" }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "openai",
+      "label": "OpenAI",
+      "description": "GPT Image generation and editing through the Images API.",
+      "apiKey": {
+        "label": "OpenAI API Key",
+        "envKey": "VITE_OPENAI_API_KEY",
+        "storageKey": "character-creation.api-key.openai",
+        "docsUrl": "https://platform.openai.com/api-keys"
+      },
+      "models": [
+        {
+          "id": "gpt-image-1.5",
+          "label": "GPT Image 1.5",
+          "description": "Highest fidelity GPT image model.",
+          "supportsGenerationTypes": ["text-to-image", "image-to-image"],
+          "defaultGenerationType": "text-to-image",
+          "imageInputs": {
+            "max": 4,
+            "requiredForTypes": ["image-to-image"]
+          },
+          "parameters": [
+            {
+              "key": "size",
+              "label": "Image Size",
+              "type": "select",
+              "group": "size",
+              "defaultValue": "1024x1024",
+              "options": [
+                { "value": "auto", "label": "Auto" },
+                { "value": "1024x1024", "label": "1024x1024" },
+                { "value": "1536x1024", "label": "1536x1024" },
+                { "value": "1024x1536", "label": "1024x1536" }
+              ]
+            },
+            {
+              "key": "quality",
+              "label": "Quality",
+              "type": "select",
+              "group": "quality",
+              "defaultValue": "high",
+              "options": [
+                { "value": "auto", "label": "Auto" },
+                { "value": "low", "label": "Low" },
+                { "value": "medium", "label": "Medium" },
+                { "value": "high", "label": "High" }
+              ]
+            },
+            {
+              "key": "outputFormat",
+              "label": "Output Format",
+              "type": "select",
+              "group": "quality",
+              "defaultValue": "png",
+              "options": [
+                { "value": "png", "label": "PNG" },
+                { "value": "jpeg", "label": "JPEG" },
+                { "value": "webp", "label": "WebP" }
+              ]
+            },
+            {
+              "key": "background",
+              "label": "Background",
+              "type": "select",
+              "group": "quality",
+              "defaultValue": "auto",
+              "options": [
+                { "value": "auto", "label": "Auto" },
+                { "value": "opaque", "label": "Opaque" },
+                { "value": "transparent", "label": "Transparent" }
+              ]
+            },
+            {
+              "key": "outputCompression",
+              "label": "Compression",
+              "type": "number",
+              "group": "additional",
+              "defaultValue": 100,
+              "min": 0,
+              "max": 100,
+              "step": 1,
+              "description": "Only used for JPEG and WebP output."
+            },
+            {
+              "key": "moderation",
+              "label": "Moderation",
+              "type": "select",
+              "group": "additional",
+              "defaultValue": "auto",
+              "options": [
+                { "value": "auto", "label": "Auto" },
+                { "value": "low", "label": "Low" }
+              ]
+            },
+            {
+              "key": "inputFidelity",
+              "label": "Input Fidelity",
+              "type": "select",
+              "group": "additional",
+              "defaultValue": "high",
+              "appliesTo": ["image-to-image"],
+              "options": [
+                { "value": "low", "label": "Low" },
+                { "value": "high", "label": "High" }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "gpt-image-1",
+          "label": "GPT Image 1",
+          "description": "Balanced quality and cost.",
+          "supportsGenerationTypes": ["text-to-image", "image-to-image"],
+          "defaultGenerationType": "text-to-image",
+          "imageInputs": {
+            "max": 4,
+            "requiredForTypes": ["image-to-image"]
+          },
+          "parameters": [
+            {
+              "key": "size",
+              "label": "Image Size",
+              "type": "select",
+              "group": "size",
+              "defaultValue": "1024x1024",
+              "options": [
+                { "value": "auto", "label": "Auto" },
+                { "value": "1024x1024", "label": "1024x1024" },
+                { "value": "1536x1024", "label": "1536x1024" },
+                { "value": "1024x1536", "label": "1024x1536" }
+              ]
+            },
+            {
+              "key": "quality",
+              "label": "Quality",
+              "type": "select",
+              "group": "quality",
+              "defaultValue": "medium",
+              "options": [
+                { "value": "auto", "label": "Auto" },
+                { "value": "low", "label": "Low" },
+                { "value": "medium", "label": "Medium" },
+                { "value": "high", "label": "High" }
+              ]
+            },
+            {
+              "key": "outputFormat",
+              "label": "Output Format",
+              "type": "select",
+              "group": "quality",
+              "defaultValue": "png",
+              "options": [
+                { "value": "png", "label": "PNG" },
+                { "value": "jpeg", "label": "JPEG" },
+                { "value": "webp", "label": "WebP" }
+              ]
+            },
+            {
+              "key": "background",
+              "label": "Background",
+              "type": "select",
+              "group": "quality",
+              "defaultValue": "auto",
+              "options": [
+                { "value": "auto", "label": "Auto" },
+                { "value": "opaque", "label": "Opaque" },
+                { "value": "transparent", "label": "Transparent" }
+              ]
+            },
+            {
+              "key": "outputCompression",
+              "label": "Compression",
+              "type": "number",
+              "group": "additional",
+              "defaultValue": 100,
+              "min": 0,
+              "max": 100,
+              "step": 1
+            },
+            {
+              "key": "moderation",
+              "label": "Moderation",
+              "type": "select",
+              "group": "additional",
+              "defaultValue": "auto",
+              "options": [
+                { "value": "auto", "label": "Auto" },
+                { "value": "low", "label": "Low" }
+              ]
+            },
+            {
+              "key": "inputFidelity",
+              "label": "Input Fidelity",
+              "type": "select",
+              "group": "additional",
+              "defaultValue": "high",
+              "appliesTo": ["image-to-image"],
+              "options": [
+                { "value": "low", "label": "Low" },
+                { "value": "high", "label": "High" }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "gpt-image-1-mini",
+          "label": "GPT Image 1 Mini",
+          "description": "Lower-cost GPT image model.",
+          "supportsGenerationTypes": ["text-to-image", "image-to-image"],
+          "defaultGenerationType": "text-to-image",
+          "imageInputs": {
+            "max": 4,
+            "requiredForTypes": ["image-to-image"]
+          },
+          "parameters": [
+            {
+              "key": "size",
+              "label": "Image Size",
+              "type": "select",
+              "group": "size",
+              "defaultValue": "1024x1024",
+              "options": [
+                { "value": "auto", "label": "Auto" },
+                { "value": "1024x1024", "label": "1024x1024" },
+                { "value": "1536x1024", "label": "1536x1024" },
+                { "value": "1024x1536", "label": "1024x1536" }
+              ]
+            },
+            {
+              "key": "quality",
+              "label": "Quality",
+              "type": "select",
+              "group": "quality",
+              "defaultValue": "medium",
+              "options": [
+                { "value": "auto", "label": "Auto" },
+                { "value": "low", "label": "Low" },
+                { "value": "medium", "label": "Medium" },
+                { "value": "high", "label": "High" }
+              ]
+            },
+            {
+              "key": "outputFormat",
+              "label": "Output Format",
+              "type": "select",
+              "group": "quality",
+              "defaultValue": "png",
+              "options": [
+                { "value": "png", "label": "PNG" },
+                { "value": "jpeg", "label": "JPEG" },
+                { "value": "webp", "label": "WebP" }
+              ]
+            },
+            {
+              "key": "background",
+              "label": "Background",
+              "type": "select",
+              "group": "quality",
+              "defaultValue": "auto",
+              "options": [
+                { "value": "auto", "label": "Auto" },
+                { "value": "opaque", "label": "Opaque" },
+                { "value": "transparent", "label": "Transparent" }
+              ]
+            },
+            {
+              "key": "outputCompression",
+              "label": "Compression",
+              "type": "number",
+              "group": "additional",
+              "defaultValue": 100,
+              "min": 0,
+              "max": 100,
+              "step": 1
+            },
+            {
+              "key": "moderation",
+              "label": "Moderation",
+              "type": "select",
+              "group": "additional",
+              "defaultValue": "auto",
+              "options": [
+                { "value": "auto", "label": "Auto" },
+                { "value": "low", "label": "Low" }
+              ]
+            },
+            {
+              "key": "inputFidelity",
+              "label": "Input Fidelity",
+              "type": "select",
+              "group": "additional",
+              "defaultValue": "high",
+              "appliesTo": ["image-to-image"],
+              "options": [
+                { "value": "low", "label": "Low" },
+                { "value": "high", "label": "High" }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "grok",
+      "label": "Grok",
+      "description": "xAI image generation through grok-imagine-image.",
+      "apiKey": {
+        "label": "xAI API Key",
+        "envKey": "VITE_XAI_API_KEY",
+        "storageKey": "character-creation.api-key.grok",
+        "docsUrl": "https://console.x.ai/"
+      },
+      "models": [
+        {
+          "id": "grok-imagine-image",
+          "label": "Grok Imagine Image",
+          "description": "xAI model for image generation and image edits.",
+          "supportsGenerationTypes": ["text-to-image", "image-to-image"],
+          "defaultGenerationType": "text-to-image",
+          "imageInputs": {
+            "max": 1,
+            "requiredForTypes": ["image-to-image"]
+          },
+          "parameters": [
+            {
+              "key": "aspectRatio",
+              "label": "Aspect Ratio",
+              "type": "select",
+              "group": "size",
+              "defaultValue": "1:1",
+              "options": [
+                { "value": "auto", "label": "Auto" },
+                { "value": "1:1", "label": "1:1 Square" },
+                { "value": "4:3", "label": "4:3 Landscape" },
+                { "value": "3:4", "label": "3:4 Portrait" },
+                { "value": "16:9", "label": "16:9 Cinematic" },
+                { "value": "9:16", "label": "9:16 Mobile" },
+                { "value": "3:2", "label": "3:2 Photo" },
+                { "value": "2:3", "label": "2:3 Portrait" }
+              ]
+            },
+            {
+              "key": "resolution",
+              "label": "Resolution",
+              "type": "select",
+              "group": "quality",
+              "defaultValue": "2k",
+              "options": [
+                { "value": "1k", "label": "1K" },
+                { "value": "2k", "label": "2K" }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fal",
+      "label": "fal",
+      "description": "fal model endpoints for Flux image generation and editing.",
+      "apiKey": {
+        "label": "fal API Key",
+        "envKey": "VITE_FAL_KEY",
+        "storageKey": "character-creation.api-key.fal",
+        "docsUrl": "https://fal.ai/dashboard/keys"
+      },
+      "models": [
+        {
+          "id": "fal-ai/flux/dev",
+          "label": "FLUX Dev",
+          "description": "Higher quality Flux model on fal.",
+          "supportsGenerationTypes": ["text-to-image"],
+          "defaultGenerationType": "text-to-image",
+          "imageInputs": {
+            "max": 0,
+            "requiredForTypes": []
+          },
+          "parameters": [
+            {
+              "key": "imageSize",
+              "label": "Image Size",
+              "type": "select",
+              "group": "size",
+              "defaultValue": "portrait_4_3",
+              "options": [
+                { "value": "square_hd", "label": "Square HD" },
+                { "value": "square", "label": "Square" },
+                { "value": "portrait_4_3", "label": "Portrait 4:3" },
+                { "value": "portrait_16_9", "label": "Portrait 16:9" },
+                { "value": "landscape_4_3", "label": "Landscape 4:3" },
+                { "value": "landscape_16_9", "label": "Landscape 16:9" }
+              ]
+            },
+            {
+              "key": "outputFormat",
+              "label": "Output Format",
+              "type": "select",
+              "group": "quality",
+              "defaultValue": "jpeg",
+              "options": [
+                { "value": "jpeg", "label": "JPEG" },
+                { "value": "png", "label": "PNG" }
+              ]
+            },
+            {
+              "key": "acceleration",
+              "label": "Acceleration",
+              "type": "select",
+              "group": "quality",
+              "defaultValue": "none",
+              "options": [
+                { "value": "none", "label": "None" },
+                { "value": "regular", "label": "Regular" },
+                { "value": "high", "label": "High" }
+              ]
+            },
+            {
+              "key": "numInferenceSteps",
+              "label": "Inference Steps",
+              "type": "number",
+              "group": "additional",
+              "defaultValue": 28,
+              "min": 1,
+              "max": 50,
+              "step": 1
+            },
+            {
+              "key": "guidanceScale",
+              "label": "Guidance Scale",
+              "type": "number",
+              "group": "additional",
+              "defaultValue": 3.5,
+              "min": 0,
+              "max": 20,
+              "step": 0.1
+            },
+            {
+              "key": "enableSafetyChecker",
+              "label": "Safety Checker",
+              "type": "boolean",
+              "group": "additional",
+              "defaultValue": true
+            },
+            {
+              "key": "syncMode",
+              "label": "Sync Mode",
+              "description": "Return the generated media directly instead of only storing it in fal request history.",
+              "type": "boolean",
+              "group": "additional",
+              "defaultValue": true
+            },
+            {
+              "key": "seed",
+              "label": "Seed",
+              "type": "text",
+              "group": "additional",
+              "defaultValue": "",
+              "placeholder": "Optional integer seed"
+            }
+          ]
+        },
+        {
+          "id": "rundiffusion-fal/juggernaut-flux-lora",
+          "label": "Juggernaut Flux LoRA",
+          "description": "RunDiffusion Juggernaut Flux with enhanced realism and LoRA support.",
+          "supportsGenerationTypes": ["text-to-image"],
+          "defaultGenerationType": "text-to-image",
+          "imageInputs": {
+            "max": 0,
+            "requiredForTypes": []
+          },
+          "parameters": [
+            {
+              "key": "imageSize",
+              "label": "Image Size",
+              "type": "select",
+              "group": "size",
+              "defaultValue": "landscape_4_3",
+              "options": [
+                { "value": "square_hd", "label": "Square HD" },
+                { "value": "square", "label": "Square" },
+                { "value": "portrait_4_3", "label": "Portrait 4:3" },
+                { "value": "portrait_16_9", "label": "Portrait 16:9" },
+                { "value": "landscape_4_3", "label": "Landscape 4:3" },
+                { "value": "landscape_16_9", "label": "Landscape 16:9" }
+              ]
+            },
+            {
+              "key": "outputFormat",
+              "label": "Output Format",
+              "type": "select",
+              "group": "quality",
+              "defaultValue": "jpeg",
+              "options": [
+                { "value": "jpeg", "label": "JPEG" },
+                { "value": "png", "label": "PNG" }
+              ]
+            },
+            {
+              "key": "loras",
+              "label": "LoRAs",
+              "description": "Optional JSON array of LoRA objects with path and optional scale.",
+              "type": "text",
+              "multiline": true,
+              "rows": 4,
+              "group": "additional",
+              "defaultValue": "",
+              "placeholder": "[{\"path\":\"https://.../lora.safetensors\",\"scale\":1}]"
+            },
+            {
+              "key": "numInferenceSteps",
+              "label": "Inference Steps",
+              "type": "number",
+              "group": "additional",
+              "defaultValue": 28,
+              "min": 1,
+              "max": 50,
+              "step": 1
+            },
+            {
+              "key": "guidanceScale",
+              "label": "Guidance Scale",
+              "type": "number",
+              "group": "additional",
+              "defaultValue": 3.5,
+              "min": 0,
+              "max": 20,
+              "step": 0.1
+            },
+            {
+              "key": "enableSafetyChecker",
+              "label": "Safety Checker",
+              "type": "boolean",
+              "group": "additional",
+              "defaultValue": true
+            },
+            {
+              "key": "syncMode",
+              "label": "Sync Mode",
+              "description": "Return the generated media directly instead of only storing it in fal request history.",
+              "type": "boolean",
+              "group": "additional",
+              "defaultValue": true
+            },
+            {
+              "key": "seed",
+              "label": "Seed",
+              "type": "text",
+              "group": "additional",
+              "defaultValue": "",
+              "placeholder": "Optional integer seed"
+            }
+          ]
+        },
+        {
+          "id": "fal-ai/flux/dev/image-to-image",
+          "label": "FLUX Dev Image-to-Image",
+          "description": "fal FLUX Dev endpoint for transforming an uploaded source image.",
+          "supportsGenerationTypes": ["image-to-image"],
+          "defaultGenerationType": "image-to-image",
+          "imageInputs": {
+            "max": 1,
+            "requiredForTypes": ["image-to-image"]
+          },
+          "parameters": [
+            {
+              "key": "strength",
+              "label": "Image Strength",
+              "description": "How strongly the source image should influence the result.",
+              "type": "number",
+              "group": "quality",
+              "defaultValue": 0.95,
+              "min": 0,
+              "max": 1,
+              "step": 0.01
+            },
+            {
+              "key": "outputFormat",
+              "label": "Output Format",
+              "type": "select",
+              "group": "quality",
+              "defaultValue": "jpeg",
+              "options": [
+                { "value": "jpeg", "label": "JPEG" },
+                { "value": "png", "label": "PNG" }
+              ]
+            },
+            {
+              "key": "acceleration",
+              "label": "Acceleration",
+              "type": "select",
+              "group": "quality",
+              "defaultValue": "none",
+              "options": [
+                { "value": "none", "label": "None" },
+                { "value": "regular", "label": "Regular" },
+                { "value": "high", "label": "High" }
+              ]
+            },
+            {
+              "key": "numInferenceSteps",
+              "label": "Inference Steps",
+              "type": "number",
+              "group": "additional",
+              "defaultValue": 40,
+              "min": 1,
+              "step": 1
+            },
+            {
+              "key": "guidanceScale",
+              "label": "Guidance Scale",
+              "type": "number",
+              "group": "additional",
+              "defaultValue": 3.5,
+              "min": 0,
+              "max": 20,
+              "step": 0.1
+            },
+            {
+              "key": "enableSafetyChecker",
+              "label": "Safety Checker",
+              "type": "boolean",
+              "group": "additional",
+              "defaultValue": false
+            },
+            {
+              "key": "syncMode",
+              "label": "Sync Mode",
+              "description": "Return the generated media directly instead of only storing it in fal request history.",
+              "type": "boolean",
+              "group": "additional",
+              "defaultValue": false
+            },
+            {
+              "key": "seed",
+              "label": "Seed",
+              "type": "text",
+              "group": "additional",
+              "defaultValue": "",
+              "placeholder": "Optional integer seed"
+            }
+          ]
+        },
+        {
+          "id": "fal-ai/flux-kontext-lora",
+          "label": "FLUX Kontext LoRA",
+          "description": "Black Forest Labs Kontext image editing with stronger identity preservation and LoRA support.",
+          "supportsGenerationTypes": ["image-to-image"],
+          "defaultGenerationType": "image-to-image",
+          "imageInputs": {
+            "max": 1,
+            "requiredForTypes": ["image-to-image"]
+          },
+          "parameters": [
+            {
+              "key": "resolutionMode",
+              "label": "Resolution Mode",
+              "description": "How Kontext chooses the edited image resolution.",
+              "type": "select",
+              "group": "size",
+              "defaultValue": "match_input",
+              "options": [
+                { "value": "auto", "label": "Auto" },
+                { "value": "match_input", "label": "Match Input" },
+                { "value": "1:1", "label": "1:1 Square" },
+                { "value": "16:9", "label": "16:9 Cinematic" },
+                { "value": "21:9", "label": "21:9 Ultrawide" },
+                { "value": "3:2", "label": "3:2 Photo" },
+                { "value": "2:3", "label": "2:3 Portrait" },
+                { "value": "4:5", "label": "4:5 Feed" },
+                { "value": "5:4", "label": "5:4 Classic" },
+                { "value": "3:4", "label": "3:4 Portrait" },
+                { "value": "4:3", "label": "4:3 Landscape" },
+                { "value": "9:16", "label": "9:16 Mobile" },
+                { "value": "9:21", "label": "9:21 Tall" }
+              ]
+            },
+            {
+              "key": "outputFormat",
+              "label": "Output Format",
+              "type": "select",
+              "group": "quality",
+              "defaultValue": "png",
+              "options": [
+                { "value": "jpeg", "label": "JPEG" },
+                { "value": "png", "label": "PNG" }
+              ]
+            },
+            {
+              "key": "acceleration",
+              "label": "Acceleration",
+              "type": "select",
+              "group": "quality",
+              "defaultValue": "none",
+              "options": [
+                { "value": "none", "label": "None" },
+                { "value": "regular", "label": "Regular" },
+                { "value": "high", "label": "High" }
+              ]
+            },
+            {
+              "key": "loras",
+              "label": "LoRAs",
+              "description": "Optional JSON array of LoRA objects with path and optional scale.",
+              "type": "text",
+              "multiline": true,
+              "rows": 4,
+              "group": "additional",
+              "defaultValue": "",
+              "placeholder": "[{\"path\":\"https://.../character-lora.safetensors\",\"scale\":1}]"
+            },
+            {
+              "key": "numInferenceSteps",
+              "label": "Inference Steps",
+              "type": "number",
+              "group": "additional",
+              "defaultValue": 30,
+              "min": 1,
+              "step": 1
+            },
+            {
+              "key": "guidanceScale",
+              "label": "Guidance Scale",
+              "type": "number",
+              "group": "additional",
+              "defaultValue": 2.5,
+              "min": 0,
+              "max": 20,
+              "step": 0.1
+            },
+            {
+              "key": "enableSafetyChecker",
+              "label": "Safety Checker",
+              "type": "boolean",
+              "group": "additional",
+              "defaultValue": true
+            },
+            {
+              "key": "syncMode",
+              "label": "Sync Mode",
+              "description": "Return the generated media directly instead of only storing it in fal request history.",
+              "type": "boolean",
+              "group": "additional",
+              "defaultValue": true
+            },
+            {
+              "key": "seed",
+              "label": "Seed",
+              "type": "text",
+              "group": "additional",
+              "defaultValue": "",
+              "placeholder": "Optional integer seed"
+            }
+          ]
+        },
+        {
+          "id": "fal-ai/flux/schnell",
+          "label": "FLUX Schnell",
+          "description": "Fast Flux model on fal.",
+          "supportsGenerationTypes": ["text-to-image"],
+          "defaultGenerationType": "text-to-image",
+          "imageInputs": {
+            "max": 0,
+            "requiredForTypes": []
+          },
+          "parameters": [
+            {
+              "key": "imageSize",
+              "label": "Image Size",
+              "type": "select",
+              "group": "size",
+              "defaultValue": "landscape_4_3",
+              "options": [
+                { "value": "square_hd", "label": "Square HD" },
+                { "value": "square", "label": "Square" },
+                { "value": "portrait_4_3", "label": "Portrait 4:3" },
+                { "value": "portrait_16_9", "label": "Portrait 16:9" },
+                { "value": "landscape_4_3", "label": "Landscape 4:3" },
+                { "value": "landscape_16_9", "label": "Landscape 16:9" }
+              ]
+            },
+            {
+              "key": "outputFormat",
+              "label": "Output Format",
+              "type": "select",
+              "group": "quality",
+              "defaultValue": "jpeg",
+              "options": [
+                { "value": "jpeg", "label": "JPEG" },
+                { "value": "png", "label": "PNG" }
+              ]
+            },
+            {
+              "key": "acceleration",
+              "label": "Acceleration",
+              "type": "select",
+              "group": "quality",
+              "defaultValue": "high",
+              "options": [
+                { "value": "none", "label": "None" },
+                { "value": "regular", "label": "Regular" },
+                { "value": "high", "label": "High" }
+              ]
+            },
+            {
+              "key": "numInferenceSteps",
+              "label": "Inference Steps",
+              "type": "number",
+              "group": "additional",
+              "defaultValue": 4,
+              "min": 1,
+              "max": 12,
+              "step": 1
+            },
+            {
+              "key": "guidanceScale",
+              "label": "Guidance Scale",
+              "type": "number",
+              "group": "additional",
+              "defaultValue": 3.5,
+              "min": 0,
+              "max": 20,
+              "step": 0.1
+            },
+            {
+              "key": "enableSafetyChecker",
+              "label": "Safety Checker",
+              "type": "boolean",
+              "group": "additional",
+              "defaultValue": true
+            },
+            {
+              "key": "syncMode",
+              "label": "Sync Mode",
+              "description": "Return the generated media directly instead of only storing it in fal request history.",
+              "type": "boolean",
+              "group": "additional",
+              "defaultValue": false
+            },
+            {
+              "key": "seed",
+              "label": "Seed",
+              "type": "text",
+              "group": "additional",
+              "defaultValue": "",
+              "placeholder": "Optional integer seed"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

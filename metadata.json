@@ -1,5 +1,5 @@
 {
-  "name": "Myra AI Studio",
-  "description": "Create and edit high-quality images of characters using Gemini 3.1 Flash Image.",
+  "name": "AI Persona Studio",
+  "description": "Create and edit high-quality images of characters using consistent AI models.",
   "requestFramePermissions": []
 }

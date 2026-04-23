@@ -1,4 +1,6 @@
 import type {
+  GenerationArtifact,
+  GenerationArtifactKind,
   GenerationType,
   ParameterValue,
   ProviderId,
@@ -15,7 +17,7 @@ export interface ReferenceImage {
 export interface HistoryItem {
   id: string;
   prompt: string;
-  imageUrl: string;
+  artifact: GenerationArtifact;
   providerId: ProviderId;
   providerLabel: string;
   modelId: string;
@@ -34,18 +36,21 @@ export interface GenerationSavePayload {
   modelLabel: string;
   generationType: GenerationType;
   parameters: Record<string, ParameterValue>;
+  outputCount: number;
+  outputKinds: GenerationArtifactKind[];
   timestamp: string;
 }
 
 export interface StudioPersistedState {
   prompt: string;
+  negativePrompt?: string;
   providerId: ProviderId;
   modelId: string;
   generationType: GenerationType;
   parameterValues: Record<string, ParameterValue>;
   apiKeys: Partial<Record<ProviderId, string>>;
   referenceImages: ReferenceImage[];
-  resultImage: string | null;
+  resultArtifact: GenerationArtifact | null;
   history: HistoryItem[];
   showByok: boolean;
   showHistory: boolean;

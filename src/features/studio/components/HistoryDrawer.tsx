@@ -5,7 +5,7 @@ import type { HistoryItem } from "../types/studio.ts";
 interface HistoryDrawerProps {
   showHistory: boolean;
   history: HistoryItem[];
-  onSelect: (imageUrl: string) => void;
+  onSelect: (artifact: HistoryItem["artifact"]) => void;
 }
 
 export function HistoryDrawer({
@@ -38,26 +38,40 @@ export function HistoryDrawer({
                     No generations yet
                   </p>
                   <p className="mt-1 text-[10px] text-neutral-600">
-                    Your generated images will appear here
+                    Your generated images and videos will appear here
                   </p>
                 </div>
               ) : (
                 history.map((item) => (
                   <button
                     key={item.id}
-                    onClick={() => onSelect(item.imageUrl)}
+                    onClick={() => onSelect(item.artifact)}
                     className="group relative w-full overflow-hidden rounded-xl border border-white/10 bg-black transition-all hover:border-blue-500/30 hover:ring-1 hover:ring-blue-500/20 focus:outline-none"
                   >
                     <div className="aspect-square w-full overflow-hidden">
-                      <img
-                        src={item.imageUrl}
-                        alt={item.prompt}
-                        className="h-full w-full object-cover transition-transform group-hover:scale-105"
-                      />
+                      {item.artifact.kind === "video" ? (
+                        <video
+                          src={item.artifact.url}
+                          poster={item.artifact.thumbnailUrl}
+                          muted
+                          playsInline
+                          preload="metadata"
+                          className="h-full w-full object-cover transition-transform group-hover:scale-105"
+                        />
+                      ) : (
+                        <img
+                          src={item.artifact.thumbnailUrl ?? item.artifact.url}
+                          alt={item.prompt}
+                          className="h-full w-full object-cover transition-transform group-hover:scale-105"
+                        />
+                      )}
                     </div>
                     <div className="absolute inset-0 flex flex-col justify-end bg-linear-to-t from-black/80 via-transparent to-transparent p-3 opacity-0 transition-opacity group-hover:opacity-100">
                       <span className="text-[10px] font-bold uppercase text-blue-400">
                         {item.modelLabel}
+                      </span>
+                      <span className="mt-0.5 text-[9px] font-bold uppercase tracking-wider text-neutral-300">
+                        {item.artifact.kind}
                       </span>
                       <span className="mt-0.5 truncate text-[10px] text-neutral-400">
                         {item.prompt.slice(0, 60)}...

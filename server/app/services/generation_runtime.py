@@ -1,0 +1,229 @@
+"""Orchestrates a single generation: validate, dispatch, persist outputs + Mongo record."""
+from __future__ import annotations
+
+import base64
+import logging
+import time
+import uuid
+from datetime import datetime
+from pathlib import Path
+from typing import Any
+
+import httpx
+
+from ..clients.base import GenerationRequestCtx, GenerationResult
+from ..clients.fal import falClient
+from ..clients.gemini import geminiClient
+from ..clients.openai_images import openaiImageClient
+from ..config import get_settings
+from ..db.mongo import get_db
+from ..models.common import Artifact, now_utc
+from ..models.generation import GenerateRequest, GenerateResponse
+from ..providers.catalog import (
+    find_model,
+    find_provider,
+    load_image_catalog,
+    load_video_catalog,
+)
+
+logger = logging.getLogger(__name__)
+
+
+class ValidationError(Exception):
+    pass
+
+
+class ProviderError(Exception):
+    pass
+
+
+def _catalog_for(service: str) -> dict[str, Any]:
+    return load_video_catalog() if service == "video" else load_image_catalog()
+
+
+def _select_client(provider_id: str):
+    if provider_id == "fal":
+        return falClient
+    if provider_id == "gemini":
+        return geminiClient
+    if provider_id == "openai":
+        return openaiImageClient
+    if provider_id == "grok":
+        # Grok image routed through fal or xAI REST. We fall back to fal if the
+        # model id is a fal path; otherwise we'd need an xAI adapter.
+        return falClient
+    raise ProviderError(f"No client registered for provider '{provider_id}'")
+
+
+def _validate(req: GenerateRequest, provider: dict, model: dict) -> None:
+    if not req.prompt.strip():
+        raise ValidationError("Enter a prompt before generating.")
+    if req.generationType not in model.get("supportsGenerationTypes", []):
+        raise ValidationError(f"{model['label']} does not support {req.generationType}.")
+    image_inputs = model.get("imageInputs") or {}
+    required = image_inputs.get("requiredForTypes", [])
+    if req.generationType in required and not req.referenceImages:
+        raise ValidationError(f"Upload a reference image for {req.generationType}.")
+
+
+async def execute_generation(req: GenerateRequest) -> GenerateResponse:
+    started = time.perf_counter()
+    settings = get_settings()
+
+    catalog = _catalog_for(req.service)
+    provider = find_provider(catalog, req.providerId)
+    model = find_model(provider, req.modelId)
+    _validate(req, provider, model)
+
+    api_key = req.apiKeyOverride or settings.provider_api_key(provider["id"])
+    if not api_key:
+        raise ValidationError(f"Missing API key for {provider['label']}.")
+
+    ctx = GenerationRequestCtx(
+        provider=provider,
+        model=model,
+        generation_type=req.generationType,
+        prompt=req.prompt.strip(),
+        negative_prompt=(req.negativePrompt or None),
+        reference_images=req.referenceImages,
+        parameters=req.parameters,
+        api_key=api_key,
+    )
+
+    client = _select_client(provider["id"])
+    try:
+        result: GenerationResult = await client.generate(ctx)
+    except ValidationError:
+        raise
+    except Exception as exc:  # noqa: BLE001
+        logger.exception("Generation failed")
+        raise ProviderError(str(exc)) from exc
+
+    if not result.artifacts:
+        raise ProviderError("Provider returned no output.")
+
+    output_dir = _persist_outputs(req, provider, model, result.artifacts)
+    duration_ms = int((time.perf_counter() - started) * 1000)
+
+    doc = {
+        "service": req.service,
+        "providerId": provider["id"],
+        "providerLabel": provider["label"],
+        "modelId": model["id"],
+        "modelLabel": model["label"],
+        "generationType": req.generationType,
+        "prompt": ctx.prompt,
+        "negativePrompt": ctx.negative_prompt,
+        "parameters": req.parameters,
+        "referenceImages": _summarise_refs(req.referenceImages),
+        "artifacts": [a.model_dump() for a in result.artifacts],
+        "status": "succeeded",
+        "durationMs": duration_ms,
+        "characterId": req.characterId,
+        "shotId": req.shotId,
+        "outputDir": str(output_dir) if output_dir else None,
+        "createdAt": now_utc(),
+    }
+
+    doc_id = await _save_record(doc)
+
+    return GenerateResponse(
+        id=doc_id,
+        artifacts=result.artifacts,
+        revisedPrompt=result.revised_prompt,
+        text=result.text,
+        outputDir=str(output_dir) if output_dir else None,
+        durationMs=duration_ms,
+    )
+
+
+async def _save_record(doc: dict) -> str:
+    db = get_db()
+    if db is None:
+        return uuid.uuid4().hex
+    res = await db.generations.insert_one(doc)
+    return str(res.inserted_id)
+
+
+def _persist_outputs(
+    req: GenerateRequest,
+    provider: dict,
+    model: dict,
+    artifacts: list[Artifact],
+) -> Path | None:
+    settings = get_settings()
+    stamp = datetime.utcnow().strftime("%Y-%m-%d_%H-%M-%S-%f")[:-3]
+    target = settings.output_dir / stamp
+    target.mkdir(parents=True, exist_ok=True)
+
+    payload = {
+        "prompt": req.prompt,
+        "provider": provider["id"],
+        "providerLabel": provider["label"],
+        "model": model["id"],
+        "modelLabel": model["label"],
+        "generationType": req.generationType,
+        "parameters": req.parameters,
+        "outputCount": len(artifacts),
+        "outputKinds": [a.kind for a in artifacts],
+        "timestamp": datetime.utcnow().isoformat() + "Z",
+    }
+    (target / "payload.json").write_text(_json(payload), encoding="utf-8")
+
+    # Best-effort: download remote URLs and write to disk; data URLs decoded.
+    for i, artifact in enumerate(artifacts):
+        try:
+            suffix = _suffix_for(artifact)
+            path = target / f"output_{i + 1}{suffix}"
+            if artifact.url.startswith("data:"):
+                _write_data_url(artifact.url, path)
+            else:
+                _download_sync(artifact.url, path)
+            artifact.localPath = str(path)
+        except Exception as exc:  # noqa: BLE001
+            logger.warning("Failed to persist artifact %s: %s", artifact.url, exc)
+    return target
+
+
+def _suffix_for(artifact: Artifact) -> str:
+    mime = artifact.mimeType or ""
+    if "mp4" in mime or artifact.kind == "video":
+        return ".mp4"
+    if "webp" in mime:
+        return ".webp"
+    if "jpeg" in mime or "jpg" in mime:
+        return ".jpg"
+    return ".png"
+
+
+def _write_data_url(data_url: str, path: Path) -> None:
+    header, body = data_url.split(",", 1)
+    raw = base64.b64decode(body)
+    path.write_bytes(raw)
+
+
+def _download_sync(url: str, path: Path) -> None:
+    with httpx.Client(timeout=120) as client:
+        with client.stream("GET", url) as resp:
+            resp.raise_for_status()
+            with path.open("wb") as fh:
+                for chunk in resp.iter_bytes(chunk_size=65536):
+                    fh.write(chunk)
+
+
+def _summarise_refs(refs: list[str]) -> list[str]:
+    # Strip data URL bodies from stored record to keep docs small.
+    out = []
+    for r in refs:
+        if r.startswith("data:"):
+            header = r.split(",", 1)[0]
+            out.append(f"{header},<stripped>")
+        else:
+            out.append(r)
+    return out
+
+
+def _json(payload: dict) -> str:
+    import json
+
+    return json.dumps(payload, indent=2, default=str)

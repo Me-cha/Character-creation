@@ -1,30 +1,53 @@
-import { useCallback } from "react";
+import { useCallback, useEffect } from "react";
 import { useDropzone } from "react-dropzone";
 import { useShallow } from "zustand/react/shallow";
+import type {
+  GenerationArtifact,
+  ProviderId,
+} from "../../../types/imageGeneration.ts";
 import { getErrorMessage } from "../../../shared/errors/getErrorMessage.ts";
 import { logUiRuntime } from "../../../shared/logging/clientLogger.ts";
-import { useGenerateImageMutation } from "../api/useGenerateImageMutation.ts";
-import { providerCatalogRegistry } from "../services/providerCatalogRegistry.ts";
+import { useGenerateMediaMutation } from "../api/useGenerateMediaMutation.ts";
+import {
+  imageProviderCatalogRegistry,
+  videoProviderCatalogRegistry,
+  type ProviderCatalogRegistry,
+} from "../services/providerCatalogRegistry.ts";
 import { createReferenceImages } from "../services/referenceImageService.ts";
-import { useStudioStore } from "../store/studioStore.ts";
-import type { ApiKeySource } from "../types/studio.ts";
+import {
+  useStudioStoreFor,
+  type StudioServiceMode,
+} from "../store/studioStores.ts";
 
-export function useStudioController() {
-  const studio = useStudioStore(
+export type { StudioServiceMode };
+
+function getRegistryForService(
+  mode: StudioServiceMode,
+): ProviderCatalogRegistry {
+  return mode === "video"
+    ? videoProviderCatalogRegistry
+    : imageProviderCatalogRegistry;
+}
+
+export function useStudioController(serviceMode: StudioServiceMode) {
+  const useStore = useStudioStoreFor(serviceMode);
+  const studio = useStore(
     useShallow((state) => ({
       prompt: state.prompt,
+      negativePrompt: state.negativePrompt,
       providerId: state.providerId,
       modelId: state.modelId,
       generationType: state.generationType,
       parameterValues: state.parameterValues,
       apiKeys: state.apiKeys,
       referenceImages: state.referenceImages,
-      resultImage: state.resultImage,
+      resultArtifact: state.resultArtifact,
       history: state.history,
       error: state.error,
       showByok: state.showByok,
       showHistory: state.showHistory,
       setPrompt: state.setPrompt,
+      setNegativePrompt: state.setNegativePrompt,
       selectProvider: state.selectProvider,
       selectModel: state.selectModel,
       selectGenerationType: state.selectGenerationType,
@@ -34,8 +57,9 @@ export function useStudioController() {
       addReferenceImages: state.addReferenceImages,
       removeReferenceImage: state.removeReferenceImage,
       clearReferenceImages: state.clearReferenceImages,
-      setResultImage: state.setResultImage,
+      setResultArtifact: state.setResultArtifact,
       addHistoryItem: state.addHistoryItem,
+      addHistoryItems: state.addHistoryItems,
       selectHistoryItem: state.selectHistoryItem,
       setError: state.setError,
       clearError: state.clearError,
@@ -44,43 +68,74 @@ export function useStudioController() {
       toggleHistory: state.toggleHistory,
     })),
   );
+  const registry = getRegistryForService(serviceMode);
+  const expectedArtifactKind = serviceMode === "video" ? "video" : "image";
+  const providers = registry.listProviders();
+  const defaultProvider = registry.getDefaultProvider();
+
+  useEffect(() => {
+    const configuredProvider = registry.getProviderById(studio.providerId);
+    if (!configuredProvider) {
+      studio.selectProvider(defaultProvider.id);
+      return;
+    }
+    const configuredModel = registry.getModelById(
+      configuredProvider,
+      studio.modelId,
+    );
+    if (!configuredModel) {
+      studio.selectModel(configuredProvider.models[0].id);
+      return;
+    }
+    const normalized = registry.resolveGenerationType(
+      configuredModel,
+      studio.generationType,
+    );
+    if (normalized !== studio.generationType) {
+      studio.selectGenerationType(normalized);
+    }
+  }, [
+    defaultProvider.id,
+    registry,
+    studio.generationType,
+    studio.modelId,
+    studio.providerId,
+    studio.selectGenerationType,
+    studio.selectModel,
+    studio.selectProvider,
+  ]);
 
   const provider =
-    providerCatalogRegistry.getProviderById(studio.providerId) ??
-    providerCatalogRegistry.getDefaultProvider();
+    registry.getProviderById(studio.providerId) ?? defaultProvider;
   const model =
-    providerCatalogRegistry.getModelById(provider, studio.modelId) ??
-    provider.models[0];
-  const activeGenerationType = providerCatalogRegistry.resolveGenerationType(
+    registry.getModelById(provider, studio.modelId) ?? provider.models[0];
+  const activeGenerationType = registry.resolveGenerationType(
     model,
     studio.generationType,
   );
-  const visibleParameters = providerCatalogRegistry.getVisibleParameters(
+  const visibleParameters = registry.getVisibleParameters(
     model,
     activeGenerationType,
   );
   const primaryParameters = visibleParameters.filter(
-    (parameter) => parameter.group !== "additional",
+    (p) => p.group !== "additional",
   );
   const additionalParameters = visibleParameters.filter(
-    (parameter) => parameter.group === "additional",
+    (p) => p.group === "additional",
   );
-  const envApiKey = providerCatalogRegistry.getProviderEnvApiKey(provider);
-  const browserApiKey = studio.apiKeys[provider.id]?.trim() ?? "";
-  const resolvedApiKey = browserApiKey || envApiKey;
-  const apiKeySource: ApiKeySource = browserApiKey
-    ? "browser"
-    : envApiKey
-      ? "env"
-      : "missing";
-  const canUploadReferenceImages =
-    activeGenerationType === "image-to-image" && model.imageInputs.max > 0;
-  const requiresReferenceImage =
-    providerCatalogRegistry.isReferenceImageRequired(
-      model,
-      activeGenerationType,
-    );
-  const generateImageMutation = useGenerateImageMutation();
+  const canUploadReferenceImages = model.imageInputs.max > 0;
+  const requiresReferenceImage = registry.isReferenceImageRequired(
+    model,
+    activeGenerationType,
+  );
+  const generateImageMutation = useGenerateMediaMutation();
+  const history = studio.history.filter(
+    (item) => item.artifact.kind === expectedArtifactKind,
+  );
+  const resultArtifact =
+    studio.resultArtifact?.kind === expectedArtifactKind
+      ? studio.resultArtifact
+      : null;
 
   const reportUiError = (
     event: string,
@@ -116,7 +171,6 @@ export function useStudioController() {
       );
       return;
     }
-
     if (requiresReferenceImage && studio.referenceImages.length === 0) {
       reportUiError(
         "ui.generation.validation",
@@ -127,18 +181,8 @@ export function useStudioController() {
       return;
     }
 
-    if (!resolvedApiKey.trim()) {
-      reportUiError(
-        "ui.generation.validation",
-        `Add a ${provider.label} API key.`,
-        { validation: "missing-api-key" },
-        "warn",
-      );
-      return;
-    }
-
     studio.clearError();
-    studio.setResultImage(null);
+    studio.setResultArtifact(null);
 
     try {
       const outcome = await generateImageMutation.mutateAsync({
@@ -146,19 +190,27 @@ export function useStudioController() {
         modelId: model.id,
         generationType: activeGenerationType,
         prompt: studio.prompt.trim(),
-        apiKey: resolvedApiKey.trim(),
+        apiKey: studio.apiKeys[provider.id]?.trim() || undefined,
         referenceImages: canUploadReferenceImages
           ? studio.referenceImages.map((image) => image.dataUrl)
           : [],
         parameters: studio.parameterValues,
       });
 
-      studio.setResultImage(outcome.historyItem.imageUrl);
-      studio.addHistoryItem(outcome.historyItem);
+      const primary = outcome.historyItems[0];
+      if (!primary)
+        throw new Error("Generation completed without a media result.");
+
+      studio.setResultArtifact(primary.artifact);
+      if (outcome.historyItems.length === 1) {
+        studio.addHistoryItem(primary);
+      } else {
+        studio.addHistoryItems(outcome.historyItems);
+      }
     } catch (error) {
       reportUiError(
         "ui.generation.failed",
-        getErrorMessage(error, "Failed to generate image."),
+        getErrorMessage(error, "Failed to generate media."),
         { error },
       );
     }
@@ -171,10 +223,7 @@ export function useStudioController() {
         0,
       );
       const filesToRead = acceptedFiles.slice(0, availableSlots);
-
-      if (filesToRead.length === 0) {
-        return;
-      }
+      if (filesToRead.length === 0) return;
 
       try {
         const nextImages = await createReferenceImages(filesToRead);
@@ -205,30 +254,64 @@ export function useStudioController() {
     maxFiles: model.imageInputs.max > 0 ? model.imageInputs.max : 1,
   });
 
-  const downloadImage = (url: string, name: string) => {
+  const getDownloadExtension = (artifact: GenerationArtifact): string => {
+    const mime = artifact.mimeType?.split(";")[0]?.trim().toLowerCase();
+    switch (mime) {
+      case "image/jpeg":
+        return "jpg";
+      case "image/webp":
+        return "webp";
+      case "image/gif":
+        return "gif";
+      case "image/avif":
+        return "avif";
+      case "video/mp4":
+        return "mp4";
+      case "video/webm":
+        return "webm";
+      case "video/quicktime":
+        return "mov";
+    }
+    try {
+      const pathname = new URL(artifact.url).pathname;
+      const ext = pathname.split(".").pop()?.toLowerCase();
+      if (ext) return ext;
+    } catch {
+      const ext = artifact.url
+        .split(/[?#]/, 1)[0]
+        ?.split(".")
+        .pop()
+        ?.toLowerCase();
+      if (ext && ext !== artifact.url.toLowerCase()) return ext;
+    }
+    return artifact.kind === "video" ? "mp4" : "png";
+  };
+
+  const downloadArtifact = (artifact: GenerationArtifact, name: string) => {
     const link = document.createElement("a");
-    link.href = url;
-    link.download = `${name}.png`;
+    link.href = artifact.url;
+    link.download = `${name}.${getDownloadExtension(artifact)}`;
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
   };
 
   return {
+    providers,
     provider,
     model,
     activeGenerationType,
     visibleParameters,
     primaryParameters,
     additionalParameters,
-    resolvedApiKey,
-    apiKeySource,
     canUploadReferenceImages,
     requiresReferenceImage,
+    history,
+    resultArtifact,
     isGenerating: generateImageMutation.isPending,
     dropzone,
     handleGenerate,
-    downloadImage,
+    downloadArtifact,
     ...studio,
   };
 }

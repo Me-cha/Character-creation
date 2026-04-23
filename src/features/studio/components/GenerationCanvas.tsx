@@ -1,7 +1,9 @@
 import { AnimatePresence, motion } from "motion/react";
+import type { GenerationArtifact } from "../../../types/imageGeneration.ts";
 import {
   AlertCircle,
   Download,
+  Film,
   Image as ImageIcon,
   Sparkles,
 } from "lucide-react";
@@ -10,7 +12,7 @@ interface GenerationCanvasProps {
   providerLabel: string;
   modelLabel: string;
   isGenerating: boolean;
-  resultImage: string | null;
+  resultArtifact: GenerationArtifact | null;
   error: string | null;
   onDownload: () => void;
 }
@@ -19,10 +21,12 @@ export function GenerationCanvas({
   providerLabel,
   modelLabel,
   isGenerating,
-  resultImage,
+  resultArtifact,
   error,
   onDownload,
 }: GenerationCanvasProps) {
+  const resultPreviewUrl = resultArtifact?.thumbnailUrl ?? resultArtifact?.url;
+
   return (
     <div className="relative flex flex-1 items-center justify-center overflow-auto px-6 pb-52 pt-6 no-scrollbar">
       <div className="absolute inset-0 bg-[linear-gradient(rgba(255,255,255,0.015)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,0.015)_1px,transparent_1px)] bg-size-[32px_32px] opacity-40 pointer-events-none" />
@@ -46,14 +50,14 @@ export function GenerationCanvas({
               </div>
               <h3 className="relative text-xl font-bold tracking-tight text-white">
                 <span className="bg-clip-text text-transparent bg-linear-to-r from-blue-400 to-purple-400">
-                  Synthesizing Visuals
+                  Synthesizing Media
                 </span>
               </h3>
               <p className="mt-2 font-mono text-sm font-medium uppercase tracking-wide text-neutral-500">
                 {providerLabel} :: {modelLabel}
               </p>
             </motion.div>
-          ) : resultImage ? (
+          ) : resultArtifact ? (
             <motion.div
               key="result"
               initial={{ opacity: 0, scale: 0.95 }}
@@ -62,11 +66,21 @@ export function GenerationCanvas({
             >
               <div className="absolute -inset-4 rounded-[3rem] bg-linear-to-r from-blue-500 to-purple-600 opacity-20 blur-3xl transition-opacity group-hover:opacity-30" />
               <div className="relative isolate rounded-3xl bg-[#1A1A1E] p-2 shadow-2xl ring-1 ring-white/10">
-                <img
-                  src={resultImage}
-                  alt="Generated"
-                  className="max-h-[80vh] max-w-full rounded-2xl object-contain"
-                />
+                {resultArtifact.kind === "video" ? (
+                  <video
+                    src={resultArtifact.url}
+                    poster={resultArtifact.thumbnailUrl}
+                    controls
+                    playsInline
+                    className="max-h-[80vh] max-w-full rounded-2xl object-contain"
+                  />
+                ) : (
+                  <img
+                    src={resultPreviewUrl}
+                    alt="Generated"
+                    className="max-h-[80vh] max-w-full rounded-2xl object-contain"
+                  />
+                )}
               </div>
 
               <div className="absolute bottom-6 flex translate-y-4 gap-2 opacity-0 transition-all duration-300 group-hover:translate-y-0 group-hover:opacity-100">
@@ -103,14 +117,17 @@ export function GenerationCanvas({
               className="flex flex-col items-center text-center opacity-40 mix-blend-screen"
             >
               <div className="mb-6 rounded-3xl bg-neutral-900/50 p-6 ring-1 ring-white/10">
-                <ImageIcon className="h-12 w-12 text-neutral-600" />
+                <div className="flex items-center gap-3 text-neutral-600">
+                  <ImageIcon className="h-10 w-10" />
+                  <Film className="h-10 w-10" />
+                </div>
               </div>
               <p className="text-xl font-bold tracking-tight text-neutral-300">
-                Canvas Awaits
+                Media Bay Awaits
               </p>
               <p className="mt-2 max-w-sm text-sm text-neutral-500">
-                Formulate your prompt, define parameters, and initialize
-                synthesis on the {providerLabel} cluster.
+                Formulate your prompt, define parameters, and generate images or
+                video on the {providerLabel} cluster.
               </p>
             </motion.div>
           )}

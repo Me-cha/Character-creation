@@ -1,0 +1,56 @@
+from __future__ import annotations
+
+from typing import Any, Literal
+
+from pydantic import BaseModel, Field
+
+from .common import Timestamped
+
+
+class CharacterInput(BaseModel):
+    name: str
+    triggerWord: str
+    concept: str
+    visualStyle: str
+    referenceImageCount: int = 0
+    targetAspectRatio: str = "3:4"
+    mustInclude: list[str] = Field(default_factory=list)
+    avoid: list[str] = Field(default_factory=list)
+    preferredBaseModel: str = "fal-ai/flux-lora-fast-training"
+    loraKind: Literal["image", "video"] = "image"
+    notes: str | None = None
+
+
+class DatasetShot(BaseModel):
+    id: str
+    category: str
+    label: str
+    framing: str
+    intent: str
+    basePrompt: str
+    enhancedPrompt: str | None = None
+
+
+class CharacterDatasetPlan(BaseModel):
+    characterName: str
+    triggerWord: str
+    targetAspectRatio: str
+    shots: list[DatasetShot]
+
+
+class CharacterTrainingPlan(BaseModel):
+    baseModel: str
+    triggerWord: str
+    captionStrategy: str
+    recommendedRepeats: int
+    recommendedResolution: str
+    notes: list[str]
+
+
+class CharacterRecord(Timestamped):
+    input: CharacterInput
+    datasetPlan: CharacterDatasetPlan
+    trainingPlan: CharacterTrainingPlan
+    # computed workspace paths
+    characterDir: str | None = None
+    datasetDir: str | None = None

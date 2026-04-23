@@ -47,15 +47,16 @@ function sanitizeError(
   depth: number,
   seen: WeakSet<object>,
 ): Record<string, unknown> {
+  const errorRecord = error as unknown as Record<string, unknown>;
   const result: Record<string, unknown> = {
     name: error.name,
     message: error.message,
     stack: error.stack,
   };
 
-  for (const key of Object.keys(error as Record<string, unknown>)) {
+  for (const key of Object.keys(errorRecord)) {
     result[key] = sanitizeForLogInternal(
-      (error as Record<string, unknown>)[key],
+      errorRecord[key],
       depth + 1,
       seen,
       key,

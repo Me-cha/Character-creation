@@ -1,4 +1,8 @@
-import providerCatalogJson from "../../../config/providers.json";
+import {
+  imageProviderCatalog,
+  mediaProviderCatalog,
+  videoProviderCatalog,
+} from "../../../config/providers/index.ts";
 import type {
   GenerationType,
   ModelParameterDefinition,
@@ -10,11 +14,11 @@ import type {
 } from "../../../types/imageGeneration.ts";
 import { StudioConfigurationError } from "./errors/studioErrors.ts";
 
-const providerCatalog = providerCatalogJson as ProviderCatalog;
-
 export const generationTypeLabels: Record<GenerationType, string> = {
   "text-to-image": "Text to Image",
   "image-to-image": "Image to Image",
+  "image-to-video": "Image to Video",
+  "text-to-video": "Text to Video",
 };
 
 function getDefaultParameterValue(
@@ -35,7 +39,10 @@ function getDefaultParameterValue(
 }
 
 export class ProviderCatalogRegistry {
-  constructor(private readonly catalog: ProviderCatalog) {}
+  constructor(
+    private readonly catalog: ProviderCatalog,
+    private readonly domainLabel = "media",
+  ) {}
 
   listProviders(): ProviderDefinition[] {
     return this.catalog.providers;
@@ -46,7 +53,7 @@ export class ProviderCatalogRegistry {
 
     if (!provider) {
       throw new StudioConfigurationError(
-        "No image generation providers are configured.",
+        `No ${this.domainLabel} generation providers are configured.`,
       );
     }
 
@@ -137,6 +144,17 @@ export class ProviderCatalogRegistry {
   }
 }
 
+export const imageProviderCatalogRegistry = new ProviderCatalogRegistry(
+  imageProviderCatalog,
+  "image",
+);
+
+export const videoProviderCatalogRegistry = new ProviderCatalogRegistry(
+  videoProviderCatalog,
+  "video",
+);
+
 export const providerCatalogRegistry = new ProviderCatalogRegistry(
-  providerCatalog,
+  mediaProviderCatalog,
+  "media",
 );

@@ -1,0 +1,1812 @@
+{
+  "providers": [
+    {
+      "id": "fal",
+      "label": "fal",
+      "description": "fal model endpoints for Flux image generation, editing, and hosted video generation.",
+      "apiKey": {
+        "label": "fal API Key",
+        "envKey": "VITE_FAL_KEY",
+        "storageKey": "character-creation.api-key.fal",
+        "docsUrl": "https://fal.ai/dashboard/keys"
+      },
+      "models": [
+        {
+          "id": "fal-ai/wan-pro/image-to-video",
+          "label": "Wan Pro Image-to-Video",
+          "description": "Wan 2.1 Pro converts a single source image into a 1080p motion clip.",
+          "supportsGenerationTypes": [
+            "image-to-video"
+          ],
+          "defaultGenerationType": "image-to-video",
+          "imageInputs": {
+            "max": 1,
+            "requiredForTypes": [
+              "image-to-video"
+            ]
+          },
+          "parameters": [
+            {
+              "key": "enableSafetyChecker",
+              "label": "Safety Checker",
+              "type": "boolean",
+              "group": "additional",
+              "defaultValue": true
+            },
+            {
+              "key": "seed",
+              "label": "Seed",
+              "type": "text",
+              "group": "additional",
+              "defaultValue": "",
+              "placeholder": "Optional integer seed"
+            },
+            {
+              "key": "aspectRatio",
+              "label": "Aspect Ratio",
+              "type": "select",
+              "group": "size",
+              "defaultValue": "auto",
+              "options": [
+                {
+                  "value": "auto",
+                  "label": "Auto"
+                },
+                {
+                  "value": "16:9",
+                  "label": "16:9 Widescreen"
+                },
+                {
+                  "value": "9:16",
+                  "label": "9:16 Portrait"
+                },
+                {
+                  "value": "1:1",
+                  "label": "1:1 Square"
+                },
+                {
+                  "value": "4:3",
+                  "label": "4:3 Landscape"
+                },
+                {
+                  "value": "3:4",
+                  "label": "3:4 Portrait"
+                }
+              ]
+            },
+            {
+              "key": "resolution",
+              "label": "Resolution",
+              "type": "select",
+              "group": "quality",
+              "defaultValue": "720p",
+              "options": [
+                {
+                  "value": "480p",
+                  "label": "480p"
+                },
+                {
+                  "value": "580p",
+                  "label": "580p"
+                },
+                {
+                  "value": "720p",
+                  "label": "720p"
+                },
+                {
+                  "value": "1080p",
+                  "label": "1080p"
+                }
+              ]
+            },
+            {
+              "key": "numFrames",
+              "label": "Frames",
+              "type": "number",
+              "group": "quality",
+              "defaultValue": 81,
+              "min": 16,
+              "max": 240,
+              "step": 1
+            },
+            {
+              "key": "stepMultiplier",
+              "label": "Step Multiplier",
+              "type": "number",
+              "group": "quality",
+              "defaultValue": 1,
+              "min": 1,
+              "max": 4,
+              "step": 1
+            },
+            {
+              "key": "negativePrompt",
+              "label": "Negative Prompt",
+              "type": "text",
+              "multiline": true,
+              "rows": 3,
+              "group": "additional",
+              "defaultValue": "",
+              "placeholder": "What to avoid in the motion output"
+            }
+          ]
+        },
+        {
+          "id": "xai/grok-imagine-video/image-to-video",
+          "label": "Grok Imagine Video I2V",
+          "description": "xAI Grok Imagine Video hosted on fal for animating a single source image.",
+          "supportsGenerationTypes": [
+            "image-to-video"
+          ],
+          "defaultGenerationType": "image-to-video",
+          "imageInputs": {
+            "max": 1,
+            "requiredForTypes": [
+              "image-to-video"
+            ]
+          },
+          "parameters": [
+            {
+              "key": "duration",
+              "label": "Duration (seconds)",
+              "type": "number",
+              "group": "size",
+              "defaultValue": 6,
+              "min": 1,
+              "max": 10,
+              "step": 1
+            },
+            {
+              "key": "aspectRatio",
+              "label": "Aspect Ratio",
+              "type": "select",
+              "group": "size",
+              "defaultValue": "auto",
+              "options": [
+                {
+                  "value": "auto",
+                  "label": "Auto"
+                },
+                {
+                  "value": "16:9",
+                  "label": "16:9 Widescreen"
+                },
+                {
+                  "value": "9:16",
+                  "label": "9:16 Portrait"
+                },
+                {
+                  "value": "1:1",
+                  "label": "1:1 Square"
+                },
+                {
+                  "value": "4:3",
+                  "label": "4:3 Landscape"
+                },
+                {
+                  "value": "3:4",
+                  "label": "3:4 Portrait"
+                }
+              ]
+            },
+            {
+              "key": "resolution",
+              "label": "Resolution",
+              "type": "select",
+              "group": "quality",
+              "defaultValue": "720p",
+              "options": [
+                {
+                  "value": "720p",
+                  "label": "720p"
+                },
+                {
+                  "value": "1080p",
+                  "label": "1080p"
+                }
+              ]
+            },
+            {
+              "key": "negativePrompt",
+              "label": "Negative Prompt",
+              "type": "text",
+              "multiline": true,
+              "rows": 3,
+              "group": "additional",
+              "defaultValue": "",
+              "placeholder": "What to avoid in the motion output"
+            },
+            {
+              "key": "seed",
+              "label": "Seed",
+              "type": "text",
+              "group": "additional",
+              "defaultValue": "",
+              "placeholder": "Optional integer seed"
+            }
+          ]
+        },
+        {
+          "id": "xai/grok-imagine-video/text-to-video",
+          "label": "Grok Imagine Video T2V",
+          "description": "xAI Grok Imagine Video hosted on fal for prompt-only video generation.",
+          "supportsGenerationTypes": [
+            "text-to-video"
+          ],
+          "defaultGenerationType": "text-to-video",
+          "imageInputs": {
+            "max": 0,
+            "requiredForTypes": []
+          },
+          "parameters": [
+            {
+              "key": "duration",
+              "label": "Duration (seconds)",
+              "type": "number",
+              "group": "size",
+              "defaultValue": 6,
+              "min": 1,
+              "max": 10,
+              "step": 1
+            },
+            {
+              "key": "aspectRatio",
+              "label": "Aspect Ratio",
+              "type": "select",
+              "group": "size",
+              "defaultValue": "16:9",
+              "options": [
+                {
+                  "value": "auto",
+                  "label": "Auto"
+                },
+                {
+                  "value": "16:9",
+                  "label": "16:9 Widescreen"
+                },
+                {
+                  "value": "9:16",
+                  "label": "9:16 Portrait"
+                },
+                {
+                  "value": "1:1",
+                  "label": "1:1 Square"
+                },
+                {
+                  "value": "4:3",
+                  "label": "4:3 Landscape"
+                },
+                {
+                  "value": "3:4",
+                  "label": "3:4 Portrait"
+                }
+              ]
+            },
+            {
+              "key": "resolution",
+              "label": "Resolution",
+              "type": "select",
+              "group": "quality",
+              "defaultValue": "720p",
+              "options": [
+                {
+                  "value": "720p",
+                  "label": "720p"
+                },
+                {
+                  "value": "1080p",
+                  "label": "1080p"
+                }
+              ]
+            },
+            {
+              "key": "negativePrompt",
+              "label": "Negative Prompt",
+              "type": "text",
+              "multiline": true,
+              "rows": 3,
+              "group": "additional",
+              "defaultValue": "",
+              "placeholder": "What to avoid in the motion output"
+            },
+            {
+              "key": "seed",
+              "label": "Seed",
+              "type": "text",
+              "group": "additional",
+              "defaultValue": "",
+              "placeholder": "Optional integer seed"
+            }
+          ]
+        },
+        {
+          "id": "fal-ai/kling-video/v2.6/pro/image-to-video",
+          "label": "Kling Video v2.6 Pro I2V",
+          "description": "Kling Video v2.6 Pro image-to-video with optional audio generation.",
+          "supportsGenerationTypes": [
+            "image-to-video"
+          ],
+          "defaultGenerationType": "image-to-video",
+          "imageInputs": {
+            "max": 1,
+            "requiredForTypes": [
+              "image-to-video"
+            ]
+          },
+          "parameters": [
+            {
+              "key": "duration",
+              "label": "Duration",
+              "type": "text",
+              "group": "size",
+              "defaultValue": "5",
+              "placeholder": "Example: 5"
+            },
+            {
+              "key": "generateAudio",
+              "label": "Generate Audio",
+              "type": "boolean",
+              "group": "quality",
+              "defaultValue": true
+            },
+            {
+              "key": "negativePrompt",
+              "label": "Negative Prompt",
+              "type": "text",
+              "multiline": true,
+              "rows": 3,
+              "group": "additional",
+              "defaultValue": "blur, distort, and low quality",
+              "placeholder": "What to avoid in the motion output"
+            },
+            {
+              "key": "aspectRatio",
+              "label": "Aspect Ratio",
+              "type": "select",
+              "group": "size",
+              "defaultValue": "16:9",
+              "options": [
+                {
+                  "value": "auto",
+                  "label": "Auto"
+                },
+                {
+                  "value": "16:9",
+                  "label": "16:9 Widescreen"
+                },
+                {
+                  "value": "9:16",
+                  "label": "9:16 Portrait"
+                },
+                {
+                  "value": "1:1",
+                  "label": "1:1 Square"
+                },
+                {
+                  "value": "4:3",
+                  "label": "4:3 Landscape"
+                },
+                {
+                  "value": "3:4",
+                  "label": "3:4 Portrait"
+                }
+              ]
+            },
+            {
+              "key": "cfgScale",
+              "label": "CFG Scale",
+              "type": "number",
+              "group": "quality",
+              "defaultValue": 0.5,
+              "min": 0,
+              "max": 1,
+              "step": 0.1
+            },
+            {
+              "key": "seed",
+              "label": "Seed",
+              "type": "text",
+              "group": "additional",
+              "defaultValue": "",
+              "placeholder": "Optional integer seed"
+            }
+          ]
+        },
+        {
+          "id": "fal-ai/kling-video/v3/standard/image-to-video",
+          "label": "Kling Video v3 Standard I2V",
+          "description": "Kling Video v3 Standard image-to-video with customizable shot design.",
+          "supportsGenerationTypes": [
+            "image-to-video"
+          ],
+          "defaultGenerationType": "image-to-video",
+          "imageInputs": {
+            "max": 1,
+            "requiredForTypes": [
+              "image-to-video"
+            ]
+          },
+          "parameters": [
+            {
+              "key": "duration",
+              "label": "Duration",
+              "type": "text",
+              "group": "size",
+              "defaultValue": "12",
+              "placeholder": "Example: 12"
+            },
+            {
+              "key": "generateAudio",
+              "label": "Generate Audio",
+              "type": "boolean",
+              "group": "quality",
+              "defaultValue": true
+            },
+            {
+              "key": "cfgScale",
+              "label": "CFG Scale",
+              "type": "number",
+              "group": "quality",
+              "defaultValue": 0.5,
+              "min": 0,
+              "max": 1,
+              "step": 0.1
+            },
+            {
+              "key": "negativePrompt",
+              "label": "Negative Prompt",
+              "type": "text",
+              "multiline": true,
+              "rows": 3,
+              "group": "additional",
+              "defaultValue": "blur, distort, and low quality",
+              "placeholder": "What to avoid in the motion output"
+            },
+            {
+              "key": "shotType",
+              "label": "Shot Type",
+              "type": "text",
+              "group": "additional",
+              "defaultValue": "customize",
+              "placeholder": "Example: customize"
+            },
+            {
+              "key": "multiPrompt",
+              "label": "Multi Prompt JSON",
+              "description": "Use null or a JSON array like [{\"prompt\":\"...\",\"duration\":\"5\"}].",
+              "type": "text",
+              "multiline": true,
+              "rows": 5,
+              "group": "additional",
+              "defaultValue": "null",
+              "placeholder": "null"
+            },
+            {
+              "key": "elements",
+              "label": "Elements JSON",
+              "description": "Optional JSON array for reference images, frontal images, or video elements.",
+              "type": "text",
+              "multiline": true,
+              "rows": 6,
+              "group": "additional",
+              "defaultValue": "",
+              "placeholder": "[{\"reference_image_urls\":[\"https://...\"],\"frontal_image_url\":\"https://...\"}]"
+            }
+          ]
+        },
+        {
+          "id": "fal-ai/kling-video/v3/standard/text-to-video",
+          "label": "Kling Video v3 Standard T2V",
+          "description": "Kling Video v3 Standard text-to-video with optional multi-prompt sequencing.",
+          "supportsGenerationTypes": [
+            "text-to-video"
+          ],
+          "defaultGenerationType": "text-to-video",
+          "imageInputs": {
+            "max": 0,
+            "requiredForTypes": []
+          },
+          "parameters": [
+            {
+              "key": "duration",
+              "label": "Duration",
+              "type": "text",
+              "group": "size",
+              "defaultValue": "5",
+              "placeholder": "Example: 5"
+            },
+            {
+              "key": "aspectRatio",
+              "label": "Aspect Ratio",
+              "type": "select",
+              "group": "size",
+              "defaultValue": "16:9",
+              "options": [
+                {
+                  "value": "auto",
+                  "label": "Auto"
+                },
+                {
+                  "value": "16:9",
+                  "label": "16:9 Widescreen"
+                },
+                {
+                  "value": "9:16",
+                  "label": "9:16 Portrait"
+                },
+                {
+                  "value": "1:1",
+                  "label": "1:1 Square"
+                },
+                {
+                  "value": "4:3",
+                  "label": "4:3 Landscape"
+                },
+                {
+                  "value": "3:4",
+                  "label": "3:4 Portrait"
+                }
+              ]
+            },
+            {
+              "key": "generateAudio",
+              "label": "Generate Audio",
+              "type": "boolean",
+              "group": "quality",
+              "defaultValue": true
+            },
+            {
+              "key": "cfgScale",
+              "label": "CFG Scale",
+              "type": "number",
+              "group": "quality",
+              "defaultValue": 0.5,
+              "min": 0,
+              "max": 1,
+              "step": 0.1
+            },
+            {
+              "key": "negativePrompt",
+              "label": "Negative Prompt",
+              "type": "text",
+              "multiline": true,
+              "rows": 3,
+              "group": "additional",
+              "defaultValue": "blur, distort, and low quality",
+              "placeholder": "What to avoid in the motion output"
+            },
+            {
+              "key": "shotType",
+              "label": "Shot Type",
+              "type": "text",
+              "group": "additional",
+              "defaultValue": "customize",
+              "placeholder": "Example: customize"
+            },
+            {
+              "key": "multiPrompt",
+              "label": "Multi Prompt JSON",
+              "description": "Use null or a JSON array like [{\"prompt\":\"...\",\"duration\":\"5\"}].",
+              "type": "text",
+              "multiline": true,
+              "rows": 5,
+              "group": "additional",
+              "defaultValue": "null",
+              "placeholder": "null"
+            }
+          ]
+        },
+        {
+          "id": "fal-ai/kling-video/v3/pro/image-to-video",
+          "label": "Kling Video v3 Pro I2V",
+          "description": "Kling Video v3 Pro image-to-video with multi-prompt sequencing and reference elements.",
+          "supportsGenerationTypes": [
+            "image-to-video"
+          ],
+          "defaultGenerationType": "image-to-video",
+          "imageInputs": {
+            "max": 1,
+            "requiredForTypes": [
+              "image-to-video"
+            ]
+          },
+          "parameters": [
+            {
+              "key": "duration",
+              "label": "Duration",
+              "type": "text",
+              "group": "size",
+              "defaultValue": "10",
+              "placeholder": "Example: 10"
+            },
+            {
+              "key": "aspectRatio",
+              "label": "Aspect Ratio",
+              "type": "select",
+              "group": "size",
+              "defaultValue": "16:9",
+              "options": [
+                {
+                  "value": "auto",
+                  "label": "Auto"
+                },
+                {
+                  "value": "16:9",
+                  "label": "16:9 Widescreen"
+                },
+                {
+                  "value": "9:16",
+                  "label": "9:16 Portrait"
+                },
+                {
+                  "value": "1:1",
+                  "label": "1:1 Square"
+                },
+                {
+                  "value": "4:3",
+                  "label": "4:3 Landscape"
+                },
+                {
+                  "value": "3:4",
+                  "label": "3:4 Portrait"
+                }
+              ]
+            },
+            {
+              "key": "generateAudio",
+              "label": "Generate Audio",
+              "type": "boolean",
+              "group": "quality",
+              "defaultValue": true
+            },
+            {
+              "key": "cfgScale",
+              "label": "CFG Scale",
+              "type": "number",
+              "group": "quality",
+              "defaultValue": 0.5,
+              "min": 0,
+              "max": 1,
+              "step": 0.1
+            },
+            {
+              "key": "negativePrompt",
+              "label": "Negative Prompt",
+              "type": "text",
+              "multiline": true,
+              "rows": 3,
+              "group": "additional",
+              "defaultValue": "blur, distort, low quality, shaky camera, cartoon, anime, text, watermark, deformed face, extra limbs",
+              "placeholder": "What to avoid in the motion output"
+            },
+            {
+              "key": "shotType",
+              "label": "Shot Type",
+              "type": "text",
+              "group": "additional",
+              "defaultValue": "customize",
+              "placeholder": "Example: customize"
+            },
+            {
+              "key": "multiPrompt",
+              "label": "Multi Prompt JSON",
+              "description": "Use null or a JSON array like [{\"prompt\":\"...\",\"duration\":\"5\"}].",
+              "type": "text",
+              "multiline": true,
+              "rows": 6,
+              "group": "additional",
+              "defaultValue": "null",
+              "placeholder": "[{\"prompt\":\"...\",\"duration\":\"5\"}]"
+            },
+            {
+              "key": "elements",
+              "label": "Elements JSON",
+              "description": "Optional JSON array for reference images, frontal images, or video elements.",
+              "type": "text",
+              "multiline": true,
+              "rows": 6,
+              "group": "additional",
+              "defaultValue": "",
+              "placeholder": "[{\"reference_image_urls\":[\"https://...\"],\"frontal_image_url\":\"https://...\"}]"
+            }
+          ]
+        },
+        {
+          "id": "fal-ai/kling-video/v3/pro/text-to-video",
+          "label": "Kling Video v3 Pro T2V",
+          "description": "Kling Video v3 Pro text-to-video with prompt sequencing controls.",
+          "supportsGenerationTypes": [
+            "text-to-video"
+          ],
+          "defaultGenerationType": "text-to-video",
+          "imageInputs": {
+            "max": 0,
+            "requiredForTypes": []
+          },
+          "parameters": [
+            {
+              "key": "duration",
+              "label": "Duration",
+              "type": "text",
+              "group": "size",
+              "defaultValue": "5",
+              "placeholder": "Example: 5"
+            },
+            {
+              "key": "aspectRatio",
+              "label": "Aspect Ratio",
+              "type": "select",
+              "group": "size",
+              "defaultValue": "16:9",
+              "options": [
+                {
+                  "value": "auto",
+                  "label": "Auto"
+                },
+                {
+                  "value": "16:9",
+                  "label": "16:9 Widescreen"
+                },
+                {
+                  "value": "9:16",
+                  "label": "9:16 Portrait"
+                },
+                {
+                  "value": "1:1",
+                  "label": "1:1 Square"
+                },
+                {
+                  "value": "4:3",
+                  "label": "4:3 Landscape"
+                },
+                {
+                  "value": "3:4",
+                  "label": "3:4 Portrait"
+                }
+              ]
+            },
+            {
+              "key": "generateAudio",
+              "label": "Generate Audio",
+              "type": "boolean",
+              "group": "quality",
+              "defaultValue": true
+            },
+            {
+              "key": "cfgScale",
+              "label": "CFG Scale",
+              "type": "number",
+              "group": "quality",
+              "defaultValue": 0.5,
+              "min": 0,
+              "max": 1,
+              "step": 0.1
+            },
+            {
+              "key": "negativePrompt",
+              "label": "Negative Prompt",
+              "type": "text",
+              "multiline": true,
+              "rows": 3,
+              "group": "additional",
+              "defaultValue": "blur, distort, and low quality",
+              "placeholder": "What to avoid in the motion output"
+            },
+            {
+              "key": "shotType",
+              "label": "Shot Type",
+              "type": "text",
+              "group": "additional",
+              "defaultValue": "customize",
+              "placeholder": "Example: customize"
+            },
+            {
+              "key": "multiPrompt",
+              "label": "Multi Prompt JSON",
+              "description": "Use null or a JSON array like [{\"prompt\":\"...\",\"duration\":\"5\"}].",
+              "type": "text",
+              "multiline": true,
+              "rows": 5,
+              "group": "additional",
+              "defaultValue": "null",
+              "placeholder": "null"
+            }
+          ]
+        },
+        {
+          "id": "bytedance/seedance-2.0/fast/reference-to-video",
+          "label": "Seedance 2.0 Fast Reference-to-Video",
+          "description": "Fast Seedance 2.0 reference-to-video using one or more uploaded frames.",
+          "supportsGenerationTypes": [
+            "image-to-video"
+          ],
+          "defaultGenerationType": "image-to-video",
+          "imageInputs": {
+            "max": 4,
+            "requiredForTypes": [
+              "image-to-video"
+            ]
+          },
+          "parameters": [
+            {
+              "key": "duration",
+              "label": "Duration",
+              "type": "text",
+              "group": "size",
+              "defaultValue": "auto",
+              "placeholder": "Example: auto or 10"
+            },
+            {
+              "key": "aspectRatio",
+              "label": "Aspect Ratio",
+              "type": "select",
+              "group": "size",
+              "defaultValue": "auto",
+              "options": [
+                {
+                  "value": "auto",
+                  "label": "Auto"
+                },
+                {
+                  "value": "16:9",
+                  "label": "16:9 Widescreen"
+                },
+                {
+                  "value": "9:16",
+                  "label": "9:16 Portrait"
+                },
+                {
+                  "value": "1:1",
+                  "label": "1:1 Square"
+                },
+                {
+                  "value": "4:3",
+                  "label": "4:3 Landscape"
+                },
+                {
+                  "value": "3:4",
+                  "label": "3:4 Portrait"
+                }
+              ]
+            },
+            {
+              "key": "resolution",
+              "label": "Resolution",
+              "type": "select",
+              "group": "quality",
+              "defaultValue": "720p",
+              "options": [
+                {
+                  "value": "720p",
+                  "label": "720p"
+                },
+                {
+                  "value": "1080p",
+                  "label": "1080p"
+                }
+              ]
+            },
+            {
+              "key": "generateAudio",
+              "label": "Generate Audio",
+              "type": "boolean",
+              "group": "quality",
+              "defaultValue": true
+            },
+            {
+              "key": "audioUrls",
+              "label": "Audio URLs",
+              "description": "Optional comma- or newline-separated audio reference URLs.",
+              "type": "text",
+              "multiline": true,
+              "rows": 4,
+              "group": "additional",
+              "defaultValue": "",
+              "placeholder": "https://.../audio-1.mp3"
+            }
+          ]
+        },
+        {
+          "id": "bytedance/seedance-2.0/reference-to-video",
+          "label": "Seedance 2.0 Reference-to-Video",
+          "description": "Seedance 2.0 reference-to-video with optional audio conditioning URLs.",
+          "supportsGenerationTypes": [
+            "image-to-video"
+          ],
+          "defaultGenerationType": "image-to-video",
+          "imageInputs": {
+            "max": 4,
+            "requiredForTypes": [
+              "image-to-video"
+            ]
+          },
+          "parameters": [
+            {
+              "key": "duration",
+              "label": "Duration",
+              "type": "text",
+              "group": "size",
+              "defaultValue": "10",
+              "placeholder": "Example: 10"
+            },
+            {
+              "key": "aspectRatio",
+              "label": "Aspect Ratio",
+              "type": "select",
+              "group": "size",
+              "defaultValue": "auto",
+              "options": [
+                {
+                  "value": "auto",
+                  "label": "Auto"
+                },
+                {
+                  "value": "16:9",
+                  "label": "16:9 Widescreen"
+                },
+                {
+                  "value": "9:16",
+                  "label": "9:16 Portrait"
+                },
+                {
+                  "value": "1:1",
+                  "label": "1:1 Square"
+                },
+                {
+                  "value": "4:3",
+                  "label": "4:3 Landscape"
+                },
+                {
+                  "value": "3:4",
+                  "label": "3:4 Portrait"
+                }
+              ]
+            },
+            {
+              "key": "resolution",
+              "label": "Resolution",
+              "type": "select",
+              "group": "quality",
+              "defaultValue": "720p",
+              "options": [
+                {
+                  "value": "720p",
+                  "label": "720p"
+                },
+                {
+                  "value": "1080p",
+                  "label": "1080p"
+                }
+              ]
+            },
+            {
+              "key": "generateAudio",
+              "label": "Generate Audio",
+              "type": "boolean",
+              "group": "quality",
+              "defaultValue": false
+            },
+            {
+              "key": "audioUrls",
+              "label": "Audio URLs",
+              "description": "Optional comma- or newline-separated audio reference URLs.",
+              "type": "text",
+              "multiline": true,
+              "rows": 4,
+              "group": "additional",
+              "defaultValue": "",
+              "placeholder": "https://.../audio-1.mp3"
+            }
+          ]
+        },
+        {
+          "id": "bytedance/seedance-2.0/fast/text-to-video",
+          "label": "Seedance 2.0 Fast T2V",
+          "description": "Fast Seedance 2.0 text-to-video.",
+          "supportsGenerationTypes": [
+            "text-to-video"
+          ],
+          "defaultGenerationType": "text-to-video",
+          "imageInputs": {
+            "max": 0,
+            "requiredForTypes": []
+          },
+          "parameters": [
+            {
+              "key": "duration",
+              "label": "Duration",
+              "type": "text",
+              "group": "size",
+              "defaultValue": "10",
+              "placeholder": "Example: 10"
+            },
+            {
+              "key": "aspectRatio",
+              "label": "Aspect Ratio",
+              "type": "select",
+              "group": "size",
+              "defaultValue": "16:9",
+              "options": [
+                {
+                  "value": "auto",
+                  "label": "Auto"
+                },
+                {
+                  "value": "16:9",
+                  "label": "16:9 Widescreen"
+                },
+                {
+                  "value": "9:16",
+                  "label": "9:16 Portrait"
+                },
+                {
+                  "value": "1:1",
+                  "label": "1:1 Square"
+                },
+                {
+                  "value": "4:3",
+                  "label": "4:3 Landscape"
+                },
+                {
+                  "value": "3:4",
+                  "label": "3:4 Portrait"
+                }
+              ]
+            },
+            {
+              "key": "resolution",
+              "label": "Resolution",
+              "type": "select",
+              "group": "quality",
+              "defaultValue": "720p",
+              "options": [
+                {
+                  "value": "720p",
+                  "label": "720p"
+                },
+                {
+                  "value": "1080p",
+                  "label": "1080p"
+                }
+              ]
+            },
+            {
+              "key": "generateAudio",
+              "label": "Generate Audio",
+              "type": "boolean",
+              "group": "quality",
+              "defaultValue": true
+            }
+          ]
+        },
+        {
+          "id": "bytedance/seedance-2.0/text-to-video",
+          "label": "Seedance 2.0 T2V",
+          "description": "Seedance 2.0 text-to-video.",
+          "supportsGenerationTypes": [
+            "text-to-video"
+          ],
+          "defaultGenerationType": "text-to-video",
+          "imageInputs": {
+            "max": 0,
+            "requiredForTypes": []
+          },
+          "parameters": [
+            {
+              "key": "duration",
+              "label": "Duration",
+              "type": "text",
+              "group": "size",
+              "defaultValue": "10",
+              "placeholder": "Example: 10"
+            },
+            {
+              "key": "aspectRatio",
+              "label": "Aspect Ratio",
+              "type": "select",
+              "group": "size",
+              "defaultValue": "auto",
+              "options": [
+                {
+                  "value": "auto",
+                  "label": "Auto"
+                },
+                {
+                  "value": "16:9",
+                  "label": "16:9 Widescreen"
+                },
+                {
+                  "value": "9:16",
+                  "label": "9:16 Portrait"
+                },
+                {
+                  "value": "1:1",
+                  "label": "1:1 Square"
+                },
+                {
+                  "value": "4:3",
+                  "label": "4:3 Landscape"
+                },
+                {
+                  "value": "3:4",
+                  "label": "3:4 Portrait"
+                }
+              ]
+            },
+            {
+              "key": "resolution",
+              "label": "Resolution",
+              "type": "select",
+              "group": "quality",
+              "defaultValue": "720p",
+              "options": [
+                {
+                  "value": "720p",
+                  "label": "720p"
+                },
+                {
+                  "value": "1080p",
+                  "label": "1080p"
+                }
+              ]
+            },
+            {
+              "key": "generateAudio",
+              "label": "Generate Audio",
+              "type": "boolean",
+              "group": "quality",
+              "defaultValue": true
+            }
+          ]
+        },
+        {
+          "id": "fal-ai/bytedance/seedance/v1/pro/image-to-video",
+          "label": "Seedance v1 Pro I2V",
+          "description": "Seedance v1 Pro image-to-video sample with safety checking enabled.",
+          "supportsGenerationTypes": [
+            "image-to-video"
+          ],
+          "defaultGenerationType": "image-to-video",
+          "imageInputs": {
+            "max": 1,
+            "requiredForTypes": [
+              "image-to-video"
+            ]
+          },
+          "parameters": [
+            {
+              "key": "duration",
+              "label": "Duration",
+              "type": "text",
+              "group": "size",
+              "defaultValue": "5",
+              "placeholder": "Example: 5"
+            },
+            {
+              "key": "aspectRatio",
+              "label": "Aspect Ratio",
+              "type": "select",
+              "group": "size",
+              "defaultValue": "auto",
+              "options": [
+                {
+                  "value": "auto",
+                  "label": "Auto"
+                },
+                {
+                  "value": "16:9",
+                  "label": "16:9 Widescreen"
+                },
+                {
+                  "value": "9:16",
+                  "label": "9:16 Portrait"
+                },
+                {
+                  "value": "1:1",
+                  "label": "1:1 Square"
+                },
+                {
+                  "value": "4:3",
+                  "label": "4:3 Landscape"
+                },
+                {
+                  "value": "3:4",
+                  "label": "3:4 Portrait"
+                }
+              ]
+            },
+            {
+              "key": "resolution",
+              "label": "Resolution",
+              "type": "select",
+              "group": "quality",
+              "defaultValue": "1080p",
+              "options": [
+                {
+                  "value": "720p",
+                  "label": "720p"
+                },
+                {
+                  "value": "1080p",
+                  "label": "1080p"
+                }
+              ]
+            },
+            {
+              "key": "enableSafetyChecker",
+              "label": "Safety Checker",
+              "type": "boolean",
+              "group": "additional",
+              "defaultValue": true
+            }
+          ]
+        },
+        {
+          "id": "fal-ai/bytedance/seedance/v1.5/pro/image-to-video",
+          "label": "Seedance v1.5 Pro I2V",
+          "description": "Seedance v1.5 Pro image-to-video with safety checking and audio generation.",
+          "supportsGenerationTypes": [
+            "image-to-video"
+          ],
+          "defaultGenerationType": "image-to-video",
+          "imageInputs": {
+            "max": 1,
+            "requiredForTypes": [
+              "image-to-video"
+            ]
+          },
+          "parameters": [
+            {
+              "key": "duration",
+              "label": "Duration",
+              "type": "text",
+              "group": "size",
+              "defaultValue": "5",
+              "placeholder": "Example: 5"
+            },
+            {
+              "key": "aspectRatio",
+              "label": "Aspect Ratio",
+              "type": "select",
+              "group": "size",
+              "defaultValue": "16:9",
+              "options": [
+                {
+                  "value": "auto",
+                  "label": "Auto"
+                },
+                {
+                  "value": "16:9",
+                  "label": "16:9 Widescreen"
+                },
+                {
+                  "value": "9:16",
+                  "label": "9:16 Portrait"
+                },
+                {
+                  "value": "1:1",
+                  "label": "1:1 Square"
+                },
+                {
+                  "value": "4:3",
+                  "label": "4:3 Landscape"
+                },
+                {
+                  "value": "3:4",
+                  "label": "3:4 Portrait"
+                }
+              ]
+            },
+            {
+              "key": "resolution",
+              "label": "Resolution",
+              "type": "select",
+              "group": "quality",
+              "defaultValue": "720p",
+              "options": [
+                {
+                  "value": "720p",
+                  "label": "720p"
+                },
+                {
+                  "value": "1080p",
+                  "label": "1080p"
+                }
+              ]
+            },
+            {
+              "key": "generateAudio",
+              "label": "Generate Audio",
+              "type": "boolean",
+              "group": "quality",
+              "defaultValue": true
+            },
+            {
+              "key": "enableSafetyChecker",
+              "label": "Safety Checker",
+              "type": "boolean",
+              "group": "additional",
+              "defaultValue": true
+            }
+          ]
+        },
+        {
+          "id": "fal-ai/veo3.1/fast/image-to-video",
+          "label": "Veo 3.1 Fast I2V",
+          "description": "Veo 3.1 Fast image-to-video with audio and safety tolerance controls.",
+          "supportsGenerationTypes": [
+            "image-to-video"
+          ],
+          "defaultGenerationType": "image-to-video",
+          "imageInputs": {
+            "max": 1,
+            "requiredForTypes": [
+              "image-to-video"
+            ]
+          },
+          "parameters": [
+            {
+              "key": "duration",
+              "label": "Duration",
+              "type": "text",
+              "group": "size",
+              "defaultValue": "8s",
+              "placeholder": "Example: 8s"
+            },
+            {
+              "key": "aspectRatio",
+              "label": "Aspect Ratio",
+              "type": "select",
+              "group": "size",
+              "defaultValue": "auto",
+              "options": [
+                {
+                  "value": "auto",
+                  "label": "Auto"
+                },
+                {
+                  "value": "16:9",
+                  "label": "16:9 Widescreen"
+                },
+                {
+                  "value": "9:16",
+                  "label": "9:16 Portrait"
+                },
+                {
+                  "value": "1:1",
+                  "label": "1:1 Square"
+                },
+                {
+                  "value": "4:3",
+                  "label": "4:3 Landscape"
+                },
+                {
+                  "value": "3:4",
+                  "label": "3:4 Portrait"
+                }
+              ]
+            },
+            {
+              "key": "resolution",
+              "label": "Resolution",
+              "type": "select",
+              "group": "quality",
+              "defaultValue": "720p",
+              "options": [
+                {
+                  "value": "720p",
+                  "label": "720p"
+                },
+                {
+                  "value": "1080p",
+                  "label": "1080p"
+                }
+              ]
+            },
+            {
+              "key": "generateAudio",
+              "label": "Generate Audio",
+              "type": "boolean",
+              "group": "quality",
+              "defaultValue": true
+            },
+            {
+              "key": "safetyTolerance",
+              "label": "Safety Tolerance",
+              "type": "select",
+              "group": "additional",
+              "defaultValue": "4",
+              "options": [
+                {
+                  "value": "0",
+                  "label": "0"
+                },
+                {
+                  "value": "1",
+                  "label": "1"
+                },
+                {
+                  "value": "2",
+                  "label": "2"
+                },
+                {
+                  "value": "3",
+                  "label": "3"
+                },
+                {
+                  "value": "4",
+                  "label": "4"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "fal-ai/veo3.1/image-to-video",
+          "label": "Veo 3.1 I2V",
+          "description": "Veo 3.1 image-to-video with audio and safety tolerance controls.",
+          "supportsGenerationTypes": [
+            "image-to-video"
+          ],
+          "defaultGenerationType": "image-to-video",
+          "imageInputs": {
+            "max": 1,
+            "requiredForTypes": [
+              "image-to-video"
+            ]
+          },
+          "parameters": [
+            {
+              "key": "duration",
+              "label": "Duration",
+              "type": "text",
+              "group": "size",
+              "defaultValue": "8s",
+              "placeholder": "Example: 8s"
+            },
+            {
+              "key": "aspectRatio",
+              "label": "Aspect Ratio",
+              "type": "select",
+              "group": "size",
+              "defaultValue": "auto",
+              "options": [
+                {
+                  "value": "auto",
+                  "label": "Auto"
+                },
+                {
+                  "value": "16:9",
+                  "label": "16:9 Widescreen"
+                },
+                {
+                  "value": "9:16",
+                  "label": "9:16 Portrait"
+                },
+                {
+                  "value": "1:1",
+                  "label": "1:1 Square"
+                },
+                {
+                  "value": "4:3",
+                  "label": "4:3 Landscape"
+                },
+                {
+                  "value": "3:4",
+                  "label": "3:4 Portrait"
+                }
+              ]
+            },
+            {
+              "key": "resolution",
+              "label": "Resolution",
+              "type": "select",
+              "group": "quality",
+              "defaultValue": "720p",
+              "options": [
+                {
+                  "value": "720p",
+                  "label": "720p"
+                },
+                {
+                  "value": "1080p",
+                  "label": "1080p"
+                }
+              ]
+            },
+            {
+              "key": "generateAudio",
+              "label": "Generate Audio",
+              "type": "boolean",
+              "group": "quality",
+              "defaultValue": true
+            },
+            {
+              "key": "safetyTolerance",
+              "label": "Safety Tolerance",
+              "type": "select",
+              "group": "additional",
+              "defaultValue": "4",
+              "options": [
+                {
+                  "value": "0",
+                  "label": "0"
+                },
+                {
+                  "value": "1",
+                  "label": "1"
+                },
+                {
+                  "value": "2",
+                  "label": "2"
+                },
+                {
+                  "value": "3",
+                  "label": "3"
+                },
+                {
+                  "value": "4",
+                  "label": "4"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "fal-ai/veo3.1/fast",
+          "label": "Veo 3.1 Fast T2V",
+          "description": "Veo 3.1 Fast text-to-video with audio, auto-fix, and safety tolerance controls.",
+          "supportsGenerationTypes": [
+            "text-to-video"
+          ],
+          "defaultGenerationType": "text-to-video",
+          "imageInputs": {
+            "max": 0,
+            "requiredForTypes": []
+          },
+          "parameters": [
+            {
+              "key": "duration",
+              "label": "Duration",
+              "type": "text",
+              "group": "size",
+              "defaultValue": "8s",
+              "placeholder": "Example: 8s"
+            },
+            {
+              "key": "aspectRatio",
+              "label": "Aspect Ratio",
+              "type": "select",
+              "group": "size",
+              "defaultValue": "16:9",
+              "options": [
+                {
+                  "value": "auto",
+                  "label": "Auto"
+                },
+                {
+                  "value": "16:9",
+                  "label": "16:9 Widescreen"
+                },
+                {
+                  "value": "9:16",
+                  "label": "9:16 Portrait"
+                },
+                {
+                  "value": "1:1",
+                  "label": "1:1 Square"
+                },
+                {
+                  "value": "4:3",
+                  "label": "4:3 Landscape"
+                },
+                {
+                  "value": "3:4",
+                  "label": "3:4 Portrait"
+                }
+              ]
+            },
+            {
+              "key": "resolution",
+              "label": "Resolution",
+              "type": "select",
+              "group": "quality",
+              "defaultValue": "720p",
+              "options": [
+                {
+                  "value": "720p",
+                  "label": "720p"
+                },
+                {
+                  "value": "1080p",
+                  "label": "1080p"
+                }
+              ]
+            },
+            {
+              "key": "generateAudio",
+              "label": "Generate Audio",
+              "type": "boolean",
+              "group": "quality",
+              "defaultValue": true
+            },
+            {
+              "key": "autoFix",
+              "label": "Auto Fix",
+              "type": "boolean",
+              "group": "additional",
+              "defaultValue": true
+            },
+            {
+              "key": "safetyTolerance",
+              "label": "Safety Tolerance",
+              "type": "select",
+              "group": "additional",
+              "defaultValue": "4",
+              "options": [
+                {
+                  "value": "0",
+                  "label": "0"
+                },
+                {
+                  "value": "1",
+                  "label": "1"
+                },
+                {
+                  "value": "2",
+                  "label": "2"
+                },
+                {
+                  "value": "3",
+                  "label": "3"
+                },
+                {
+                  "value": "4",
+                  "label": "4"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "fal-ai/veo3.1",
+          "label": "Veo 3.1 T2V",
+          "description": "Veo 3.1 text-to-video.",
+          "supportsGenerationTypes": [
+            "text-to-video"
+          ],
+          "defaultGenerationType": "text-to-video",
+          "imageInputs": {
+            "max": 0,
+            "requiredForTypes": []
+          },
+          "parameters": [
+            {
+              "key": "duration",
+              "label": "Duration",
+              "type": "text",
+              "group": "size",
+              "defaultValue": "8s",
+              "placeholder": "Example: 8s"
+            },
+            {
+              "key": "aspectRatio",
+              "label": "Aspect Ratio",
+              "type": "select",
+              "group": "size",
+              "defaultValue": "16:9",
+              "options": [
+                {
+                  "value": "auto",
+                  "label": "Auto"
+                },
+                {
+                  "value": "16:9",
+                  "label": "16:9 Widescreen"
+                },
+                {
+                  "value": "9:16",
+                  "label": "9:16 Portrait"
+                },
+                {
+                  "value": "1:1",
+                  "label": "1:1 Square"
+                },
+                {
+                  "value": "4:3",
+                  "label": "4:3 Landscape"
+                },
+                {
+                  "value": "3:4",
+                  "label": "3:4 Portrait"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "fal-ai/sora-2/text-to-video",
+          "label": "Sora 2 T2V",
+          "description": "Sora 2 text-to-video hosted on fal.",
+          "supportsGenerationTypes": [
+            "text-to-video"
+          ],
+          "defaultGenerationType": "text-to-video",
+          "imageInputs": {
+            "max": 0,
+            "requiredForTypes": []
+          },
+          "parameters": [
+            {
+              "key": "duration",
+              "label": "Duration (seconds)",
+              "type": "number",
+              "group": "size",
+              "defaultValue": 4,
+              "min": 1,
+              "max": 20,
+              "step": 1
+            },
+            {
+              "key": "aspectRatio",
+              "label": "Aspect Ratio",
+              "type": "select",
+              "group": "size",
+              "defaultValue": "16:9",
+              "options": [
+                {
+                  "value": "auto",
+                  "label": "Auto"
+                },
+                {
+                  "value": "16:9",
+                  "label": "16:9 Widescreen"
+                },
+                {
+                  "value": "9:16",
+                  "label": "9:16 Portrait"
+                },
+                {
+                  "value": "1:1",
+                  "label": "1:1 Square"
+                },
+                {
+                  "value": "4:3",
+                  "label": "4:3 Landscape"
+                },
+                {
+                  "value": "3:4",
+                  "label": "3:4 Portrait"
+                }
+              ]
+            },
+            {
+              "key": "resolution",
+              "label": "Resolution",
+              "type": "select",
+              "group": "quality",
+              "defaultValue": "720p",
+              "options": [
+                {
+                  "value": "720p",
+                  "label": "720p"
+                },
+                {
+                  "value": "1080p",
+                  "label": "1080p"
+                }
+              ]
+            },
+            {
+              "key": "deleteVideo",
+              "label": "Delete Video After Retrieval",
+              "type": "boolean",
+              "group": "additional",
+              "defaultValue": true
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

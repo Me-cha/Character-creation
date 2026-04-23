@@ -1,0 +1,41 @@
+{
+  "providers": [
+    {
+      "id": "openrouter",
+      "label": "OpenRouter",
+      "description": "Unified hosted LLM gateway for prompt enhancement and character planning workflows.",
+      "baseUrl": "https://openrouter.ai/api/v1",
+      "apiKey": {
+        "label": "OpenRouter API Key",
+        "envKey": "VITE_OPENROUTER_API_KEY",
+        "storageKey": "character-creation.api-key.openrouter",
+        "docsUrl": "https://openrouter.ai/settings/keys"
+      },
+      "models": [
+        {
+          "id": "google/gemini-2.5-pro",
+          "label": "Gemini 2.5 Pro",
+          "description": "Higher quality prompt enhancement and character planning through OpenRouter.",
+          "supportsUseCases": [
+            "prompt-enhancement",
+            "character-dataset-prompts",
+            "character-training-plan"
+          ],
+          "defaultTemperature": 0.45,
+          "maxCompletionTokens": 1400
+        },
+        {
+          "id": "google/gemini-2.5-flash",
+          "label": "Gemini 2.5 Flash",
+          "description": "Lower latency prompt enhancement and dataset prompt drafting through OpenRouter.",
+          "supportsUseCases": [
+            "prompt-enhancement",
+            "character-dataset-prompts"
+          ],
+          "defaultTemperature": 0.35,
+          "maxCompletionTokens": 1000
+        }
+      ]
+    }
+  ]
+}

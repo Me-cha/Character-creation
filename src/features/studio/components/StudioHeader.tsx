@@ -1,8 +1,7 @@
-import { Cpu, History, Key, Sparkles } from "lucide-react";
+import { Cpu, History, Sparkles } from "lucide-react";
 
 interface StudioHeaderProps {
   providerLabel: string;
-  hasApiKey: boolean;
   historyCount: number;
   showHistory: boolean;
   onToggleHistory: () => void;
@@ -10,7 +9,6 @@ interface StudioHeaderProps {
 
 export function StudioHeader({
   providerLabel,
-  hasApiKey,
   historyCount,
   showHistory,
   onToggleHistory,
@@ -28,16 +26,6 @@ export function StudioHeader({
         <div className="hidden items-center gap-1.5 rounded-full border border-white/5 bg-white/2 px-3 py-1 text-neutral-300 md:flex">
           <Cpu className="h-3.5 w-3.5 text-blue-400" />
           {providerLabel}
-        </div>
-        <div
-          className={`flex items-center gap-1.5 rounded-full border px-3 py-1 ${
-            hasApiKey
-              ? "border-emerald-500/20 bg-emerald-500/10 text-emerald-400"
-              : "border-amber-500/20 bg-amber-500/10 text-amber-400"
-          }`}
-        >
-          <Key className="h-3 w-3" />
-          {hasApiKey ? "Key Active" : "Key Required"}
         </div>
       </div>
 

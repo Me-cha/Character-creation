@@ -1,6 +1,12 @@
 export type ProviderId = "gemini" | "fal" | "openai" | "grok";
 
-export type GenerationType = "text-to-image" | "image-to-image";
+export type GenerationType =
+  | "text-to-image"
+  | "image-to-image"
+  | "image-to-video"
+  | "text-to-video";
+
+export type GenerationArtifactKind = "image" | "video";
 
 export type ParameterValue = string | number | boolean;
 
@@ -76,8 +82,16 @@ export interface ProviderExecutionRequest extends GenerateImageRequest {
   model: ProviderModelDefinition;
 }
 
+export interface GenerationArtifact {
+  kind: GenerationArtifactKind;
+  url: string;
+  mimeType?: string;
+  thumbnailUrl?: string;
+}
+
 export interface GenerateImageResult {
-  imageUrl: string;
+  artifact: GenerationArtifact;
+  artifacts?: GenerationArtifact[];
   text?: string;
   revisedPrompt?: string;
   providerId: ProviderId;

@@ -7,14 +7,17 @@ import { ReferenceImagesSection } from "../components/ReferenceImagesSection.tsx
 import { StudioHeader } from "../components/StudioHeader.tsx";
 import { WorkflowConfig } from "../components/WorkflowConfig.tsx";
 
-export function StudioPage() {
-  const controller = useStudioController();
+interface StudioPageProps {
+  serviceMode: "image" | "video";
+}
+
+export function StudioPage({ serviceMode }: StudioPageProps) {
+  const controller = useStudioController(serviceMode);
 
   return (
-    <div className="flex h-screen flex-col overflow-hidden bg-neutral-950 font-sans text-neutral-100 selection:bg-blue-500/30">
+    <div className="flex h-full min-h-0 flex-col overflow-hidden bg-neutral-950 font-sans text-neutral-100 selection:bg-blue-500/30">
       <StudioHeader
         providerLabel={controller.provider.label}
-        hasApiKey={Boolean(controller.resolvedApiKey)}
         historyCount={controller.history.length}
         showHistory={controller.showHistory}
         onToggleHistory={controller.toggleHistory}
@@ -24,12 +27,11 @@ export function StudioPage() {
         <aside className="relative z-20 flex w-full shrink-0 flex-col border-r border-white/5 bg-[#0E0E11] lg:w-110 xl:w-120">
           <div className="flex-1 space-y-8 overflow-y-auto px-5 py-6 no-scrollbar">
             <WorkflowConfig
+              providers={controller.providers}
               provider={controller.provider}
               model={controller.model}
               activeGenerationType={controller.activeGenerationType}
               showByok={controller.showByok}
-              resolvedApiKey={controller.resolvedApiKey}
-              apiKeySource={controller.apiKeySource}
               apiKeys={controller.apiKeys}
               onProviderChange={controller.selectProvider}
               onModelChange={controller.selectModel}
@@ -65,12 +67,12 @@ export function StudioPage() {
             providerLabel={controller.provider.label}
             modelLabel={controller.model.label}
             isGenerating={controller.isGenerating}
-            resultImage={controller.resultImage}
+            resultArtifact={controller.resultArtifact}
             error={controller.error}
             onDownload={() =>
-              controller.resultImage
-                ? controller.downloadImage(
-                    controller.resultImage,
+              controller.resultArtifact
+                ? controller.downloadArtifact(
+                    controller.resultArtifact,
                     `${controller.provider.id}-${Date.now()}`,
                   )
                 : undefined
@@ -82,6 +84,16 @@ export function StudioPage() {
             isGenerating={controller.isGenerating}
             providerLabel={controller.provider.label}
             modelLabel={controller.model.label}
+            providerId={controller.provider.id}
+            modelId={controller.model.id}
+            generationType={controller.activeGenerationType}
+            parameters={
+              controller.parameterValues as Record<
+                string,
+                string | number | boolean
+              >
+            }
+            referenceImageCount={controller.referenceImages.length}
             onPromptChange={controller.setPrompt}
             onGenerate={controller.handleGenerate}
           />

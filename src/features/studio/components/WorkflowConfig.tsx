@@ -5,20 +5,15 @@ import type {
   ProviderId,
   ProviderModelDefinition,
 } from "../../../types/imageGeneration.ts";
-import {
-  generationTypeLabels,
-  providerCatalogRegistry,
-} from "../services/providerCatalogRegistry.ts";
-import type { ApiKeySource } from "../types/studio.ts";
+import { generationTypeLabels } from "../services/providerCatalogRegistry.ts";
 
 interface WorkflowConfigProps {
+  providers: ProviderDefinition[];
   provider: ProviderDefinition;
   model: ProviderModelDefinition;
   activeGenerationType: GenerationType;
   showByok: boolean;
-  resolvedApiKey: string;
-  apiKeySource: ApiKeySource;
-  apiKeys: Partial<Record<ProviderId, string>>;
+  apiKeys: Partial<Record<string, string>>;
   onProviderChange: (providerId: ProviderId) => void;
   onModelChange: (modelId: string) => void;
   onGenerationTypeChange: (generationType: GenerationType) => void;
@@ -28,12 +23,11 @@ interface WorkflowConfigProps {
 }
 
 export function WorkflowConfig({
+  providers,
   provider,
   model,
   activeGenerationType,
   showByok,
-  resolvedApiKey,
-  apiKeySource,
   apiKeys,
   onProviderChange,
   onModelChange,
@@ -42,8 +36,6 @@ export function WorkflowConfig({
   onClearApiKey,
   onToggleByok,
 }: WorkflowConfigProps) {
-  const providers = providerCatalogRegistry.listProviders();
-
   return (
     <section className="space-y-4">
       <div className="flex items-center justify-between">
@@ -131,11 +123,7 @@ export function WorkflowConfig({
                 onChange={(event) =>
                   onApiKeyChange(provider.id, event.target.value)
                 }
-                placeholder={
-                  resolvedApiKey && apiKeySource === "env"
-                    ? `Using ENV: ${provider.apiKey.envKey}`
-                    : `Paste ${provider.label} Key`
-                }
+                placeholder={`Override server key (optional) — ${provider.label}`}
                 className="w-full rounded-lg border border-blue-500/30 bg-black/40 px-3 py-2 text-sm text-neutral-300 outline-none transition-all placeholder:text-neutral-600 focus:border-blue-500/80"
               />
               {apiKeys[provider.id]?.trim() && (

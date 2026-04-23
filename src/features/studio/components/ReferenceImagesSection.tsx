@@ -56,10 +56,10 @@ export function ReferenceImagesSection({
         </div>
         <div className="space-y-1">
           <p className="text-sm font-medium text-neutral-300">
-            Drop constraint maps here
+            Drop reference frames here
           </p>
           <p className="text-xs text-neutral-500">
-            Supports PNG, JPG up to {maxFiles} poses.
+            Supports PNG, JPG, and WEBP with up to {maxFiles} uploads.
           </p>
         </div>
       </div>

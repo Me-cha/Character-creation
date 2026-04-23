@@ -80,8 +80,16 @@ export function HistoryPage() {
                   </div>
                 )}
               </div>
-              <div className="text-[10px] uppercase tracking-wider text-neutral-500">
-                {r.service} · {r.providerLabel}
+              <div className="flex items-center justify-between gap-2 text-[10px] uppercase tracking-wider text-neutral-500">
+                <span>
+                  {r.service} · {r.providerLabel}
+                </span>
+                {r.costUsd != null && (
+                  <span className="rounded-full bg-emerald-500/10 px-1.5 py-0.5 text-[9px] font-semibold text-emerald-300 normal-case tracking-normal">
+                    ${r.costUsd.toFixed(2)}
+                    {r.costInr != null && ` · ₹${r.costInr.toFixed(0)}`}
+                  </span>
+                )}
               </div>
               <p className="line-clamp-3 text-xs text-neutral-300">
                 {r.prompt}

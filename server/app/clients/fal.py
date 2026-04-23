@@ -99,7 +99,8 @@ def _camel_to_snake(name: str) -> str:
 class FalClient:
     async def generate(self, ctx: GenerationRequestCtx) -> GenerationResult:
         _ensure_env(ctx.api_key)
-        endpoint = ctx.model["id"]
+        endpoints = ctx.model.get("endpoints") or {}
+        endpoint = endpoints.get(ctx.generation_type) or ctx.model["id"]
         arguments = _build_arguments(ctx)
 
         loop = asyncio.get_event_loop()

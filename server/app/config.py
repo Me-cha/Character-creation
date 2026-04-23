@@ -71,6 +71,10 @@ class Settings(BaseSettings):
 
     max_upload_mb: int = Field(default=900)
 
+    generation_workers: int = Field(
+        default_factory=lambda: int(os.getenv("GENERATION_WORKERS", "3"))
+    )
+
     def provider_api_key(self, provider_id: str) -> str | None:
         mapping = {
             "fal": self.fal_key,

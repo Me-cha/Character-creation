@@ -1,10 +1,11 @@
+import { History } from "lucide-react";
 import { useStudioController } from "../hooks/useStudioController.ts";
 import { AdvancedConfigSection } from "../components/AdvancedConfigSection.tsx";
+import { ActiveJobsIndicator } from "../components/ActiveJobsIndicator.tsx";
 import { GenerationCanvas } from "../components/GenerationCanvas.tsx";
 import { HistoryDrawer } from "../components/HistoryDrawer.tsx";
 import { PromptComposer } from "../components/PromptComposer.tsx";
 import { ReferenceImagesSection } from "../components/ReferenceImagesSection.tsx";
-import { StudioHeader } from "../components/StudioHeader.tsx";
 import { WorkflowConfig } from "../components/WorkflowConfig.tsx";
 
 interface StudioPageProps {
@@ -16,13 +17,6 @@ export function StudioPage({ serviceMode }: StudioPageProps) {
 
   return (
     <div className="flex h-full min-h-0 flex-col overflow-hidden bg-neutral-950 font-sans text-neutral-100 selection:bg-blue-500/30">
-      <StudioHeader
-        providerLabel={controller.provider.label}
-        historyCount={controller.history.length}
-        showHistory={controller.showHistory}
-        onToggleHistory={controller.toggleHistory}
-      />
-
       <main className="flex flex-1 flex-col overflow-hidden lg:flex-row">
         <aside className="relative z-20 flex w-full shrink-0 flex-col border-r border-white/5 bg-[#0E0E11] lg:w-110 xl:w-120">
           <div className="flex-1 space-y-8 overflow-y-auto px-5 py-6 no-scrollbar">
@@ -31,14 +25,9 @@ export function StudioPage({ serviceMode }: StudioPageProps) {
               provider={controller.provider}
               model={controller.model}
               activeGenerationType={controller.activeGenerationType}
-              showByok={controller.showByok}
-              apiKeys={controller.apiKeys}
               onProviderChange={controller.selectProvider}
               onModelChange={controller.selectModel}
               onGenerationTypeChange={controller.selectGenerationType}
-              onApiKeyChange={controller.setApiKey}
-              onClearApiKey={controller.clearApiKey}
-              onToggleByok={() => controller.setShowByok(!controller.showByok)}
             />
 
             {controller.canUploadReferenceImages && (
@@ -103,6 +92,29 @@ export function StudioPage({ serviceMode }: StudioPageProps) {
           showHistory={controller.showHistory}
           history={controller.history}
           onSelect={controller.selectHistoryItem}
+          onClose={controller.toggleHistory}
+        />
+
+        {!controller.showHistory && (
+          <button
+            type="button"
+            onClick={controller.toggleHistory}
+            aria-label="Open history"
+            className="fixed right-4 top-4 z-50 flex items-center gap-2 rounded-full border border-white/10 bg-neutral-950/60 px-3.5 py-2 text-xs font-medium text-neutral-300 backdrop-blur-xl transition-all hover:border-white/20 hover:bg-white/5 lg:top-5 lg:right-5"
+          >
+            <History className="h-3.5 w-3.5" />
+            <span className="hidden sm:inline">History</span>
+            {controller.history.length > 0 && (
+              <span className="flex h-4 min-w-4 items-center justify-center rounded-full bg-white/10 px-1.5 text-[10px] font-semibold text-neutral-200">
+                {controller.history.length}
+              </span>
+            )}
+          </button>
+        )}
+
+        <ActiveJobsIndicator
+          jobs={controller.activeJobs}
+          offsetHistoryButton={!controller.showHistory}
         />
       </main>
 

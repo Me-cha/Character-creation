@@ -1,10 +1,11 @@
 import { useState } from "react";
 import { AppShell, type NavId } from "./shell/AppShell.tsx";
 import { StudioPage } from "./features/studio/pages/StudioPage.tsx";
-import { CharactersPage } from "./features/character-creation/pages/CharactersPage.tsx";
-import { DatasetDetailPage } from "./features/character-creation/pages/DatasetDetailPage.tsx";
-import { LoraJobsPage } from "./features/character-creation/pages/LoraJobsPage.tsx";
-import { HistoryPage } from "./features/character-creation/pages/HistoryPage.tsx";
+import { CharactersPage } from "./features/characters/pages/CharactersPage.tsx";
+import { DatasetDetailPage } from "./features/datasets/pages/DatasetDetailPage.tsx";
+import { LoraJobsPage } from "./features/lora-jobs/pages/LoraJobsPage.tsx";
+import { HistoryPage } from "./features/history/pages/HistoryPage.tsx";
+import { SettingsPage } from "./features/settings/pages/SettingsPage.tsx";
 
 export default function App() {
   const [active, setActive] = useState<NavId>("image");
@@ -37,6 +38,7 @@ export default function App() {
       )}
       {active === "jobs" && <LoraJobsPage activeJobId={activeJobId} />}
       {active === "history" && <HistoryPage />}
+      {active === "settings" && <SettingsPage />}
     </AppShell>
   );
 }

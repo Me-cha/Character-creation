@@ -21,6 +21,10 @@ export interface HistoryRecord {
   durationMs: number;
   characterId?: string | null;
   shotId?: string | null;
+  costUsd?: number | null;
+  costInr?: number | null;
+  inrRate?: number | null;
+  pricedBy?: string | null;
   createdAt: string;
 }
 

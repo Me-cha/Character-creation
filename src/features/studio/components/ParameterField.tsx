@@ -1,4 +1,5 @@
-import { Settings2 } from "lucide-react";
+import { Info, Settings2 } from "lucide-react";
+import { useState } from "react";
 import type {
   ModelParameterDefinition,
   ParameterValue,
@@ -15,19 +16,43 @@ export function ParameterField({
   value,
   onChange,
 }: ParameterFieldProps) {
+  const [open, setOpen] = useState(false);
   const isNumber = definition.type === "number";
   const hasRange =
     isNumber &&
     typeof definition.min === "number" &&
     typeof definition.max === "number";
+  const hasHelp = Boolean(definition.description);
 
   return (
     <div className="space-y-3 rounded-xl border border-white/5 bg-white/2 p-4 transition-colors focus-within:border-white/10 focus-within:bg-white/4">
       <div className="flex items-center justify-between gap-4">
-        <div className="space-y-0.5">
+        <div className="flex items-center gap-1.5">
           <label className="text-[11px] font-semibold uppercase tracking-wider text-neutral-400">
             {definition.label}
           </label>
+          {hasHelp && (
+            <div className="relative">
+              <button
+                type="button"
+                onClick={() => setOpen((v) => !v)}
+                onBlur={() => setOpen(false)}
+                aria-label={`About ${definition.label}`}
+                className={`flex h-4 w-4 items-center justify-center rounded-full transition-colors ${
+                  open
+                    ? "bg-blue-500/20 text-blue-300"
+                    : "text-neutral-500 hover:text-neutral-200"
+                }`}
+              >
+                <Info className="h-3 w-3" />
+              </button>
+              {open && (
+                <div className="absolute left-0 top-5 z-30 w-64 rounded-lg border border-white/10 bg-neutral-900/95 p-3 text-[11px] leading-relaxed text-neutral-300 shadow-lg shadow-black/50 backdrop-blur-md">
+                  {definition.description}
+                </div>
+              )}
+            </div>
+          )}
         </div>
         {hasRange && (
           <span className="text-[10px] font-medium text-neutral-500 tabular-nums">
@@ -35,12 +60,6 @@ export function ParameterField({
           </span>
         )}
       </div>
-
-      {definition.description && (
-        <p className="text-[11px] leading-relaxed text-neutral-500">
-          {definition.description}
-        </p>
-      )}
 
       <div className="pt-1">
         {definition.type === "select" && (

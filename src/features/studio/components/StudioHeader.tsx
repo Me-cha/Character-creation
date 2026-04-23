@@ -1,4 +1,4 @@
-import { Cpu, History, Sparkles } from "lucide-react";
+import { Cpu, History } from "lucide-react";
 
 interface StudioHeaderProps {
   providerLabel: string;
@@ -14,15 +14,8 @@ export function StudioHeader({
   onToggleHistory,
 }: StudioHeaderProps) {
   return (
-    <header className="relative z-50 flex h-14 shrink-0 items-center justify-between border-b border-white/5 bg-neutral-950/80 px-5 shadow-sm backdrop-blur-xl font-medium">
-      <div className="flex w-64 items-center gap-3 text-sm tracking-tight text-white/90">
-        <div className="hidden items-center justify-center rounded-lg bg-linear-to-br from-blue-500 to-indigo-600 p-1.5 shadow-xs shadow-blue-500/20 sm:flex">
-          <Sparkles className="h-4 w-4 text-white" />
-        </div>
-        AI Persona Studio
-      </div>
-
-      <div className="flex items-center justify-center gap-1.5 text-[11px] font-medium tracking-wide md:gap-3">
+    <header className="relative z-50 flex h-14 shrink-0 items-center justify-end gap-4 border-b border-white/5 bg-neutral-950/80 px-5 shadow-sm backdrop-blur-xl font-medium">
+      <div className="flex flex-1 items-center justify-start gap-1.5 text-[11px] font-medium tracking-wide md:gap-3">
         <div className="hidden items-center gap-1.5 rounded-full border border-white/5 bg-white/2 px-3 py-1 text-neutral-300 md:flex">
           <Cpu className="h-3.5 w-3.5 text-blue-400" />
           {providerLabel}

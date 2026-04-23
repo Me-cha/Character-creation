@@ -28,6 +28,9 @@ class GenerateResponse(BaseModel):
     text: str | None = None
     outputDir: str | None = None
     durationMs: int
+    costUsd: float | None = None
+    costInr: float | None = None
+    inrRate: float | None = None
 
 
 class GenerationRecord(Timestamped):

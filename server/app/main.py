@@ -9,6 +9,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from .config import get_settings
 from .db.mongo import connect, disconnect
 from .routers import characters, datasets, generate, history, jobs, prompts, providers
+from .services.cost_calculator import prime_fx_cache
 
 logging.basicConfig(level=logging.INFO, format="%(levelname)s %(name)s %(message)s")
 
@@ -16,6 +17,7 @@ logging.basicConfig(level=logging.INFO, format="%(levelname)s %(name)s %(message
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     await connect()
+    await prime_fx_cache()
     yield
     await disconnect()
 

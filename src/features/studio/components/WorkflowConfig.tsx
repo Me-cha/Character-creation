@@ -1,4 +1,4 @@
-import { Key, Sliders } from "lucide-react";
+import { Sliders } from "lucide-react";
 import type {
   GenerationType,
   ProviderDefinition,
@@ -12,14 +12,9 @@ interface WorkflowConfigProps {
   provider: ProviderDefinition;
   model: ProviderModelDefinition;
   activeGenerationType: GenerationType;
-  showByok: boolean;
-  apiKeys: Partial<Record<string, string>>;
   onProviderChange: (providerId: ProviderId) => void;
   onModelChange: (modelId: string) => void;
   onGenerationTypeChange: (generationType: GenerationType) => void;
-  onApiKeyChange: (providerId: ProviderId, value: string) => void;
-  onClearApiKey: (providerId: ProviderId) => void;
-  onToggleByok: () => void;
 }
 
 export function WorkflowConfig({
@@ -27,14 +22,9 @@ export function WorkflowConfig({
   provider,
   model,
   activeGenerationType,
-  showByok,
-  apiKeys,
   onProviderChange,
   onModelChange,
   onGenerationTypeChange,
-  onApiKeyChange,
-  onClearApiKey,
-  onToggleByok,
 }: WorkflowConfigProps) {
   return (
     <section className="space-y-4">
@@ -47,16 +37,6 @@ export function WorkflowConfig({
             Model Pipeline
           </h2>
         </div>
-        <button
-          onClick={onToggleByok}
-          className={`rounded px-2 py-1 text-[10px] font-bold uppercase tracking-wider transition-colors ${
-            showByok
-              ? "bg-blue-500/20 text-blue-400"
-              : "bg-white/5 text-neutral-400 hover:bg-white/10"
-          }`}
-        >
-          BYOK
-        </button>
       </div>
 
       <div className="grid gap-3">
@@ -98,45 +78,7 @@ export function WorkflowConfig({
           </div>
         </div>
 
-        {showByok && (
-          <div className="space-y-1.5 rounded-xl border border-blue-500/20 bg-blue-500/5 p-3 animate-in fade-in slide-in-from-top-1">
-            <div className="flex items-center justify-between">
-              <label className="flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-wider text-blue-400">
-                <Key className="h-3 w-3" />
-                Bring Your Own Key
-              </label>
-              {provider.apiKey.docsUrl && (
-                <a
-                  href={provider.apiKey.docsUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="text-[9px] font-bold uppercase text-neutral-400 hover:text-white"
-                >
-                  Get Key →
-                </a>
-              )}
-            </div>
-            <div className="relative">
-              <input
-                type="password"
-                value={apiKeys[provider.id] ?? ""}
-                onChange={(event) =>
-                  onApiKeyChange(provider.id, event.target.value)
-                }
-                placeholder={`Override server key (optional) — ${provider.label}`}
-                className="w-full rounded-lg border border-blue-500/30 bg-black/40 px-3 py-2 text-sm text-neutral-300 outline-none transition-all placeholder:text-neutral-600 focus:border-blue-500/80"
-              />
-              {apiKeys[provider.id]?.trim() && (
-                <button
-                  onClick={() => onClearApiKey(provider.id)}
-                  className="absolute right-2 top-1/2 -translate-y-1/2 text-xs font-medium text-neutral-500 hover:text-red-400"
-                >
-                  Clear
-                </button>
-              )}
-            </div>
-          </div>
-        )}
+        {/* API keys are managed in the Settings tab (sidebar). */}
 
         <div className="space-y-1.5">
           <label className="pl-1 text-[10px] font-semibold uppercase tracking-wider text-neutral-500">

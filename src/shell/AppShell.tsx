@@ -5,6 +5,7 @@ import {
   History as HistoryIcon,
   Image as ImageIcon,
   Menu,
+  Settings as SettingsIcon,
   UserSquare2,
   Workflow,
   X,
@@ -16,7 +17,8 @@ export type NavId =
   | "characters"
   | "datasets"
   | "jobs"
-  | "history";
+  | "history"
+  | "settings";
 
 const NAV_ITEMS: Array<{
   id: NavId;
@@ -59,6 +61,12 @@ const NAV_ITEMS: Array<{
     label: "History",
     icon: HistoryIcon,
     description: "Generation log",
+  },
+  {
+    id: "settings",
+    label: "Settings",
+    icon: SettingsIcon,
+    description: "API keys & prefs",
   },
 ];
 

@@ -25,6 +25,7 @@ from ..providers.catalog import (
     load_image_catalog,
     load_video_catalog,
 )
+from .cost_calculator import estimate_cost_usd, get_usd_to_inr_rate
 
 logger = logging.getLogger(__name__)
 
@@ -105,6 +106,29 @@ async def execute_generation(req: GenerateRequest) -> GenerateResponse:
     output_dir = _persist_outputs(req, provider, model, result.artifacts)
     duration_ms = int((time.perf_counter() - started) * 1000)
 
+    # Cost estimate (USD + INR). Best-effort — None if pricing is not modeled.
+    endpoint_id = None
+    endpoints = model.get("endpoints") or {}
+    if endpoints:
+        endpoint_id = endpoints.get(req.generationType)
+    cost_tuple = estimate_cost_usd(
+        model_id=model["id"],
+        endpoint_id=endpoint_id,
+        parameters=req.parameters,
+        output_count=len(result.artifacts),
+    )
+    cost_usd: float | None = None
+    cost_inr: float | None = None
+    inr_rate: float | None = None
+    priced_by: str | None = None
+    if cost_tuple is not None:
+        cost_usd, priced_by = cost_tuple
+        try:
+            inr_rate = await get_usd_to_inr_rate()
+            cost_inr = round(cost_usd * inr_rate, 2)
+        except Exception as exc:  # noqa: BLE001
+            logger.warning("FX conversion failed: %s", exc)
+
     doc = {
         "service": req.service,
         "providerId": provider["id"],
@@ -122,6 +146,10 @@ async def execute_generation(req: GenerateRequest) -> GenerateResponse:
         "characterId": req.characterId,
         "shotId": req.shotId,
         "outputDir": str(output_dir) if output_dir else None,
+        "costUsd": cost_usd,
+        "costInr": cost_inr,
+        "inrRate": inr_rate,
+        "pricedBy": priced_by,
         "createdAt": now_utc(),
     }
 
@@ -134,6 +162,9 @@ async def execute_generation(req: GenerateRequest) -> GenerateResponse:
         text=result.text,
         outputDir=str(output_dir) if output_dir else None,
         durationMs=duration_ms,
+        costUsd=cost_usd,
+        costInr=cost_inr,
+        inrRate=inr_rate,
     )
 
 

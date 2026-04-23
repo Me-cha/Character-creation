@@ -70,7 +70,8 @@
                   "value": "1:4",
                   "label": "1:4 Tall"
                 }
-              ]
+              ],
+              "description": "Frame shape. Example: 16:9 for widescreen, 9:16 for TikTok/Reels, 1:1 for square posts. 'auto' lets the model pick based on the reference image."
             },
             {
               "key": "imageSize",
@@ -200,7 +201,8 @@
                   "value": "5:4",
                   "label": "5:4 Classic"
                 }
-              ]
+              ],
+              "description": "Frame shape. Example: 16:9 for widescreen, 9:16 for TikTok/Reels, 1:1 for square posts. 'auto' lets the model pick based on the reference image."
             },
             {
               "key": "imageSize",
@@ -292,7 +294,8 @@
                   "value": "16:9",
                   "label": "16:9 Cinematic"
                 }
-              ]
+              ],
+              "description": "Frame shape. Example: 16:9 for widescreen, 9:16 for TikTok/Reels, 1:1 for square posts. 'auto' lets the model pick based on the reference image."
             },
             {
               "key": "responseMode",
@@ -411,7 +414,8 @@
                   "value": "webp",
                   "label": "WebP"
                 }
-              ]
+              ],
+              "description": "Image container. Example: 'jpeg' for smaller files, 'png' for lossless, 'webp' for best compression/quality tradeoff."
             },
             {
               "key": "background",
@@ -569,7 +573,8 @@
                   "value": "webp",
                   "label": "WebP"
                 }
-              ]
+              ],
+              "description": "Image container. Example: 'jpeg' for smaller files, 'png' for lossless, 'webp' for best compression/quality tradeoff."
             },
             {
               "key": "background",
@@ -726,7 +731,8 @@
                   "value": "webp",
                   "label": "WebP"
                 }
-              ]
+              ],
+              "description": "Image container. Example: 'jpeg' for smaller files, 'png' for lossless, 'webp' for best compression/quality tradeoff."
             },
             {
               "key": "background",
@@ -908,7 +914,8 @@
                   "value": "2k",
                   "label": "2K"
                 }
-              ]
+              ],
+              "description": "Output resolution. Higher values cost more and take longer. Example: 720p is cheap and fast, 1080p is high quality."
             },
             {
               "key": "n",
@@ -1040,7 +1047,8 @@
                   "value": "2k",
                   "label": "2K"
                 }
-              ]
+              ],
+              "description": "Output resolution. Higher values cost more and take longer. Example: 720p is cheap and fast, 1080p is high quality."
             },
             {
               "key": "n",
@@ -1149,7 +1157,8 @@
                   "value": "png",
                   "label": "PNG"
                 }
-              ]
+              ],
+              "description": "Image container. Example: 'jpeg' for smaller files, 'png' for lossless, 'webp' for best compression/quality tradeoff."
             },
             {
               "key": "acceleration",
@@ -1180,7 +1189,8 @@
               "defaultValue": 28,
               "min": 1,
               "max": 50,
-              "step": 1
+              "step": 1,
+              "description": "Denoising steps. More = better quality / slower. Example: 28 is default for Flux, 50 for max."
             },
             {
               "key": "guidanceScale",
@@ -1190,14 +1200,16 @@
               "defaultValue": 3.5,
               "min": 0,
               "max": 20,
-              "step": 0.1
+              "step": 0.1,
+              "description": "Prompt adherence. Similar to cfgScale. Example: 3-5 for loose, 7-10 for strict."
             },
             {
               "key": "enableSafetyChecker",
               "label": "Safety Checker",
               "type": "boolean",
               "group": "additional",
-              "defaultValue": true
+              "defaultValue": true,
+              "description": "Block outputs flagged as NSFW / unsafe. Turn off only for testing."
             },
             {
               "key": "syncMode",
@@ -1213,7 +1225,8 @@
               "type": "text",
               "group": "additional",
               "defaultValue": "",
-              "placeholder": "Optional integer seed"
+              "placeholder": "Optional integer seed",
+              "description": "Reproducibility seed. Same prompt + same seed = same output. Leave empty for random. Example: 42."
             }
           ]
         },
@@ -1278,7 +1291,8 @@
                   "value": "png",
                   "label": "PNG"
                 }
-              ]
+              ],
+              "description": "Image container. Example: 'jpeg' for smaller files, 'png' for lossless, 'webp' for best compression/quality tradeoff."
             },
             {
               "key": "loras",
@@ -1299,7 +1313,8 @@
               "defaultValue": 28,
               "min": 1,
               "max": 50,
-              "step": 1
+              "step": 1,
+              "description": "Denoising steps. More = better quality / slower. Example: 28 is default for Flux, 50 for max."
             },
             {
               "key": "guidanceScale",
@@ -1309,14 +1324,16 @@
               "defaultValue": 3.5,
               "min": 0,
               "max": 20,
-              "step": 0.1
+              "step": 0.1,
+              "description": "Prompt adherence. Similar to cfgScale. Example: 3-5 for loose, 7-10 for strict."
             },
             {
               "key": "enableSafetyChecker",
               "label": "Safety Checker",
               "type": "boolean",
               "group": "additional",
-              "defaultValue": true
+              "defaultValue": true,
+              "description": "Block outputs flagged as NSFW / unsafe. Turn off only for testing."
             },
             {
               "key": "syncMode",
@@ -1332,7 +1349,8 @@
               "type": "text",
               "group": "additional",
               "defaultValue": "",
-              "placeholder": "Optional integer seed"
+              "placeholder": "Optional integer seed",
+              "description": "Reproducibility seed. Same prompt + same seed = same output. Leave empty for random. Example: 42."
             }
           ]
         },
@@ -1377,7 +1395,8 @@
                   "value": "png",
                   "label": "PNG"
                 }
-              ]
+              ],
+              "description": "Image container. Example: 'jpeg' for smaller files, 'png' for lossless, 'webp' for best compression/quality tradeoff."
             },
             {
               "key": "acceleration",
@@ -1407,7 +1426,8 @@
               "group": "additional",
               "defaultValue": 40,
               "min": 1,
-              "step": 1
+              "step": 1,
+              "description": "Denoising steps. More = better quality / slower. Example: 28 is default for Flux, 50 for max."
             },
             {
               "key": "guidanceScale",
@@ -1417,14 +1437,16 @@
               "defaultValue": 3.5,
               "min": 0,
               "max": 20,
-              "step": 0.1
+              "step": 0.1,
+              "description": "Prompt adherence. Similar to cfgScale. Example: 3-5 for loose, 7-10 for strict."
             },
             {
               "key": "enableSafetyChecker",
               "label": "Safety Checker",
               "type": "boolean",
               "group": "additional",
-              "defaultValue": false
+              "defaultValue": false,
+              "description": "Block outputs flagged as NSFW / unsafe. Turn off only for testing."
             },
             {
               "key": "syncMode",
@@ -1440,7 +1462,8 @@
               "type": "text",
               "group": "additional",
               "defaultValue": "",
-              "placeholder": "Optional integer seed"
+              "placeholder": "Optional integer seed",
+              "description": "Reproducibility seed. Same prompt + same seed = same output. Leave empty for random. Example: 42."
             }
           ]
         },
@@ -1536,7 +1559,8 @@
                   "value": "png",
                   "label": "PNG"
                 }
-              ]
+              ],
+              "description": "Image container. Example: 'jpeg' for smaller files, 'png' for lossless, 'webp' for best compression/quality tradeoff."
             },
             {
               "key": "acceleration",
@@ -1577,7 +1601,8 @@
               "group": "additional",
               "defaultValue": 30,
               "min": 1,
-              "step": 1
+              "step": 1,
+              "description": "Denoising steps. More = better quality / slower. Example: 28 is default for Flux, 50 for max."
             },
             {
               "key": "guidanceScale",
@@ -1587,14 +1612,16 @@
               "defaultValue": 2.5,
               "min": 0,
               "max": 20,
-              "step": 0.1
+              "step": 0.1,
+              "description": "Prompt adherence. Similar to cfgScale. Example: 3-5 for loose, 7-10 for strict."
             },
             {
               "key": "enableSafetyChecker",
               "label": "Safety Checker",
               "type": "boolean",
               "group": "additional",
-              "defaultValue": true
+              "defaultValue": true,
+              "description": "Block outputs flagged as NSFW / unsafe. Turn off only for testing."
             },
             {
               "key": "syncMode",
@@ -1610,7 +1637,8 @@
               "type": "text",
               "group": "additional",
               "defaultValue": "",
-              "placeholder": "Optional integer seed"
+              "placeholder": "Optional integer seed",
+              "description": "Reproducibility seed. Same prompt + same seed = same output. Leave empty for random. Example: 42."
             }
           ]
         },
@@ -1675,7 +1703,8 @@
                   "value": "png",
                   "label": "PNG"
                 }
-              ]
+              ],
+              "description": "Image container. Example: 'jpeg' for smaller files, 'png' for lossless, 'webp' for best compression/quality tradeoff."
             },
             {
               "key": "acceleration",
@@ -1706,7 +1735,8 @@
               "defaultValue": 4,
               "min": 1,
               "max": 12,
-              "step": 1
+              "step": 1,
+              "description": "Denoising steps. More = better quality / slower. Example: 28 is default for Flux, 50 for max."
             },
             {
               "key": "guidanceScale",
@@ -1716,14 +1746,16 @@
               "defaultValue": 3.5,
               "min": 0,
               "max": 20,
-              "step": 0.1
+              "step": 0.1,
+              "description": "Prompt adherence. Similar to cfgScale. Example: 3-5 for loose, 7-10 for strict."
             },
             {
               "key": "enableSafetyChecker",
               "label": "Safety Checker",
               "type": "boolean",
               "group": "additional",
-              "defaultValue": true
+              "defaultValue": true,
+              "description": "Block outputs flagged as NSFW / unsafe. Turn off only for testing."
             },
             {
               "key": "syncMode",
@@ -1739,7 +1771,8 @@
               "type": "text",
               "group": "additional",
               "defaultValue": "",
-              "placeholder": "Optional integer seed"
+              "placeholder": "Optional integer seed",
+              "description": "Reproducibility seed. Same prompt + same seed = same output. Leave empty for random. Example: 42."
             }
           ]
         }

@@ -52,6 +52,12 @@ export interface ProviderModelDefinition {
   supportsGenerationTypes: GenerationType[];
   defaultGenerationType: GenerationType;
   imageInputs: ImageInputPolicy;
+  /**
+   * Optional per-task-type backend endpoint override. When present, the
+   * backend uses endpoints[generationType] instead of `id`. Lets a single
+   * logical model (e.g. Veo 3.1) route T2V and I2V to distinct fal endpoints.
+   */
+  endpoints?: Partial<Record<GenerationType, string>>;
   parameters: ModelParameterDefinition[];
 }
 

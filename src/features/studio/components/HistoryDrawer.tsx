@@ -1,17 +1,19 @@
 import { AnimatePresence, motion } from "motion/react";
-import { History } from "lucide-react";
+import { History, X } from "lucide-react";
 import type { HistoryItem } from "../types/studio.ts";
 
 interface HistoryDrawerProps {
   showHistory: boolean;
   history: HistoryItem[];
   onSelect: (artifact: HistoryItem["artifact"]) => void;
+  onClose?: () => void;
 }
 
 export function HistoryDrawer({
   showHistory,
   history,
   onSelect,
+  onClose,
 }: HistoryDrawerProps) {
   return (
     <AnimatePresence>
@@ -24,11 +26,23 @@ export function HistoryDrawer({
           className="shrink-0 overflow-hidden border-l border-white/5 bg-[#0E0E11]"
         >
           <div className="flex h-full w-70 flex-col">
-            <div className="flex items-center gap-2 border-b border-white/5 px-4 py-3">
-              <History className="h-4 w-4 text-neutral-400" />
-              <span className="text-xs font-bold uppercase tracking-widest text-neutral-300">
-                History
-              </span>
+            <div className="flex items-center justify-between gap-2 border-b border-white/5 px-4 py-3">
+              <div className="flex items-center gap-2">
+                <History className="h-4 w-4 text-neutral-400" />
+                <span className="text-xs font-bold uppercase tracking-widest text-neutral-300">
+                  History
+                </span>
+              </div>
+              {onClose && (
+                <button
+                  type="button"
+                  onClick={onClose}
+                  aria-label="Close history"
+                  className="flex h-6 w-6 items-center justify-center rounded-md text-neutral-500 transition-colors hover:bg-white/5 hover:text-neutral-200"
+                >
+                  <X className="h-3.5 w-3.5" />
+                </button>
+              )}
             </div>
             <div className="flex-1 space-y-2 overflow-y-auto p-3 no-scrollbar">
               {history.length === 0 ? (

@@ -8,6 +8,8 @@ import type {
 import { getErrorMessage } from "../../../shared/errors/getErrorMessage.ts";
 import { logUiRuntime } from "../../../shared/logging/clientLogger.ts";
 import { useGenerateMediaMutation } from "../api/useGenerateMediaMutation.ts";
+import { useActiveGenerationJobs } from "../api/useActiveGenerationJobs.ts";
+import { getApiKey } from "../../settings/store/apiKeysStore.ts";
 import {
   imageProviderCatalogRegistry,
   videoProviderCatalogRegistry,
@@ -129,6 +131,8 @@ export function useStudioController(serviceMode: StudioServiceMode) {
     activeGenerationType,
   );
   const generateImageMutation = useGenerateMediaMutation();
+  const activeJobsQuery = useActiveGenerationJobs(serviceMode);
+  const activeJobs = activeJobsQuery.data ?? [];
   const history = studio.history.filter(
     (item) => item.artifact.kind === expectedArtifactKind,
   );
@@ -190,7 +194,7 @@ export function useStudioController(serviceMode: StudioServiceMode) {
         modelId: model.id,
         generationType: activeGenerationType,
         prompt: studio.prompt.trim(),
-        apiKey: studio.apiKeys[provider.id]?.trim() || undefined,
+        apiKey: getApiKey(provider.id),
         referenceImages: canUploadReferenceImages
           ? studio.referenceImages.map((image) => image.dataUrl)
           : [],
@@ -309,6 +313,7 @@ export function useStudioController(serviceMode: StudioServiceMode) {
     history,
     resultArtifact,
     isGenerating: generateImageMutation.isPending,
+    activeJobs,
     dropzone,
     handleGenerate,
     downloadArtifact,

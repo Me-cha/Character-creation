@@ -2,7 +2,7 @@ import { useState } from "react";
 import { motion } from "motion/react";
 import { AlertCircle, ArrowUp, Loader2, Sparkles } from "lucide-react";
 import type { GenerationType } from "../../../types/imageGeneration.ts";
-import { promptEnhancementService } from "../../prompt-generation/services/promptEnhancementService.ts";
+import { promptEnhancementService } from "../../prompt-enhancement/services/promptEnhancementService.ts";
 
 interface PromptComposerProps {
   prompt: string;
@@ -52,7 +52,9 @@ export function PromptComposer({
       });
       onPromptChange(result.prompt);
     } catch (e) {
-      setEnhanceError(e instanceof Error ? e.message : "Failed to enhance prompt.");
+      setEnhanceError(
+        e instanceof Error ? e.message : "Failed to enhance prompt.",
+      );
     } finally {
       setIsEnhancing(false);
     }
@@ -70,7 +72,9 @@ export function PromptComposer({
             className="mb-3 flex items-start gap-2 rounded-xl border border-red-500/20 bg-red-500/10 px-4 py-2.5 text-xs text-red-200"
           >
             <AlertCircle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-red-400" />
-            <p className="whitespace-pre-wrap leading-relaxed">{displayError}</p>
+            <p className="whitespace-pre-wrap leading-relaxed">
+              {displayError}
+            </p>
           </motion.div>
         )}
         <div className="group relative">
@@ -90,7 +94,9 @@ export function PromptComposer({
               className="min-h-30 max-h-56 flex-1 resize-none bg-transparent text-sm leading-relaxed text-neutral-200 outline-none placeholder:text-neutral-600"
             />
             <div className="flex shrink-0 flex-col items-center gap-2">
-              <span className="text-[10px] font-medium text-neutral-500">{prompt.length}</span>
+              <span className="text-[10px] font-medium text-neutral-500">
+                {prompt.length}
+              </span>
               <button
                 onClick={handleEnhance}
                 disabled={isEnhancing || !prompt.trim()}

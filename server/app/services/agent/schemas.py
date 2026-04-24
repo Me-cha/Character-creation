@@ -142,5 +142,5 @@ class AgentEvent(BaseModel):
     createdAt: datetime = Field(default_factory=now_utc)
 
 
-DEFAULT_AGENT_LLM_MODEL = "deepseek/deepseek-v3.2-exp"
+DEFAULT_AGENT_LLM_MODEL = "google/gemini-2.5-pro"
 DEFAULT_VISION_LLM_MODEL = "google/gemini-2.5-pro"

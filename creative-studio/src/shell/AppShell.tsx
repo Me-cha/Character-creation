@@ -7,6 +7,7 @@ import {
   Image as ImageIcon,
   Menu,
   Mic,
+  Newspaper,
   Settings as SettingsIcon,
   UserSquare2,
   Workflow,
@@ -18,6 +19,7 @@ export type NavId =
   | "video"
   | "audio"
   | "speech"
+  | "posts"
   | "characters"
   | "datasets"
   | "jobs"
@@ -30,6 +32,12 @@ const NAV_ITEMS: Array<{
   icon: typeof ImageIcon;
   description: string;
 }> = [
+  {
+    id: "posts",
+    label: "Post Creator",
+    icon: Newspaper,
+    description: "Content planning",
+  },
   {
     id: "image",
     label: "Image",

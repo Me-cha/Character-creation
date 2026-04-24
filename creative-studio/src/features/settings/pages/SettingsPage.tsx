@@ -12,6 +12,13 @@ interface KeyRow {
   usedFor: string;
 }
 
+const LLM_USE_CASE_LABELS: Record<string, string> = {
+  "prompt-enhancement": "prompt enhancement",
+  "character-dataset-prompts": "dataset prompts",
+  "character-training-plan": "training plan",
+  "post-creation-plan": "post creation",
+};
+
 function buildKeyRows(): KeyRow[] {
   const rows = new Map<string, KeyRow>();
   const add = (
@@ -45,10 +52,15 @@ function buildKeyRows(): KeyRow[] {
     );
   }
   for (const provider of llmProviderCatalog.providers) {
+    const llmUseCases = new Set(
+      provider.models.flatMap((model) => model.supportsUseCases),
+    );
     add(
       provider.id,
       provider.label,
-      "prompt enhancement",
+      [...llmUseCases]
+        .map((useCase) => LLM_USE_CASE_LABELS[useCase] ?? useCase)
+        .join(", "),
       provider.apiKey.docsUrl,
     );
   }

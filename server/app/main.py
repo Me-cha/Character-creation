@@ -9,7 +9,16 @@ from fastapi.staticfiles import StaticFiles
 
 from .config import get_settings
 from .db.mongo import connect, disconnect
-from .routers import characters, datasets, generate, history, jobs, prompts, providers
+from .routers import (
+    characters,
+    datasets,
+    generate,
+    history,
+    jobs,
+    post_creator,
+    prompts,
+    providers,
+)
 from .services.cost_calculator import prime_fx_cache
 
 logging.basicConfig(level=logging.INFO, format="%(levelname)s %(name)s %(message)s")
@@ -42,6 +51,7 @@ def create_app() -> FastAPI:
     app.include_router(providers.router, prefix=prefix)
     app.include_router(generate.router, prefix=prefix)
     app.include_router(prompts.router, prefix=prefix)
+    app.include_router(post_creator.router, prefix=prefix)
     app.include_router(characters.router, prefix=prefix)
     app.include_router(datasets.router, prefix=prefix)
     app.include_router(jobs.router, prefix=prefix)

@@ -5,11 +5,10 @@ import re
 from typing import Any
 
 from ..clients.openrouter import openrouterClient
-from ..config import get_settings
 from ..db.mongo import get_db
 from ..models.common import now_utc
 from ..models.prompt import PromptEnhanceRequest, PromptEnhanceResponse
-from ..providers.catalog import load_llm_catalog
+from .llm_runtime import LlmRuntimeError, resolve_llm_api_key, resolve_llm_model
 
 
 SYSTEM_PROMPT = (
@@ -63,31 +62,15 @@ def _sanitize(text: str) -> str:
     if len(t) >= 2 and ((t[0] == t[-1] == '"') or (t[0] == t[-1] == "'")):
         t = t[1:-1]
     return t.strip()
-
-
-def _resolve_llm_model(provider_id: str, use_case: str, model_id: str | None) -> dict[str, Any]:
-    catalog = load_llm_catalog()
-    provider = next((p for p in catalog.get("providers", []) if p["id"] == provider_id), None)
-    if not provider:
-        raise PromptEnhancerError(f"Unknown LLM provider '{provider_id}'")
-    candidates = [m for m in provider.get("models", []) if use_case in m.get("supportsUseCases", []) or not m.get("supportsUseCases")]
-    if model_id:
-        match = next((m for m in provider["models"] if m["id"] == model_id), None)
-        if match:
-            return match
-    return candidates[0] if candidates else provider["models"][0]
-
-
 async def enhance_prompt(req: PromptEnhanceRequest) -> PromptEnhanceResponse:
     if not req.prompt.strip():
         raise PromptEnhancerError("Enter a prompt before enhancing.")
 
-    settings = get_settings()
-    api_key = req.apiKeyOverride or settings.provider_api_key(req.llmProviderId)
-    if not api_key:
-        raise PromptEnhancerError(f"Missing API key for LLM provider '{req.llmProviderId}'.")
-
-    model = _resolve_llm_model(req.llmProviderId, req.useCase, req.llmModelId)
+    try:
+        api_key = resolve_llm_api_key(req.llmProviderId, req.apiKeyOverride)
+        model = resolve_llm_model(req.llmProviderId, req.useCase, req.llmModelId)
+    except LlmRuntimeError as exc:
+        raise PromptEnhancerError(str(exc)) from exc
 
     raw = await openrouterClient.generate_text(
         api_key=api_key,

@@ -18,7 +18,8 @@
           "supportsUseCases": [
             "prompt-enhancement",
             "character-dataset-prompts",
-            "character-training-plan"
+            "character-training-plan",
+            "post-creation-plan"
           ],
           "defaultTemperature": 0.45,
           "maxCompletionTokens": 1400
@@ -29,7 +30,8 @@
           "description": "Lower latency prompt enhancement and dataset prompt drafting through OpenRouter.",
           "supportsUseCases": [
             "prompt-enhancement",
-            "character-dataset-prompts"
+            "character-dataset-prompts",
+            "post-creation-plan"
           ],
           "defaultTemperature": 0.35,
           "maxCompletionTokens": 1000

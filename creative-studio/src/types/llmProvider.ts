@@ -3,7 +3,8 @@ export type LlmProviderId = "openrouter";
 export type LlmUseCase =
   | "prompt-enhancement"
   | "character-dataset-prompts"
-  | "character-training-plan";
+  | "character-training-plan"
+  | "post-creation-plan";
 
 export interface LlmProviderApiKeyDefinition {
   label: string;

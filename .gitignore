@@ -13,3 +13,4 @@ datasets/
 lora_jobs/
 
 logs/
+.venv/

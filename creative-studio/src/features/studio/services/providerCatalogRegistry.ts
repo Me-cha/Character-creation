@@ -145,11 +145,6 @@ export class ProviderCatalogRegistry {
   ): boolean {
     return model.imageInputs.requiredForTypes.includes(generationType);
   }
-
-  getProviderEnvApiKey(provider: ProviderDefinition): string {
-    const env = import.meta.env as Record<string, string | undefined>;
-    return env[provider.apiKey.envKey]?.trim() ?? "";
-  }
 }
 
 export const imageProviderCatalogRegistry = new ProviderCatalogRegistry(

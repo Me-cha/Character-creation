@@ -6,7 +6,7 @@
       "description": "Google native image generation and editing.",
       "apiKey": {
         "label": "Gemini API Key",
-        "envKey": "VITE_GEMINI_API_KEY",
+        "envKey": "GEMINI_API_KEY",
         "storageKey": "character-creation.api-key.gemini",
         "docsUrl": "https://ai.google.dev/gemini-api/docs/api-key"
       },
@@ -324,7 +324,7 @@
       "description": "GPT Image generation and editing through the Images API.",
       "apiKey": {
         "label": "OpenAI API Key",
-        "envKey": "VITE_OPENAI_API_KEY",
+        "envKey": "OPENAI_API_KEY",
         "storageKey": "character-creation.api-key.openai",
         "docsUrl": "https://platform.openai.com/api-keys"
       },
@@ -812,7 +812,7 @@
       "description": "xAI image generation through the current Grok Imagine models.",
       "apiKey": {
         "label": "xAI API Key",
-        "envKey": "VITE_XAI_API_KEY",
+        "envKey": "XAI_API_KEY",
         "storageKey": "character-creation.api-key.grok",
         "docsUrl": "https://console.x.ai/"
       },
@@ -1091,7 +1091,7 @@
       "description": "fal model endpoints for Flux image generation, editing, and hosted video generation.",
       "apiKey": {
         "label": "fal API Key",
-        "envKey": "VITE_FAL_KEY",
+        "envKey": "FAL_KEY",
         "storageKey": "character-creation.api-key.fal",
         "docsUrl": "https://fal.ai/dashboard/keys"
       },

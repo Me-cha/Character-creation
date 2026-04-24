@@ -20,16 +20,17 @@ single source of truth for both frontend UI and backend dispatch.
 
 1. Install frontend deps: `cd creative-studio && npm install`
 2. Copy [creative-studio/.env.example](creative-studio/.env.example) to
-  `creative-studio/.env` and set `VITE_API_URL` if your API is not on
-  `http://localhost:8000`.
+   `creative-studio/.env` and set `VITE_API_URL` if your API is not on
+   `http://localhost:8000`.
 3. Copy [server/.env.example](server/.env.example) to `server/.env` and fill in
-  `MONGODB_URI`, `FAL_KEY`, `GEMINI_API_KEY`, `OPENAI_API_KEY`,
-  `XAI_API_KEY`, and `OPENROUTER_API_KEY`.
-3. Start both servers:
-  `cd creative-studio && npm run dev`
-  - `dev:web` runs Vite on port 3000 and proxies `/api` → `http://localhost:8000`.
-  - `dev:api` runs `../server/run.sh`, which creates `server/.venv`, installs
-     `server/requirements.txt`, and launches `uvicorn app.main:app` on port 8000.
+   `MONGODB_URI`, `FAL_KEY`, `GEMINI_API_KEY`, `OPENAI_API_KEY`,
+   `XAI_API_KEY`, and `OPENROUTER_API_KEY`.
+4. Start both servers:
+   `cd creative-studio && npm run dev`
+
+- `dev:web` runs Vite on port 3000 and proxies `/api` → `http://localhost:8000`.
+- `dev:api` runs `../server/run.sh`, which creates `server/.venv`, installs
+  `server/requirements.txt`, and launches `uvicorn app.main:app` on port 8000.
 
 ## Notes
 

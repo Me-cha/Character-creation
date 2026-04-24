@@ -6,7 +6,7 @@
       "description": "OpenRouter audio output models (music + audio chat). Routed via the unified chat-completions API with modalities=[\"audio\"].",
       "apiKey": {
         "label": "OpenRouter API Key",
-        "envKey": "VITE_OPENROUTER_API_KEY",
+        "envKey": "OPENROUTER_API_KEY",
         "storageKey": "character-creation.api-key.openrouter",
         "docsUrl": "https://openrouter.ai/keys"
       },
@@ -507,7 +507,7 @@
       "description": "fal.ai native text-to-audio models (music & sound effects). Calls go through fal_client.subscribe with the model endpoint id.",
       "apiKey": {
         "label": "fal API Key",
-        "envKey": "VITE_FAL_KEY",
+        "envKey": "FAL_KEY",
         "storageKey": "character-creation.api-key.fal",
         "docsUrl": "https://fal.ai/dashboard/keys"
       },

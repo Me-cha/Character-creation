@@ -7,7 +7,7 @@
       "baseUrl": "https://openrouter.ai/api/v1",
       "apiKey": {
         "label": "OpenRouter API Key",
-        "envKey": "VITE_OPENROUTER_API_KEY",
+        "envKey": "OPENROUTER_API_KEY",
         "storageKey": "character-creation.api-key.openrouter",
         "docsUrl": "https://openrouter.ai/settings/keys"
       },

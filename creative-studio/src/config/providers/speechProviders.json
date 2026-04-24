@@ -6,7 +6,7 @@
       "description": "OpenRouter text-to-speech models. Routed via the unified chat-completions API with modalities=[\"audio\"], or provider-native TTS endpoints where required.",
       "apiKey": {
         "label": "OpenRouter API Key",
-        "envKey": "VITE_OPENROUTER_API_KEY",
+        "envKey": "OPENROUTER_API_KEY",
         "storageKey": "character-creation.api-key.openrouter",
         "docsUrl": "https://openrouter.ai/keys"
       },
@@ -859,7 +859,7 @@
       "description": "Google Gemini 2.5 native TTS via the Generative Language API. Supports 30 prebuilt voices and natural-language style instructions.",
       "apiKey": {
         "label": "Google AI Studio API Key",
-        "envKey": "VITE_GEMINI_API_KEY",
+        "envKey": "GEMINI_API_KEY",
         "storageKey": "character-creation.api-key.gemini",
         "docsUrl": "https://aistudio.google.com/app/apikey"
       },
@@ -1362,7 +1362,7 @@
       "description": "OpenAI native text-to-speech via /v1/audio/speech.",
       "apiKey": {
         "label": "OpenAI API Key",
-        "envKey": "VITE_OPENAI_API_KEY",
+        "envKey": "OPENAI_API_KEY",
         "storageKey": "character-creation.api-key.openai",
         "docsUrl": "https://platform.openai.com/api-keys"
       },
@@ -1727,7 +1727,7 @@
       "description": "fal.ai native TTS endpoints (ElevenLabs, Kokoro, Gemini TTS, F5-TTS, Zonos voice cloning).",
       "apiKey": {
         "label": "fal API Key",
-        "envKey": "VITE_FAL_KEY",
+        "envKey": "FAL_KEY",
         "storageKey": "character-creation.api-key.fal",
         "docsUrl": "https://fal.ai/dashboard/keys"
       },

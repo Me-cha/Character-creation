@@ -10,7 +10,11 @@ from ..clients.openrouter import openrouterClient
 from ..db.mongo import get_db
 from ..models.character import CharacterInput
 from ..models.common import now_utc
-from ..models.post_creator import PostCreationPlan, PostCreatorRequest, PostCreatorResponse
+from ..models.post_creator import (
+    PostCreationPlan,
+    PostCreatorRequest,
+    PostCreatorResponse,
+)
 from .llm_runtime import LlmRuntimeError, resolve_llm_api_key, resolve_llm_model
 
 
@@ -192,7 +196,9 @@ async def create_post_plan(req: PostCreatorRequest) -> PostCreatorResponse:
 
     try:
         api_key = resolve_llm_api_key(req.llmProviderId, req.apiKeyOverride)
-        model = resolve_llm_model(req.llmProviderId, "post-creation-plan", req.llmModelId)
+        model = resolve_llm_model(
+            req.llmProviderId, "post-creation-plan", req.llmModelId
+        )
     except LlmRuntimeError as exc:
         raise PostCreatorError(str(exc)) from exc
 

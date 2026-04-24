@@ -75,7 +75,9 @@ const SERVICE_STYLES: Record<
 };
 
 const EDITORIAL_STYLE = { fontFamily: "var(--font-editorial)" } as const;
-const PANEL_STYLE = { boxShadow: "10px 10px 0 0 rgba(2, 6, 23, 0.72)" } as const;
+const PANEL_STYLE = {
+  boxShadow: "10px 10px 0 0 rgba(2, 6, 23, 0.72)",
+} as const;
 const BUTTON_STYLE = { boxShadow: "6px 6px 0 0 rgba(2, 6, 23, 0.72)" } as const;
 
 function splitLines(value: string): string[] {
@@ -106,8 +108,9 @@ export function PostCreatorPage() {
   const [copiedBlock, setCopiedBlock] = useState<string | null>(null);
 
   const llmProvider =
-    llmProviderCatalog.providers.find((provider) => provider.id === form.llmProviderId) ??
-    llmProviderCatalog.providers[0];
+    llmProviderCatalog.providers.find(
+      (provider) => provider.id === form.llmProviderId,
+    ) ?? llmProviderCatalog.providers[0];
   const llmModels = llmProvider?.models ?? [];
   const selectedCharacter =
     characters.find((character) => character.id === form.characterId) ?? null;
@@ -246,10 +249,7 @@ export function PostCreatorPage() {
               <p className="text-[11px] font-semibold uppercase tracking-[0.28em] text-rose-300/85">
                 Setup
               </p>
-              <h2
-                className="mt-2 text-2xl text-white"
-                style={EDITORIAL_STYLE}
-              >
+              <h2 className="mt-2 text-2xl text-white" style={EDITORIAL_STYLE}>
                 Build the brief
               </h2>
             </div>
@@ -276,7 +276,9 @@ export function PostCreatorPage() {
                 ))}
               </select>
               {loadingCharacters && (
-                <p className="mt-2 text-xs text-neutral-400">Loading characters…</p>
+                <p className="mt-2 text-xs text-neutral-400">
+                  Loading characters…
+                </p>
               )}
             </Field>
 
@@ -317,7 +319,10 @@ export function PostCreatorPage() {
               <textarea
                 value={form.task}
                 onChange={(event) =>
-                  setForm((current) => ({ ...current, task: event.target.value }))
+                  setForm((current) => ({
+                    ...current,
+                    task: event.target.value,
+                  }))
                 }
                 rows={5}
                 placeholder="Example: Create an Instagram reel that introduces Tara as a metropolitan fashion muse walking through blue-hour Mumbai with a soft spoken voiceover."
@@ -550,10 +555,7 @@ export function PostCreatorPage() {
                   Ready for planning
                 </p>
               </div>
-              <h2
-                className="mt-4 text-3xl text-white"
-                style={EDITORIAL_STYLE}
-              >
+              <h2 className="mt-4 text-3xl text-white" style={EDITORIAL_STYLE}>
                 The result shows up here as a production pack.
               </h2>
               <div className="mt-6 grid gap-4 md:grid-cols-3">
@@ -589,12 +591,18 @@ export function PostCreatorPage() {
                     {planResult.plan.conceptTitle}
                   </h2>
                   <div className="mt-5 grid gap-4 md:grid-cols-2">
-                    <PlanStat label="Intent" value={planResult.plan.userIntent} />
+                    <PlanStat
+                      label="Intent"
+                      value={planResult.plan.userIntent}
+                    />
                     <PlanStat
                       label="Recommended format"
                       value={planResult.plan.recommendedFormat}
                     />
-                    <PlanStat label="Audience" value={planResult.plan.audience} />
+                    <PlanStat
+                      label="Audience"
+                      value={planResult.plan.audience}
+                    />
                     <PlanStat label="Hook" value={planResult.plan.hook} />
                   </div>
                   <div className="mt-5 border-t border-white/10 pt-4 text-sm leading-6 text-neutral-300">
@@ -685,7 +693,10 @@ export function PostCreatorPage() {
                   </div>
                 </PlanCard>
 
-                <PlanCard title="Reference Strategy" kicker="How to use the refs">
+                <PlanCard
+                  title="Reference Strategy"
+                  kicker="How to use the refs"
+                >
                   <div className="space-y-3">
                     {planResult.plan.referenceStrategy.map((item) => (
                       <div
@@ -715,7 +726,10 @@ export function PostCreatorPage() {
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.24, delay: 0.08 }}
               >
-                <PlanCard title="Asset Prompts" kicker="Generation-ready output">
+                <PlanCard
+                  title="Asset Prompts"
+                  kicker="Generation-ready output"
+                >
                   <div className="grid gap-4 lg:grid-cols-2">
                     {planResult.plan.assetPrompts.map((prompt, index) => {
                       const serviceStyle = SERVICE_STYLES[prompt.service];
@@ -739,8 +753,12 @@ export function PostCreatorPage() {
                               </h3>
                               <p className="mt-1 text-xs uppercase tracking-[0.18em] text-neutral-400">
                                 {prompt.generationType}
-                                {prompt.aspectRatio ? ` · ${prompt.aspectRatio}` : ""}
-                                {prompt.durationSec ? ` · ${prompt.durationSec}s` : ""}
+                                {prompt.aspectRatio
+                                  ? ` · ${prompt.aspectRatio}`
+                                  : ""}
+                                {prompt.durationSec
+                                  ? ` · ${prompt.durationSec}s`
+                                  : ""}
                               </p>
                             </div>
                             <button
@@ -752,7 +770,9 @@ export function PostCreatorPage() {
                               className="flex items-center gap-1 border border-white/10 bg-[#0D1016] px-2 py-1 text-[11px] font-semibold uppercase tracking-[0.16em] text-neutral-200"
                             >
                               <Copy className="h-3 w-3" />
-                              {copiedBlock === `asset-${index}` ? "Copied" : "Copy"}
+                              {copiedBlock === `asset-${index}`
+                                ? "Copied"
+                                : "Copy"}
                             </button>
                           </div>
                           <p className="mt-4 whitespace-pre-wrap text-sm leading-6 text-neutral-300">
@@ -833,10 +853,7 @@ function PlanCard({
       <p className="text-[11px] font-semibold uppercase tracking-[0.28em] text-blue-300/85">
         {kicker}
       </p>
-      <h2
-        className="mt-2 text-2xl text-white"
-        style={EDITORIAL_STYLE}
-      >
+      <h2 className="mt-2 text-2xl text-white" style={EDITORIAL_STYLE}>
         {title}
       </h2>
       <div className="mt-5">{children}</div>
@@ -896,7 +913,10 @@ function ListCard({ title, items }: { title: string; items: string[] }) {
       </p>
       <div className="mt-3 space-y-2">
         {items.map((item) => (
-          <div key={item} className="border border-white/10 bg-[#171B23] p-3 text-sm text-neutral-300">
+          <div
+            key={item}
+            className="border border-white/10 bg-[#171B23] p-3 text-sm text-neutral-300"
+          >
             {item}
           </div>
         ))}

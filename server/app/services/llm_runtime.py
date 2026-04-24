@@ -23,7 +23,9 @@ def resolve_llm_model(
     model_id: str | None = None,
 ) -> dict[str, Any]:
     catalog = load_llm_catalog()
-    provider = next((p for p in catalog.get("providers", []) if p["id"] == provider_id), None)
+    provider = next(
+        (p for p in catalog.get("providers", []) if p["id"] == provider_id), None
+    )
     if not provider:
         raise LlmRuntimeError(f"Unknown LLM provider '{provider_id}'")
 

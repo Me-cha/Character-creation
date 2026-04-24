@@ -4,8 +4,10 @@ import {
   type PostCreatorPlanResponse,
 } from "../../../api/postCreator.ts";
 
-export interface PostCreatorRequest
-  extends Omit<PostCreatorPlanRequest, "apiKeyOverride"> {
+export interface PostCreatorRequest extends Omit<
+  PostCreatorPlanRequest,
+  "apiKeyOverride"
+> {
   apiKey?: string;
 }
 

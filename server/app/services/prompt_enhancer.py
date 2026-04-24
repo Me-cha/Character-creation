@@ -1,4 +1,5 @@
 """Prompt enhancement via OpenRouter."""
+
 from __future__ import annotations
 
 import re
@@ -62,6 +63,8 @@ def _sanitize(text: str) -> str:
     if len(t) >= 2 and ((t[0] == t[-1] == '"') or (t[0] == t[-1] == "'")):
         t = t[1:-1]
     return t.strip()
+
+
 async def enhance_prompt(req: PromptEnhanceRequest) -> PromptEnhanceResponse:
     if not req.prompt.strip():
         raise PromptEnhancerError("Enter a prompt before enhancing.")

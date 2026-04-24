@@ -3,7 +3,7 @@
 @import "tailwindcss";
 
 @theme {
-  --color-neutral-950: #0A0A0C;
+  --color-neutral-950: #0a0a0c;
   --font-editorial: "Newsreader", serif;
 }
 

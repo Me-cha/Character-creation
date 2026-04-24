@@ -1,6 +1,16 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Loader2, RefreshCw } from "lucide-react";
 import { jobsApi, type LoraJobRecord } from "../../../api/jobs.ts";
+import {
+  charactersApi,
+  type CharacterRecord,
+} from "../../../api/characters.ts";
+
+function endpointLabel(endpoint: string): string {
+  if (!endpoint) return "—";
+  const parts = endpoint.split("/").filter(Boolean);
+  return parts.slice(-2).join("/") || endpoint;
+}
 
 function statusColor(status: LoraJobRecord["status"]): string {
   switch (status) {
@@ -21,12 +31,24 @@ export function LoraJobsPage({ activeJobId }: { activeJobId?: string | null }) {
   const [list, setList] = useState<LoraJobRecord[]>([]);
   const [loading, setLoading] = useState(false);
   const [selected, setSelected] = useState<LoraJobRecord | null>(null);
+  const [characters, setCharacters] = useState<CharacterRecord[]>([]);
   const streamRef = useRef<EventSource | null>(null);
+
+  const characterNameById = useMemo(() => {
+    const map = new Map<string, string>();
+    for (const c of characters) map.set(c.id, c.input.name);
+    return map;
+  }, [characters]);
 
   const refresh = async () => {
     setLoading(true);
     try {
-      setList(await jobsApi.list());
+      const [jobs, chars] = await Promise.all([
+        jobsApi.list(),
+        charactersApi.list().catch(() => [] as CharacterRecord[]),
+      ]);
+      setList(jobs);
+      setCharacters(chars);
     } finally {
       setLoading(false);
     }
@@ -100,32 +122,41 @@ export function LoraJobsPage({ activeJobId }: { activeJobId?: string | null }) {
             </div>
           ) : (
             <ul className="space-y-2">
-              {list.map((job) => (
-                <li key={job.id}>
-                  <button
-                    onClick={() => setSelected(job)}
-                    className={`w-full rounded-xl border px-3 py-2 text-left ${
-                      selected?.id === job.id
-                        ? "border-white/20 bg-white/10"
-                        : "border-white/5 bg-white/[0.02] hover:bg-white/5"
-                    }`}
-                  >
-                    <div className="flex items-center justify-between">
-                      <div className="text-xs font-semibold">
-                        {job.kind} LoRA
+              {list.map((job) => {
+                const charName =
+                  characterNameById.get(job.characterId) ?? "Unknown character";
+                return (
+                  <li key={job.id}>
+                    <button
+                      onClick={() => setSelected(job)}
+                      className={`w-full rounded-xl border px-3 py-2 text-left ${
+                        selected?.id === job.id
+                          ? "border-white/20 bg-white/10"
+                          : "border-white/5 bg-white/[0.02] hover:bg-white/5"
+                      }`}
+                    >
+                      <div className="flex items-center justify-between gap-2">
+                        <div className="min-w-0">
+                          <div className="truncate text-xs font-semibold">
+                            {charName}
+                          </div>
+                          <div className="truncate text-[10px] text-neutral-400">
+                            {job.kind} · {endpointLabel(job.trainingEndpoint)}
+                          </div>
+                        </div>
+                        <span
+                          className={`shrink-0 rounded-full border px-2 py-0.5 text-[10px] font-medium ${statusColor(job.status)}`}
+                        >
+                          {job.status}
+                        </span>
                       </div>
-                      <span
-                        className={`rounded-full border px-2 py-0.5 text-[10px] font-medium ${statusColor(job.status)}`}
-                      >
-                        {job.status}
-                      </span>
-                    </div>
-                    <div className="mt-1 text-[10px] text-neutral-500">
-                      {new Date(job.createdAt).toLocaleString()}
-                    </div>
-                  </button>
-                </li>
-              ))}
+                      <div className="mt-1 text-[10px] text-neutral-500">
+                        {new Date(job.createdAt).toLocaleString()}
+                      </div>
+                    </button>
+                  </li>
+                );
+              })}
             </ul>
           )}
         </section>
@@ -137,6 +168,41 @@ export function LoraJobsPage({ activeJobId }: { activeJobId?: string | null }) {
             </div>
           ) : (
             <div className="space-y-3">
+              <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
+                <div className="text-sm font-semibold">
+                  {characterNameById.get(selected.characterId) ??
+                    "Unknown character"}
+                </div>
+                <div className="text-[11px] text-neutral-400">
+                  {selected.kind} LoRA
+                </div>
+              </div>
+              <div className="grid grid-cols-1 gap-2 rounded-lg border border-white/5 bg-black/20 p-3 text-[11px] sm:grid-cols-2">
+                <div>
+                  <div className="text-[10px] uppercase tracking-wider text-neutral-500">
+                    Training endpoint
+                  </div>
+                  <div className="break-all font-mono text-neutral-200">
+                    {selected.trainingEndpoint || "—"}
+                  </div>
+                </div>
+                <div>
+                  <div className="text-[10px] uppercase tracking-wider text-neutral-500">
+                    Provider
+                  </div>
+                  <div className="text-neutral-200">{selected.provider}</div>
+                </div>
+                {selected.falRequestId && (
+                  <div className="sm:col-span-2">
+                    <div className="text-[10px] uppercase tracking-wider text-neutral-500">
+                      fal request id
+                    </div>
+                    <div className="break-all font-mono text-neutral-300">
+                      {selected.falRequestId}
+                    </div>
+                  </div>
+                )}
+              </div>
               <div className="flex items-center gap-2">
                 <span
                   className={`rounded-full border px-2 py-0.5 text-[10px] font-medium ${statusColor(selected.status)}`}

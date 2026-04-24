@@ -32,6 +32,7 @@ export default function App() {
         <DatasetDetailPage
           characterId={selectedCharacterId}
           onBack={() => setActive("characters")}
+          onSelectCharacter={(id) => setSelectedCharacterId(id)}
           onJobStarted={(jobId) => {
             setActiveJobId(jobId);
             setActive("jobs");

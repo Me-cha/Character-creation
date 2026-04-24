@@ -21,6 +21,7 @@ import re
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
+from urllib.parse import quote
 
 # Allow running as a script: `python server/scripts/seed_local.py`
 import sys
@@ -88,21 +89,6 @@ MYRA_CHARACTER = CharacterInput(
     ),
 )
 
-
-MYRA_LORA_TRAININGS = [
-    {
-        "label": "Lora Training 1",
-        "config_url": "https://v3b.fal.media/files/b/0a958e18/HHsnrzLwX1_YAx9kX6kdN_config.json",
-        "result_url": "https://v3b.fal.media/files/b/0a958e18/JdIWKS-DgPvc9zkSowsxS_pytorch_lora_weights.safetensors",
-    },
-    {
-        "label": "Lora Training 2",
-        "config_url": "https://v3b.fal.media/files/b/0a95ab6d/KsJqwif4qJYyxLDp0cN6d_config.json",
-        "result_url": "https://v3b.fal.media/files/b/0a95ab6c/YFf_6Kq4tyrjW_MbzrviH_pytorch_lora_weights.safetensors",
-    },
-]
-
-
 def _parse_caption(text: str) -> tuple[str, str]:
     """Return (label, prompt) from a markdown-style caption file."""
     label = ""
@@ -124,7 +110,31 @@ def _slug(value: str) -> str:
     return cleaned or "shot"
 
 
-def _scan_dataset_shots(folder: Path) -> list[dict[str, Any]]:
+def _dataset_asset_url(path: Path | None, datasets_root: Path) -> str | None:
+    if path is None:
+        return None
+    try:
+        rel = path.resolve().relative_to(datasets_root.resolve())
+    except Exception:
+        return None
+    return f"/api/files/datasets/{quote(rel.as_posix())}"
+
+
+def _workspace_rel(path: Path, workspace_root: Path) -> str:
+    try:
+        return path.resolve().relative_to(workspace_root.resolve()).as_posix()
+    except Exception:
+        return str(path)
+
+
+def _read_link(path: Path) -> str | None:
+    if not path.exists() or not path.is_file():
+        return None
+    text = path.read_text(encoding="utf-8").strip()
+    return text or None
+
+
+def _scan_dataset_shots(folder: Path, datasets_root: Path) -> list[dict[str, Any]]:
     shots: list[dict[str, Any]] = []
     if not folder.exists():
         return shots
@@ -151,13 +161,58 @@ def _scan_dataset_shots(folder: Path) -> list[dict[str, Any]]:
                 ),
                 "prompt": prompt or label,
                 "imagePath": str(img),
-                "imageUrl": None,
+                "imageUrl": _dataset_asset_url(img, datasets_root),
                 "caption": caption_text or None,
                 "approved": True,
                 "generationId": None,
             }
         )
     return shots
+
+
+def _scan_lora_runs(
+    lora_root: Path,
+    *,
+    datasets_root: Path,
+    workspace_root: Path,
+) -> list[dict[str, str | None]]:
+    runs: list[dict[str, str | None]] = []
+    if not lora_root.exists():
+        return runs
+    for run_dir in sorted(p for p in lora_root.iterdir() if p.is_dir()):
+        config_path = next(
+            (p for p in sorted((run_dir / "config").glob("*.json")) if p.is_file()),
+            None,
+        )
+        weights_path = next(
+            (
+                p
+                for p in sorted((run_dir / "diffuser").glob("*.safetensors"))
+                if p.is_file()
+            ),
+            None,
+        )
+        config_source_url = _read_link(run_dir / "config" / "link")
+        result_source_url = _read_link(run_dir / "diffuser" / "link")
+        result_url = _dataset_asset_url(weights_path, datasets_root) or result_source_url
+        if not result_url:
+            log.warning("Skipping LoRA run without weights: %s", run_dir)
+            continue
+        runs.append(
+            {
+                "label": run_dir.name,
+                "folder_path": str(run_dir),
+                "folder_rel_path": _workspace_rel(run_dir, workspace_root),
+                "config_path": str(config_path) if config_path else None,
+                "config_url": _dataset_asset_url(config_path, datasets_root)
+                or config_source_url,
+                "config_source_url": config_source_url,
+                "result_path": str(weights_path) if weights_path else None,
+                "result_url": result_url,
+                "result_source_url": result_source_url,
+            }
+        )
+    return runs
 
 
 async def _seed_myra() -> None:
@@ -172,6 +227,7 @@ async def _seed_myra() -> None:
         / "Dataset"
         / f"{sanitize_trigger_word(MYRA_CHARACTER.triggerWord)}_dataset"
     )
+    lora_folder = char_dir / "Lora"
     zip_path = (
         char_dir
         / "Dataset"
@@ -208,7 +264,7 @@ async def _seed_myra() -> None:
         log.info("Inserted character Myra (%s)", char_id)
 
     # 2) Dataset upsert (one record, status=trained, with curated shots).
-    shots = _scan_dataset_shots(dataset_folder)
+    shots = _scan_dataset_shots(dataset_folder, settings.datasets_dir)
     zip_size = zip_path.stat().st_size if zip_path.exists() else None
     dataset_doc = {
         "characterId": str(char_id),
@@ -234,7 +290,12 @@ async def _seed_myra() -> None:
         log.info("Inserted dataset for Myra (%s) with %d shots", dataset_id, len(shots))
 
     # 3) LoRA jobs upsert — one per training output.
-    for run in MYRA_LORA_TRAININGS:
+    lora_runs = _scan_lora_runs(
+        lora_folder,
+        datasets_root=settings.datasets_dir,
+        workspace_root=settings.workspace_root,
+    )
+    for run in lora_runs:
         result_url = run["result_url"]
         job_doc = {
             "datasetId": str(dataset_id),
@@ -248,15 +309,32 @@ async def _seed_myra() -> None:
             "resultUrl": result_url,
             "resultMeta": {
                 "label": run["label"],
-                "diffusers_lora_file": {"url": result_url},
-                "config_file": {"url": run["config_url"]},
+                "local_folder_path": run["folder_path"],
+                "diffusers_lora_file": {
+                    "url": result_url,
+                    "path": run["result_path"],
+                    "source_url": run["result_source_url"],
+                },
+                "config_file": {
+                    "url": run["config_url"],
+                    "path": run["config_path"],
+                    "source_url": run["config_source_url"],
+                },
             },
-            "logs": [f"imported from datasets/Myra/{run['label']}"],
+            "logs": [f"imported from {run['folder_rel_path']}"],
             "errorMessage": None,
             "completedAt": now_utc(),
             "updatedAt": now_utc(),
         }
-        existing_job = await db.lora_jobs.find_one({"resultUrl": result_url})
+        existing_job = await db.lora_jobs.find_one(
+            {"characterId": str(char_id), "resultMeta.label": run["label"]}
+        )
+        if not existing_job and run["result_source_url"]:
+            existing_job = await db.lora_jobs.find_one(
+                {"resultUrl": run["result_source_url"]}
+            )
+        if not existing_job and result_url:
+            existing_job = await db.lora_jobs.find_one({"resultUrl": result_url})
         if existing_job:
             await db.lora_jobs.update_one(
                 {"_id": existing_job["_id"]}, {"$set": job_doc}

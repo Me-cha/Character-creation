@@ -36,7 +36,7 @@ class Settings(BaseSettings):
     output_dir: Path = Field(default=_WORKSPACE_ROOT / "output")
     temp_dir: Path = Field(default=_WORKSPACE_ROOT / "tmp")
     datasets_dir: Path = Field(default=_WORKSPACE_ROOT / "datasets")
-    lora_jobs_dir: Path = Field(default=_WORKSPACE_ROOT / "lora_jobs")
+    lora_jobs_dir: Path = Field(default=_WORKSPACE_ROOT / "datasets")
     logs_dir: Path = Field(default=_WORKSPACE_ROOT / "logs")
     providers_dir: Path = Field(
         default=_WORKSPACE_ROOT / "src" / "config" / "providers"

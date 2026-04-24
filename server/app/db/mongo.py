@@ -47,3 +47,9 @@ async def _ensure_indexes(db: AsyncIOMotorDatabase) -> None:
     await db.lora_jobs.create_index([("datasetId", 1), ("status", 1)])
     await db.lora_jobs.create_index([("status", 1), ("createdAt", -1)])
     await db.prompt_enhancements.create_index([("createdAt", -1)])
+    # Post Creator agent runs + final packages.
+    await db.post_runs.create_index([("sessionId", 1), ("updatedAt", -1)])
+    await db.post_runs.create_index([("characterId", 1), ("status", 1)])
+    await db.post_runs.create_index([("status", 1), ("updatedAt", -1)])
+    await db.post_packages.create_index([("characterId", 1), ("createdAt", -1)])
+    await db.post_packages.create_index([("runId", 1)])

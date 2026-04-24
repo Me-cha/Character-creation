@@ -5,17 +5,30 @@ import json
 from typing import Any
 
 from bson import ObjectId
-from fastapi import APIRouter, BackgroundTasks, HTTPException
+from fastapi import APIRouter, BackgroundTasks, HTTPException, Query
 from sse_starlette.sse import EventSourceResponse
 
 from ..db.mongo import get_db
 from ..models.post_creator import (
+    PostAgentRunRequest,
+    PostAgentRunResponse,
+    PostAgentRunResumeRequest,
     PostCreatorChatConfirmRequest,
     PostCreatorChatMessageRequest,
     PostCreatorChatSessionRequest,
     PostCreatorChatSessionResponse,
     PostCreatorRequest,
     PostCreatorResponse,
+)
+from ..services.post_agent import (
+    PostAgentError,
+    cancel_run,
+    get_run,
+    list_packages,
+    regenerate_step,
+    resume_run,
+    start_run,
+    stream_events,
 )
 from ..services.post_creator import (
     PostCreatorError,
@@ -139,3 +152,115 @@ async def stream_chat_session(session_id: str):
 
 def _safe_json(obj: Any) -> str:
     return json.dumps(obj, default=str)
+
+
+# ---------------------------------------------------------------------------
+# Post Creator agent routes (Phase 2+)
+# ---------------------------------------------------------------------------
+
+
+def _run_to_response(doc: dict[str, Any]) -> PostAgentRunResponse:
+    return PostAgentRunResponse(
+        runId=doc.get("runId") or str(doc.get("_id", "")),
+        sessionId=doc.get("sessionId") or "",
+        status=doc.get("status") or "planning",
+        characterId=doc.get("characterId"),
+        llmModelId=doc.get("llmModelId") or "",
+        plan=doc.get("plan"),
+        stepStates=doc.get("stepStates") or [],
+        result=doc.get("result"),
+        errorMessage=doc.get("errorMessage"),
+        costUsdTotal=float(doc.get("costUsdTotal") or 0.0),
+        createdAt=doc.get("createdAt"),
+        updatedAt=doc.get("updatedAt"),
+    )
+
+
+@router.post(
+    "/chat/sessions/{session_id}/run",
+    response_model=PostAgentRunResponse,
+)
+async def start_agent_run(
+    session_id: str, payload: PostAgentRunRequest
+) -> PostAgentRunResponse:
+    try:
+        doc = await start_run(
+            session_id=session_id,
+            prompt=payload.prompt,
+            character_id=payload.characterId,
+            llm_model_id=payload.llmModelId,
+            reference_urls=payload.referenceUrls,
+            notes=payload.notes,
+        )
+    except PostAgentError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+    except Exception as exc:  # noqa: BLE001
+        raise HTTPException(status_code=502, detail=str(exc)) from exc
+    return _run_to_response(doc)
+
+
+@router.get("/runs/{run_id}", response_model=PostAgentRunResponse)
+async def fetch_agent_run(run_id: str) -> PostAgentRunResponse:
+    try:
+        doc = await get_run(run_id)
+    except PostAgentError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+    return _run_to_response(doc)
+
+
+@router.post("/runs/{run_id}/cancel", response_model=PostAgentRunResponse)
+async def cancel_agent_run(run_id: str) -> PostAgentRunResponse:
+    try:
+        doc = await cancel_run(run_id)
+    except PostAgentError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+    return _run_to_response(doc)
+
+
+@router.post("/runs/{run_id}/resume", response_model=PostAgentRunResponse)
+async def resume_agent_run(
+    run_id: str, payload: PostAgentRunResumeRequest
+) -> PostAgentRunResponse:
+    try:
+        doc = await resume_run(run_id, payload.reply)
+    except PostAgentError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+    return _run_to_response(doc)
+
+
+@router.post(
+    "/runs/{run_id}/steps/{step_id}/regenerate",
+    response_model=PostAgentRunResponse,
+)
+async def regenerate_agent_step(run_id: str, step_id: str) -> PostAgentRunResponse:
+    try:
+        doc = await regenerate_step(run_id, step_id)
+    except PostAgentError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+    return _run_to_response(doc)
+
+
+@router.get("/runs/{run_id}/stream")
+async def stream_agent_run(run_id: str):
+    async def event_gen():
+        # Verify run exists first.
+        try:
+            await get_run(run_id)
+        except PostAgentError:
+            yield {"event": "error", "data": "Run not found"}
+            return
+        async for event in stream_events(run_id):
+            yield {
+                "event": "agent_event",
+                "data": _safe_json(event.model_dump(mode="json")),
+            }
+
+    return EventSourceResponse(event_gen())
+
+
+@router.get("/packages")
+async def list_agent_packages(
+    characterId: str | None = Query(default=None),
+    limit: int = Query(default=20, ge=1, le=100),
+):
+    return await list_packages(characterId, limit)

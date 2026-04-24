@@ -21,6 +21,8 @@ def resolve_llm_model(
     provider_id: str,
     use_case: str,
     model_id: str | None = None,
+    *,
+    require_tools: bool = False,
 ) -> dict[str, Any]:
     catalog = load_llm_catalog()
     provider = next(
@@ -38,10 +40,26 @@ def resolve_llm_model(
         if match:
             return match
 
-    candidates = [
+    # Narrow to models that advertise this use case.
+    supporting = [
         model
         for model in models
         if use_case in model.get("supportsUseCases", [])
         or not model.get("supportsUseCases")
     ]
-    return candidates[0] if candidates else models[0]
+    candidates = supporting or models
+
+    if require_tools:
+        tooled = [m for m in candidates if m.get("supportsTools")]
+        if tooled:
+            candidates = tooled
+
+    # Prefer models that explicitly mark this use case as default.
+    default_match = next(
+        (m for m in candidates if use_case in (m.get("defaultForUseCases") or [])),
+        None,
+    )
+    if default_match:
+        return default_match
+
+    return candidates[0]

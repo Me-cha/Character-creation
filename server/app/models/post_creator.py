@@ -130,3 +130,30 @@ class PostCreatorChatSessionResponse(BaseModel):
     errorMessage: str | None = None
     createdAt: datetime
     updatedAt: datetime
+
+
+class PostAgentRunRequest(BaseModel):
+    prompt: str
+    characterId: str | None = None
+    llmModelId: str | None = None
+    referenceUrls: list[str] = Field(default_factory=list)
+    notes: str | None = None
+
+
+class PostAgentRunResumeRequest(BaseModel):
+    reply: str
+
+
+class PostAgentRunResponse(BaseModel):
+    runId: str
+    sessionId: str
+    status: str
+    characterId: str | None = None
+    llmModelId: str
+    plan: dict | None = None
+    stepStates: list[dict] = Field(default_factory=list)
+    result: dict | None = None
+    errorMessage: str | None = None
+    costUsdTotal: float = 0.0
+    createdAt: datetime
+    updatedAt: datetime

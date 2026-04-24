@@ -94,6 +94,14 @@ class Settings(BaseSettings):
         default_factory=lambda: int(os.getenv("GENERATION_WORKERS", "3"))
     )
 
+    # Post Creator agent guardrails.
+    post_agent_cost_cap_usd: float = Field(
+        default_factory=lambda: float(os.getenv("POST_AGENT_COST_CAP_USD", "2.0"))
+    )
+    post_agent_max_iterations: int = Field(
+        default_factory=lambda: int(os.getenv("POST_AGENT_MAX_ITERATIONS", "12"))
+    )
+
     def provider_api_key(self, provider_id: str) -> str | None:
         mapping = {
             "fal": self.fal_key,

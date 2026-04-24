@@ -182,7 +182,7 @@ export function AppShell({ active, onNavigate, children }: AppShellProps) {
         </div>
       )}
 
-      <main className="relative flex min-h-0 flex-1 flex-col overflow-hidden pt-12 lg:pt-0">
+      <main className="relative flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden pt-12 lg:pt-0">
         {children}
       </main>
     </div>

@@ -1,5 +1,8 @@
 import {
   postCreatorApi,
+  type PostAgentEvent,
+  type PostAgentRunRequest,
+  type PostAgentRunResponse,
   type PostCreatorChatSessionResponse,
 } from "../../../api/postCreator.ts";
 
@@ -84,6 +87,65 @@ class PostCreatorService {
 
     return () => {
       source.close();
+    };
+  }
+
+  async startAgentRun(
+    sessionId: string,
+    payload: PostAgentRunRequest,
+  ): Promise<PostAgentRunResponse> {
+    return postCreatorApi.startAgentRun(sessionId, payload);
+  }
+
+  async getAgentRun(runId: string): Promise<PostAgentRunResponse> {
+    return postCreatorApi.getAgentRun(runId);
+  }
+
+  async cancelAgentRun(runId: string): Promise<PostAgentRunResponse> {
+    return postCreatorApi.cancelAgentRun(runId);
+  }
+
+  async resumeAgentRun(
+    runId: string,
+    reply: string,
+  ): Promise<PostAgentRunResponse> {
+    return postCreatorApi.resumeAgentRun(runId, { reply });
+  }
+
+  async regenerateAgentStep(
+    runId: string,
+    stepId: string,
+  ): Promise<PostAgentRunResponse> {
+    return postCreatorApi.regenerateAgentStep(runId, stepId);
+  }
+
+  subscribeToAgentRun(
+    runId: string,
+    handlers: {
+      onEvent: (event: PostAgentEvent) => void;
+      onError: (message: string) => void;
+      onClose?: () => void;
+    },
+  ): () => void {
+    const source = new EventSource(postCreatorApi.agentRunStreamUrl(runId));
+    source.addEventListener("agent_event", (event) => {
+      if (!(event instanceof MessageEvent) || typeof event.data !== "string") {
+        return;
+      }
+      try {
+        handlers.onEvent(JSON.parse(event.data) as PostAgentEvent);
+      } catch {
+        // ignore malformed payloads
+      }
+    });
+    source.addEventListener("error", (event) => {
+      source.close();
+      handlers.onError(parseStreamError(event));
+      handlers.onClose?.();
+    });
+    return () => {
+      source.close();
+      handlers.onClose?.();
     };
   }
 }

@@ -23,6 +23,7 @@ import type {
   PostCreatorChatSessionResponse,
 } from "../../../api/postCreator.ts";
 import { postCreatorService } from "../services/postCreatorService.ts";
+import { AgentRunPanel } from "../components/AgentRunPanel.tsx";
 
 function formatDeliverable(value: string): string {
   return value
@@ -513,6 +514,12 @@ export function PostCreatorPage() {
         }}
       />
       <div className="relative mx-auto flex w-full max-w-4xl flex-1 flex-col px-4 pb-4 pt-8 sm:px-6 sm:pt-10">
+        <div className="mx-auto mb-4 w-full max-w-3xl">
+          <AgentRunPanel
+            sessionId={session?.id ?? null}
+            characterId={selectedCharacterId || null}
+          />
+        </div>
         <div className="min-h-0 flex-1">
           <div className="mx-auto flex w-full max-w-3xl flex-col gap-6 pb-8 pt-4 sm:pt-5">
             {loadingSession ? (

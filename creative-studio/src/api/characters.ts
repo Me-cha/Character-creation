@@ -20,9 +20,20 @@ export interface CharacterPostDefaults {
   imageModelId?: string;
   videoProviderId?: string;
   videoModelId?: string;
+  audioProviderId?: string;
+  audioModelId?: string;
   speechProviderId?: string;
   speechModelId?: string;
   speechVoiceId?: string;
+  defaultAspectRatio?: string;
+  defaultReelSeconds?: number;
+  defaultVoiceLanguage?: string;
+  defaultVoiceStyle?: string;
+  defaultCaptionStyle?: string;
+  defaultHashtagPack?: string[];
+  defaultNegativePrompt?: string;
+  defaultLlmModelId?: string;
+  costCapUsd?: number;
   loraUrls?: string[];
 }
 

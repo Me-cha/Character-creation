@@ -12,9 +12,20 @@ class CharacterPostDefaults(BaseModel):
     imageModelId: str | None = None
     videoProviderId: str | None = None
     videoModelId: str | None = None
+    audioProviderId: str | None = None
+    audioModelId: str | None = None
     speechProviderId: str | None = None
     speechModelId: str | None = None
     speechVoiceId: str | None = None
+    defaultAspectRatio: str | None = None
+    defaultReelSeconds: int | None = None
+    defaultVoiceLanguage: str | None = None
+    defaultVoiceStyle: str | None = None
+    defaultCaptionStyle: str | None = None
+    defaultHashtagPack: list[str] = Field(default_factory=list)
+    defaultNegativePrompt: str | None = None
+    defaultLlmModelId: str | None = None
+    costCapUsd: float | None = None
     loraUrls: list[str] = Field(default_factory=list)
 
 

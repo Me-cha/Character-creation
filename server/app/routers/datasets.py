@@ -13,7 +13,11 @@ from pydantic import BaseModel
 from ..db.mongo import get_db
 from ..models.character import CharacterInput
 from ..models.common import now_utc
-from ..services.dataset_assets import character_sheet_url_for_folder
+from ..services.dataset_assets import (
+    _IMAGE_EXTS,
+    character_sheet_url_for_folder,
+    dataset_asset_url as _dataset_asset_url,
+)
 from ..services.dataset_archiver import package_dataset
 from ..services.dataset_builder import (
     dataset_paths,

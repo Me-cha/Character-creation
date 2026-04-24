@@ -12,14 +12,50 @@
       },
       "models": [
         {
+          "id": "deepseek/deepseek-v3.2-exp",
+          "label": "DeepSeek V3.2",
+          "description": "Default tool-using reasoning model for the Post Creator agent. Strong tool-calling, low cost.",
+          "supportsUseCases": [
+            "post-creator-agent",
+            "post-creation-plan",
+            "prompt-enhancement",
+            "character-dataset-prompts"
+          ],
+          "supportsTools": true,
+          "defaultForUseCases": [
+            "post-creator-agent"
+          ],
+          "defaultTemperature": 0.3,
+          "maxCompletionTokens": 2048
+        },
+        {
+          "id": "anthropic/claude-sonnet-4.5",
+          "label": "Claude Sonnet 4.5",
+          "description": "High-reliability tool-using model for the Post Creator agent.",
+          "supportsUseCases": [
+            "post-creator-agent",
+            "post-creation-plan"
+          ],
+          "supportsTools": true,
+          "defaultTemperature": 0.3,
+          "maxCompletionTokens": 2048
+        },
+        {
           "id": "google/gemini-2.5-pro",
           "label": "Gemini 2.5 Pro",
-          "description": "Higher quality prompt enhancement and character planning through OpenRouter.",
+          "description": "Higher quality prompt enhancement, character planning, and multimodal vision analysis for the Post Creator agent.",
           "supportsUseCases": [
             "prompt-enhancement",
             "character-dataset-prompts",
             "character-training-plan",
-            "post-creation-plan"
+            "post-creation-plan",
+            "post-creator-agent",
+            "post-creator-vision"
+          ],
+          "supportsTools": true,
+          "supportsVision": true,
+          "defaultForUseCases": [
+            "post-creator-vision"
           ],
           "defaultTemperature": 0.45,
           "maxCompletionTokens": 1400
@@ -27,14 +63,42 @@
         {
           "id": "google/gemini-2.5-flash",
           "label": "Gemini 2.5 Flash",
-          "description": "Lower latency prompt enhancement and dataset prompt drafting through OpenRouter.",
+          "description": "Lower latency prompt enhancement, dataset prompt drafting, and fast agent runs through OpenRouter.",
           "supportsUseCases": [
             "prompt-enhancement",
             "character-dataset-prompts",
-            "post-creation-plan"
+            "post-creation-plan",
+            "post-creator-agent",
+            "post-creator-vision"
           ],
+          "supportsTools": true,
+          "supportsVision": true,
           "defaultTemperature": 0.35,
           "maxCompletionTokens": 1000
+        },
+        {
+          "id": "openai/gpt-4.1-mini",
+          "label": "GPT-4.1 mini",
+          "description": "Compact OpenAI reasoning model with reliable tool calling for agent runs.",
+          "supportsUseCases": [
+            "post-creator-agent",
+            "post-creation-plan"
+          ],
+          "supportsTools": true,
+          "defaultTemperature": 0.3,
+          "maxCompletionTokens": 2048
+        },
+        {
+          "id": "minimax/minimax-m2",
+          "label": "MiMo V2 Pro (MiniMax M2)",
+          "description": "MiniMax M2 \u2014 long-context tool-using model routed through OpenRouter. Confirm slug if routing errors.",
+          "supportsUseCases": [
+            "post-creator-agent",
+            "post-creation-plan"
+          ],
+          "supportsTools": true,
+          "defaultTemperature": 0.3,
+          "maxCompletionTokens": 2048
         }
       ]
     }

@@ -160,9 +160,7 @@ async def _fetch_oembed(
     ) as client:
         resp = await client.get(endpoint)
         if resp.status_code >= 400:
-            raise ReferenceIngestError(
-                f"oEmbed {endpoint} returned {resp.status_code}"
-            )
+            raise ReferenceIngestError(f"oEmbed {endpoint} returned {resp.status_code}")
         data = resp.json()
     bundle = ReferenceBundle(url=url, host=host, kind=kind)
     bundle.title = data.get("title") or data.get("author_name")
@@ -234,7 +232,9 @@ async def download_media(url: str, dest_dir: Path) -> dict[str, Any]:
     ) as client:
         async with client.stream("GET", url) as resp:
             resp.raise_for_status()
-            mime = resp.headers.get("content-type", "application/octet-stream").split(";")[0]
+            mime = resp.headers.get("content-type", "application/octet-stream").split(
+                ";"
+            )[0]
             ext = _ext_for_mime(mime) or Path(urlparse(url).path).suffix or ".bin"
             filename = _safe_filename(url, ext)
             dest = dest_dir / filename

@@ -80,7 +80,9 @@ async def plan_run(
     settings = get_settings()
     api_key = settings.provider_api_key("openrouter")
     if not api_key:
-        raise AgentLoopError("OpenRouter API key is required for the Post Creator agent.")
+        raise AgentLoopError(
+            "OpenRouter API key is required for the Post Creator agent."
+        )
 
     reg = tool_registry or default_registry
     model_id = llm_model_id or DEFAULT_AGENT_LLM_MODEL
@@ -182,7 +184,7 @@ async def plan_run(
                     "role": "user",
                     "content": (
                         "Return the final plan now as strict JSON matching "
-                        "{\"plan\": PostRunPlan}. No prose."
+                        '{"plan": PostRunPlan}. No prose.'
                     ),
                 }
             )
@@ -255,7 +257,9 @@ async def execute_plan(
         )
         try:
             resolved = resolve_refs(step.args, states)
-            state.resolvedArgs = resolved if isinstance(resolved, dict) else {"value": resolved}
+            state.resolvedArgs = (
+                resolved if isinstance(resolved, dict) else {"value": resolved}
+            )
             result = await reg.call(step.tool, state.resolvedArgs, ctx)
             state.result = result if isinstance(result, dict) else {"value": result}
             state.status = "succeeded"
@@ -265,9 +269,7 @@ async def execute_plan(
                 for raw in raw_artifacts:
                     if isinstance(raw, dict) and raw.get("url"):
                         try:
-                            state.artifacts.append(
-                                _coerce_artifact(raw)
-                            )
+                            state.artifacts.append(_coerce_artifact(raw))
                         except Exception:  # noqa: BLE001
                             pass
                 cost = state.result.get("costUsd")

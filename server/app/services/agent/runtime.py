@@ -95,7 +95,9 @@ def _descend(current: Any, part: str | dict[str, Any], path: str) -> Any:
         if part not in current:
             raise RefResolutionError(f"$ref {path!r}: missing key '{part}'")
         return current[part]
-    raise RefResolutionError(f"$ref {path!r}: cannot descend into {type(current).__name__}")
+    raise RefResolutionError(
+        f"$ref {path!r}: cannot descend into {type(current).__name__}"
+    )
 
 
 def _split_path(path: str) -> list[Any]:

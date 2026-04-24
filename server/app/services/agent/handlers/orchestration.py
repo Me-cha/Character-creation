@@ -66,9 +66,13 @@ async def _compose_post_package(
         media=media,
         caption=(args.get("caption") or "").strip(),
         captionVariants=[
-            str(v).strip() for v in (args.get("captionVariants") or []) if str(v).strip()
+            str(v).strip()
+            for v in (args.get("captionVariants") or [])
+            if str(v).strip()
         ],
-        hashtags=[str(h).strip() for h in (args.get("hashtags") or []) if str(h).strip()],
+        hashtags=[
+            str(h).strip() for h in (args.get("hashtags") or []) if str(h).strip()
+        ],
         altText=args.get("altText"),
         safeArea=args.get("safeArea"),
         voiceoverScript=args.get("voiceoverScript"),

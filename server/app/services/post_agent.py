@@ -202,7 +202,9 @@ async def start_run(
     _CANCEL_FLAGS[run_id] = False
 
     # Kick off background task.
-    asyncio.create_task(_run_agent(run_id, full_prompt, character_id, session_id, resolved_model))
+    asyncio.create_task(
+        _run_agent(run_id, full_prompt, character_id, session_id, resolved_model)
+    )
 
     return {"runId": run_id, **doc}
 
@@ -243,7 +245,9 @@ async def _run_agent(
             sink=sink,
             max_iterations=settings.post_agent_max_iterations,
         )
-        await _persist_run(run_id, {"plan": plan.model_dump(mode="json"), "status": "executing"})
+        await _persist_run(
+            run_id, {"plan": plan.model_dump(mode="json"), "status": "executing"}
+        )
         await sink(AgentEvent(type="status", status="executing"))
 
         states = await execute_plan(
@@ -275,7 +279,9 @@ async def _run_agent(
         # package; otherwise synthesise one from captured artifacts.
         package = _extract_package(plan, states)
         if package is not None:
-            await _persist_package(run_id=run_id, character_id=character_id, package=package)
+            await _persist_package(
+                run_id=run_id, character_id=character_id, package=package
+            )
             await _persist_run(
                 run_id,
                 {"status": "completed", "result": package.model_dump(mode="json")},
@@ -301,7 +307,11 @@ def _extract_package(
 ) -> PostPackage | None:
     # Last succeeded compose_post_package step wins.
     for state in reversed(states):
-        if state.tool == "compose_post_package" and state.status == "succeeded" and state.result:
+        if (
+            state.tool == "compose_post_package"
+            and state.status == "succeeded"
+            and state.result
+        ):
             pkg = (state.result or {}).get("package")
             if isinstance(pkg, dict):
                 try:
@@ -381,7 +391,9 @@ async def resume_run(run_id: str, reply: str) -> dict[str, Any]:
     return await get_run(run_id)
 
 
-async def list_packages(character_id: str | None, limit: int = 20) -> list[dict[str, Any]]:
+async def list_packages(
+    character_id: str | None, limit: int = 20
+) -> list[dict[str, Any]]:
     db = get_db()
     if db is None:
         return []

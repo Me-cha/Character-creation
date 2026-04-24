@@ -45,7 +45,8 @@ function StatusPill({ status }: { status: string | null | undefined }) {
     failed: "bg-rose-500/15 text-rose-200 border-rose-400/30",
     canceled: "bg-neutral-500/15 text-neutral-300 border-neutral-400/30",
   };
-  const tone = palette[status ?? ""] ?? "bg-white/5 text-neutral-300 border-white/10";
+  const tone =
+    palette[status ?? ""] ?? "bg-white/5 text-neutral-300 border-white/10";
   return (
     <span
       className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-[11px] uppercase tracking-[0.18em] ${tone}`}
@@ -72,7 +73,9 @@ function StepRow({ state }: { state: PostAgentStepState }) {
           <span>·</span>
           <span>{state.tool}</span>
         </div>
-        <span className={`text-[11px] uppercase tracking-wide ${statusColor[state.status] ?? ""}`}>
+        <span
+          className={`text-[11px] uppercase tracking-wide ${statusColor[state.status] ?? ""}`}
+        >
           {state.status}
         </span>
       </div>
@@ -98,7 +101,8 @@ function StepRow({ state }: { state: PostAgentStepState }) {
       ) : null}
       {state.durationMs != null ? (
         <div className="mt-1 text-[11px] text-neutral-500">
-          {state.durationMs} ms{state.costUsd != null ? ` · $${state.costUsd.toFixed(4)}` : ""}
+          {state.durationMs} ms
+          {state.costUsd != null ? ` · $${state.costUsd.toFixed(4)}` : ""}
         </div>
       ) : null}
     </div>
@@ -167,7 +171,10 @@ export function AgentRunPanel({
           event.type === "plan"
         ) {
           // Refresh full run state for authoritative data.
-          void postCreatorService.getAgentRun(runId).then(setRun).catch(() => null);
+          void postCreatorService
+            .getAgentRun(runId)
+            .then(setRun)
+            .catch(() => null);
         }
       },
       onError: (message) => setError(message),
@@ -234,7 +241,11 @@ export function AgentRunPanel({
           disabled={!canStart}
           className="inline-flex items-center gap-2 rounded-full bg-cyan-400 px-4 py-2 text-sm font-medium text-cyan-950 disabled:opacity-40"
         >
-          {starting ? <Loader2 className="h-4 w-4 animate-spin" /> : <Play className="h-4 w-4" />}
+          {starting ? (
+            <Loader2 className="h-4 w-4 animate-spin" />
+          ) : (
+            <Play className="h-4 w-4" />
+          )}
           Start Agent Run
         </button>
         {isActive(status) ? (
@@ -316,7 +327,12 @@ export function AgentRunPanel({
                 <span className="text-cyan-300">{event.type}</span>
                 {event.tool ? <> · {event.tool}</> : null}
                 {event.status ? <> · {event.status}</> : null}
-                {event.error ? <> · <span className="text-rose-300">{event.error}</span></> : null}
+                {event.error ? (
+                  <>
+                    {" "}
+                    · <span className="text-rose-300">{event.error}</span>
+                  </>
+                ) : null}
               </div>
             ))}
           </div>

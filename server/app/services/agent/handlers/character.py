@@ -95,9 +95,7 @@ def _shot_to_dict(shot: dict[str, Any]) -> dict[str, Any]:
     }
 
 
-async def _list_dataset_shots(
-    args: dict[str, Any], ctx: ToolContext
-) -> dict[str, Any]:
+async def _list_dataset_shots(args: dict[str, Any], ctx: ToolContext) -> dict[str, Any]:
     character_id = args.get("characterId") or ctx.character_id
     approved_only = bool(args.get("approvedOnly", True))
     categories = args.get("categories") or []
@@ -116,6 +114,7 @@ async def _list_dataset_shots(
         shots = [s for s in shots if (s.get("category") or "").lower() in allowed]
     if query:
         terms = [t for t in re.split(r"\s+", query) if t]
+
         def matches(s: dict[str, Any]) -> bool:
             hay = " ".join(
                 [
@@ -185,14 +184,20 @@ async def _select_dataset_references(
         # Rule filter
         filtered = approved
         if desired:
-            tagged = [s for s in approved if (s.get("category") or "").lower() in desired]
+            tagged = [
+                s for s in approved if (s.get("category") or "").lower() in desired
+            ]
             if tagged:
                 filtered = tagged
         if avoid:
             filtered = [
                 s
                 for s in filtered
-                if not any(a in ((s.get("prompt") or "") + " " + (s.get("label") or "")).lower() for a in avoid)
+                if not any(
+                    a
+                    in ((s.get("prompt") or "") + " " + (s.get("label") or "")).lower()
+                    for a in avoid
+                )
             ]
         keywords = [w for w in re.split(r"\s+", goal) if w] + must_show
         ranked = sorted(filtered, key=lambda s: _score_shot(s, keywords), reverse=True)
@@ -217,7 +222,10 @@ RESOLVE_CHARACTER_CONTEXT = AgentTool(
     parameters={
         "type": "object",
         "properties": {
-            "characterId": {"type": "string", "description": "Mongo ObjectId of the character"},
+            "characterId": {
+                "type": "string",
+                "description": "Mongo ObjectId of the character",
+            },
         },
     },
     handler=_resolve_character_context,
@@ -251,7 +259,10 @@ SELECT_DATASET_REFERENCES = AgentTool(
         "type": "object",
         "properties": {
             "characterId": {"type": "string"},
-            "goal": {"type": "string", "description": "Short natural-language goal (e.g. 'sunset rooftop reel')."},
+            "goal": {
+                "type": "string",
+                "description": "Short natural-language goal (e.g. 'sunset rooftop reel').",
+            },
             "deliverable": {"type": "string"},
             "desiredCategories": {"type": "array", "items": {"type": "string"}},
             "mustShow": {"type": "array", "items": {"type": "string"}},

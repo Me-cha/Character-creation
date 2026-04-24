@@ -1,4 +1,5 @@
 """OpenRouter LLM client for prompt enhancement and agent tool-calling."""
+
 from __future__ import annotations
 
 from typing import Any
@@ -39,7 +40,9 @@ class OpenRouterClient:
             "max_tokens": max_tokens,
         }
         async with httpx.AsyncClient(timeout=120) as client:
-            resp = await client.post(f"{BASE_URL}/chat/completions", headers=headers, json=payload)
+            resp = await client.post(
+                f"{BASE_URL}/chat/completions", headers=headers, json=payload
+            )
             resp.raise_for_status()
             data = resp.json()
         return data["choices"][0]["message"]["content"]

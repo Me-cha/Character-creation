@@ -1,4 +1,5 @@
 """Motor client + index bootstrap. Degrades gracefully if MONGODB_URI is unset."""
+
 from __future__ import annotations
 
 import logging

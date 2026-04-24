@@ -53,12 +53,16 @@ def _default_provider_model(
     provider = next((p for p in providers if p.get("id") == provider_id), providers[0])
     models = provider.get("models", []) or []
     if not models:
-        raise RuntimeError(f"No {service} models configured for provider {provider['id']}")
+        raise RuntimeError(
+            f"No {service} models configured for provider {provider['id']}"
+        )
     model = next((m for m in models if m.get("id") == model_id), models[0])
     return provider["id"], model["id"]
 
 
-def _first_supported_generation_type(service: str, provider_id: str, model_id: str) -> str:
+def _first_supported_generation_type(
+    service: str, provider_id: str, model_id: str
+) -> str:
     catalog = _catalog(service)
     provider = find_provider(catalog, provider_id)
     model = find_model(provider, model_id)
@@ -77,7 +81,9 @@ def _merge_prompt(prompt: str, must: list[str], avoid: list[str]) -> tuple[str, 
     return clean, negative
 
 
-def _apply_aspect_ratio(service: str, parameters: dict[str, Any], aspect: str | None) -> None:
+def _apply_aspect_ratio(
+    service: str, parameters: dict[str, Any], aspect: str | None
+) -> None:
     if not aspect:
         return
     parameters.setdefault("aspect_ratio", aspect)
@@ -86,7 +92,9 @@ def _apply_aspect_ratio(service: str, parameters: dict[str, Any], aspect: str | 
         parameters.setdefault("image_size", aspect)
 
 
-def _apply_duration(service: str, parameters: dict[str, Any], duration: int | None) -> None:
+def _apply_duration(
+    service: str, parameters: dict[str, Any], duration: int | None
+) -> None:
     if duration is None:
         return
     parameters.setdefault("duration", duration)
@@ -112,7 +120,9 @@ async def _invoke_generation(
     negative_prompt: str | None,
 ) -> dict[str, Any]:
     provider_id, model_id = _default_provider_model(service, provider_id, model_id)
-    gen_type = generation_type or _first_supported_generation_type(service, provider_id, model_id)
+    gen_type = generation_type or _first_supported_generation_type(
+        service, provider_id, model_id
+    )
 
     params = dict(parameters or {})
     _apply_aspect_ratio(service, params, aspect_ratio)
@@ -128,7 +138,9 @@ async def _invoke_generation(
         generationType=gen_type,  # type: ignore[arg-type]
         prompt=prompt_final,
         negativePrompt=neg,
-        referenceImages=[u for u in (reference_images or []) if isinstance(u, str) and u],
+        referenceImages=[
+            u for u in (reference_images or []) if isinstance(u, str) and u
+        ],
         parameters=params,
         characterId=ctx.character_id,
     )
@@ -182,7 +194,9 @@ async def _generate_speech(args: dict[str, Any], ctx: ToolContext) -> dict[str, 
         params.setdefault("voice", voice)
     merged = dict(args)
     merged["parameters"] = params
-    return await _invoke_generation(service="speech", ctx=ctx, **_kwargs_from_args(merged))
+    return await _invoke_generation(
+        service="speech", ctx=ctx, **_kwargs_from_args(merged)
+    )
 
 
 async def _enhance_prompt(args: dict[str, Any], ctx: ToolContext) -> dict[str, Any]:

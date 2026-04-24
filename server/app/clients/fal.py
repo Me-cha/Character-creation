@@ -3,6 +3,7 @@
 Uses fal_client's async interface. Keeps the call shape flexible because fal
 model schemas vary per endpoint.
 """
+
 from __future__ import annotations
 
 import asyncio
@@ -32,15 +33,29 @@ def _coerce_number(value: Any) -> Any:
         return value
 
 
+def _split_url_list(value: Any) -> list[str] | None:
+    if isinstance(value, list):
+        items = [str(v).strip() for v in value if str(v).strip()]
+        return items or None
+    if isinstance(value, str):
+        items = [chunk.strip() for chunk in value.replace("\n", ",").split(",")]
+        items = [chunk for chunk in items if chunk]
+        return items or None
+    return None
+
+
 def _build_arguments(ctx: GenerationRequestCtx) -> dict[str, Any]:
     args: dict[str, Any] = {"prompt": ctx.prompt}
     if ctx.negative_prompt:
         args["negative_prompt"] = ctx.negative_prompt
     # image inputs
     if ctx.reference_images:
-        args["image_url"] = ctx.reference_images[0]
-        if len(ctx.reference_images) > 1:
-            args["image_urls"] = ctx.reference_images
+        if ctx.generation_type == "reference-to-video":
+            args["image_urls"] = list(ctx.reference_images)
+        else:
+            args["image_url"] = ctx.reference_images[0]
+            if len(ctx.reference_images) > 1:
+                args["image_urls"] = ctx.reference_images
 
     # camelCase -> snake_case passthrough for common keys
     key_map = {
@@ -55,6 +70,9 @@ def _build_arguments(ctx: GenerationRequestCtx) -> dict[str, Any]:
         "enableSafetyChecker": "enable_safety_checker",
         "outputFormat": "output_format",
         "numImages": "num_images",
+        "endImageUrl": "end_image_url",
+        "videoUrls": "video_urls",
+        "audioUrls": "audio_urls",
     }
 
     for key, value in ctx.parameters.items():
@@ -67,6 +85,10 @@ def _build_arguments(ctx: GenerationRequestCtx) -> dict[str, Any]:
                 continue
         if key in {"multiPrompt", "elements"} and isinstance(value, str):
             value = _try_parse_json(value)
+            if value is None:
+                continue
+        if key in {"videoUrls", "audioUrls"}:
+            value = _split_url_list(value)
             if value is None:
                 continue
         args[target] = value
@@ -135,7 +157,12 @@ def _extract_artifacts(result: dict[str, Any], default_kind: str) -> list[Artifa
             if isinstance(item, str):
                 out.append(Artifact(kind=default_kind, url=item))
             elif isinstance(item, dict) and "url" in item:
-                kind = "video" if key in {"video", "videos"} or item.get("content_type", "").startswith("video/") else default_kind
+                kind = (
+                    "video"
+                    if key in {"video", "videos"}
+                    or item.get("content_type", "").startswith("video/")
+                    else default_kind
+                )
                 out.append(
                     Artifact(
                         kind=kind,  # type: ignore[arg-type]

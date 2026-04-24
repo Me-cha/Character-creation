@@ -5,6 +5,7 @@ from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.staticfiles import StaticFiles
 
 from .config import get_settings
 from .db.mongo import connect, disconnect
@@ -45,6 +46,19 @@ def create_app() -> FastAPI:
     app.include_router(datasets.router, prefix=prefix)
     app.include_router(jobs.router, prefix=prefix)
     app.include_router(history.router, prefix=prefix)
+
+    # Serve generated outputs and dataset folders so the UI can show them
+    # via stable local URLs (e.g. /api/files/output/<stamp>/output_1.mp4).
+    app.mount(
+        "/api/files/output",
+        StaticFiles(directory=str(settings.output_dir), check_dir=False),
+        name="output-files",
+    )
+    app.mount(
+        "/api/files/datasets",
+        StaticFiles(directory=str(settings.datasets_dir), check_dir=False),
+        name="datasets-files",
+    )
 
     @app.get("/api/health")
     async def health() -> dict:

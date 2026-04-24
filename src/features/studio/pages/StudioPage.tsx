@@ -9,7 +9,7 @@ import { ReferenceImagesSection } from "../components/ReferenceImagesSection.tsx
 import { WorkflowConfig } from "../components/WorkflowConfig.tsx";
 
 interface StudioPageProps {
-  serviceMode: "image" | "video";
+  serviceMode: "image" | "video" | "audio" | "speech";
 }
 
 export function StudioPage({ serviceMode }: StudioPageProps) {

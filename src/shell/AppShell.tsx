@@ -1,10 +1,12 @@
 import { useState, type ReactNode } from "react";
 import {
+  AudioLines,
   Clapperboard,
   Database,
   History as HistoryIcon,
   Image as ImageIcon,
   Menu,
+  Mic,
   Settings as SettingsIcon,
   UserSquare2,
   Workflow,
@@ -14,6 +16,8 @@ import {
 export type NavId =
   | "image"
   | "video"
+  | "audio"
+  | "speech"
   | "characters"
   | "datasets"
   | "jobs"
@@ -37,6 +41,18 @@ const NAV_ITEMS: Array<{
     label: "Video",
     icon: Clapperboard,
     description: "Motion pipelines",
+  },
+  {
+    id: "audio",
+    label: "Audio",
+    icon: AudioLines,
+    description: "Music & sound",
+  },
+  {
+    id: "speech",
+    label: "Speech",
+    icon: Mic,
+    description: "Text to speech",
   },
   {
     id: "characters",

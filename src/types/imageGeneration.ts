@@ -1,14 +1,20 @@
-export type ProviderId = "gemini" | "fal" | "openai" | "grok";
+export type ProviderId = "gemini" | "fal" | "openai" | "grok" | "openrouter";
 
 export type GenerationType =
   | "text-to-image"
   | "image-to-image"
   | "image-to-video"
-  | "text-to-video";
+  | "text-to-video"
+  | "reference-to-video"
+  | "text-to-audio"
+  | "image-to-audio"
+  | "text-to-speech";
 
-export type GenerationArtifactKind = "image" | "video";
+export type GenerationArtifactKind = "image" | "video" | "audio";
 
-export type ParameterValue = string | number | boolean;
+export type ParameterValue = string | number | boolean | string[];
+
+export type MediaParameterKind = "image" | "audio" | "video";
 
 export interface ParameterOption {
   value: string;
@@ -18,7 +24,7 @@ export interface ParameterOption {
 export interface ModelParameterDefinition {
   key: string;
   label: string;
-  type: "select" | "number" | "boolean" | "text";
+  type: "select" | "number" | "boolean" | "text" | "media" | "media-list";
   description?: string;
   placeholder?: string;
   multiline?: boolean;
@@ -31,6 +37,15 @@ export interface ModelParameterDefinition {
   min?: number;
   max?: number;
   step?: number;
+  /**
+   * For "media" / "media-list" parameters: which kind of media this field
+   * accepts (drives accept attribute and preview rendering).
+   */
+  mediaKind?: MediaParameterKind;
+  /** HTML accept attribute override for media uploads. */
+  accept?: string;
+  /** Maximum number of items for "media-list" parameters. */
+  maxItems?: number;
 }
 
 export interface ProviderApiKeyDefinition {

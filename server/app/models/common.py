@@ -1,4 +1,5 @@
 """Shared pydantic models."""
+
 from __future__ import annotations
 
 from datetime import datetime, timezone
@@ -9,10 +10,17 @@ from pydantic import BaseModel, ConfigDict, Field, GetCoreSchemaHandler
 from pydantic_core import core_schema
 
 GenerationType = Literal[
-    "text-to-image", "image-to-image", "image-to-video", "text-to-video"
+    "text-to-image",
+    "image-to-image",
+    "image-to-video",
+    "text-to-video",
+    "reference-to-video",
+    "text-to-audio",
+    "image-to-audio",
+    "text-to-speech",
 ]
-ArtifactKind = Literal["image", "video"]
-ServiceDomain = Literal["image", "video", "llm"]
+ArtifactKind = Literal["image", "video", "audio"]
+ServiceDomain = Literal["image", "video", "audio", "speech", "llm"]
 
 
 class PyObjectId(str):

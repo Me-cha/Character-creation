@@ -34,6 +34,7 @@ class Settings(BaseSettings):
     workspace_root: Path = Field(default=_WORKSPACE_ROOT)
     output_dir: Path = Field(default=_WORKSPACE_ROOT / "output")
     temp_dir: Path = Field(default=_WORKSPACE_ROOT / "_temp")
+    datasets_dir: Path = Field(default=_WORKSPACE_ROOT / "datasets")
     logs_dir: Path = Field(default=_WORKSPACE_ROOT / "logs")
     providers_dir: Path = Field(
         default=_WORKSPACE_ROOT / "src" / "config" / "providers"
@@ -92,5 +93,6 @@ def get_settings() -> Settings:
     s = Settings()
     s.output_dir.mkdir(parents=True, exist_ok=True)
     s.temp_dir.mkdir(parents=True, exist_ok=True)
+    s.datasets_dir.mkdir(parents=True, exist_ok=True)
     s.logs_dir.mkdir(parents=True, exist_ok=True)
     return s

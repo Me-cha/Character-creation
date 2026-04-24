@@ -3,7 +3,9 @@ import { RefreshCw } from "lucide-react";
 import { fetchHistory, type HistoryRecord } from "../../../api/history.ts";
 
 export function HistoryPage() {
-  const [service, setService] = useState<"" | "image" | "video">("");
+  const [service, setService] = useState<
+    "" | "image" | "video" | "audio" | "speech"
+  >("");
   const [records, setRecords] = useState<HistoryRecord[]>([]);
   const [loading, setLoading] = useState(false);
 
@@ -40,6 +42,8 @@ export function HistoryPage() {
             <option value="">All</option>
             <option value="image">Image</option>
             <option value="video">Video</option>
+            <option value="audio">Audio</option>
+            <option value="speech">Speech</option>
           </select>
           <button
             onClick={refresh}
@@ -68,6 +72,10 @@ export function HistoryPage() {
                     controls
                     className="h-full w-full object-cover"
                   />
+                ) : first?.kind === "audio" ? (
+                  <div className="flex h-full w-full items-center justify-center bg-linear-to-br from-blue-500/10 to-purple-500/10 p-3">
+                    <audio src={first.url} controls className="w-full" />
+                  </div>
                 ) : first ? (
                   <img
                     src={first.url}

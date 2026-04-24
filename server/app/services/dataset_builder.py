@@ -1,9 +1,9 @@
 """Dataset plan + builder.
 
 Writes images + captions to:
-  _temp/<CharacterName>/Dataset/<triggerWord>_dataset/
+  datasets/<CharacterName>/Dataset/<triggerWord>_dataset/
 and zips to:
-  _temp/<CharacterName>/Dataset/<triggerWord>_dataset.zip
+  datasets/<CharacterName>/Dataset/<triggerWord>_dataset.zip
 """
 from __future__ import annotations
 
@@ -138,7 +138,7 @@ def build_training_plan(char: CharacterInput) -> CharacterTrainingPlan:
 def dataset_paths(char: CharacterInput) -> tuple[Path, Path]:
     settings = get_settings()
     trigger = sanitize_trigger_word(char.triggerWord)
-    char_dir = settings.temp_dir / sanitize_folder_name(char.name)
+    char_dir = settings.datasets_dir / sanitize_folder_name(char.name)
     dataset_root = char_dir / "Dataset"
     dataset_folder = dataset_root / f"{trigger}_dataset"
     return char_dir, dataset_folder
@@ -154,7 +154,7 @@ def zip_path_for(char: CharacterInput) -> Path:
     settings = get_settings()
     trigger = sanitize_trigger_word(char.triggerWord)
     return (
-        settings.temp_dir
+        settings.datasets_dir
         / sanitize_folder_name(char.name)
         / "Dataset"
         / f"{trigger}_dataset.zip"

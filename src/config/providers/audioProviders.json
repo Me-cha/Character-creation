@@ -1,0 +1,339 @@
+{
+  "providers": [
+    {
+      "id": "openrouter",
+      "label": "OpenRouter",
+      "description": "OpenRouter audio output models (music + audio chat). Routed via the unified chat-completions API with modalities=[\"audio\"].",
+      "apiKey": {
+        "label": "OpenRouter API Key",
+        "envKey": "VITE_OPENROUTER_API_KEY",
+        "storageKey": "character-creation.api-key.openrouter",
+        "docsUrl": "https://openrouter.ai/keys"
+      },
+      "models": [
+        {
+          "id": "google/lyria-3-pro-preview",
+          "label": "Lyria 3 Pro (Music)",
+          "description": "Google Lyria 3 Pro generates full-length, structurally coherent songs (verses, choruses, bridges) at 48kHz stereo from text prompts or images. Priced at ~$0.08 per song.",
+          "supportsGenerationTypes": ["text-to-audio", "image-to-audio"],
+          "defaultGenerationType": "text-to-audio",
+          "imageInputs": {
+            "max": 1,
+            "requiredForTypes": ["image-to-audio"]
+          },
+          "parameters": [
+            {
+              "key": "negativePrompt",
+              "label": "Negative Prompt",
+              "type": "text",
+              "group": "additional",
+              "multiline": true,
+              "rows": 2,
+              "defaultValue": "",
+              "placeholder": "Sounds, instruments, or moods to avoid",
+              "description": "Steer the model away from unwanted sonic qualities. Example: 'no drums, no vocals, no distortion'."
+            },
+            {
+              "key": "seed",
+              "label": "Seed",
+              "type": "text",
+              "group": "additional",
+              "defaultValue": "",
+              "placeholder": "Optional integer seed",
+              "description": "Reproducibility seed. Same prompt + same seed produces the same song. Leave empty for random."
+            },
+            {
+              "key": "lyrics",
+              "label": "Lyrics",
+              "type": "text",
+              "group": "additional",
+              "multiline": true,
+              "rows": 4,
+              "defaultValue": "",
+              "placeholder": "Optional lyrics (overrides model defaults)",
+              "description": "Provide explicit lyrics. Lyria 3 supports timed lyrics across verses, choruses, bridges."
+            },
+            {
+              "key": "audioFormat",
+              "label": "Audio Format",
+              "type": "select",
+              "group": "quality",
+              "defaultValue": "wav",
+              "options": [
+                { "value": "wav", "label": "WAV (48kHz stereo)" },
+                { "value": "mp3", "label": "MP3" }
+              ],
+              "description": "Output audio container."
+            }
+          ]
+        },
+        {
+          "id": "google/lyria-3-clip-preview",
+          "label": "Lyria 3 Clip (30s)",
+          "description": "Google Lyria 3 Clip generates short 30-second clips, loops, or previews at 48kHz stereo. Priced at ~$0.04 per clip.",
+          "supportsGenerationTypes": ["text-to-audio", "image-to-audio"],
+          "defaultGenerationType": "text-to-audio",
+          "imageInputs": {
+            "max": 1,
+            "requiredForTypes": ["image-to-audio"]
+          },
+          "parameters": [
+            {
+              "key": "negativePrompt",
+              "label": "Negative Prompt",
+              "type": "text",
+              "group": "additional",
+              "multiline": true,
+              "rows": 2,
+              "defaultValue": "",
+              "placeholder": "Sounds, instruments, or moods to avoid",
+              "description": "Steer the model away from unwanted sonic qualities."
+            },
+            {
+              "key": "seed",
+              "label": "Seed",
+              "type": "text",
+              "group": "additional",
+              "defaultValue": "",
+              "placeholder": "Optional integer seed",
+              "description": "Reproducibility seed."
+            },
+            {
+              "key": "audioFormat",
+              "label": "Audio Format",
+              "type": "select",
+              "group": "quality",
+              "defaultValue": "wav",
+              "options": [
+                { "value": "wav", "label": "WAV (48kHz stereo)" },
+                { "value": "mp3", "label": "MP3" }
+              ],
+              "description": "Output audio container."
+            }
+          ]
+        },
+        {
+          "id": "openai/gpt-audio",
+          "label": "OpenAI GPT Audio",
+          "description": "OpenAI's flagship audio chat model. Produces natural-sounding voice output with consistent voice identity. $2.50/M input tokens, $10/M output tokens.",
+          "supportsGenerationTypes": ["text-to-audio"],
+          "defaultGenerationType": "text-to-audio",
+          "imageInputs": { "max": 0, "requiredForTypes": [] },
+          "parameters": [
+            {
+              "key": "voice",
+              "label": "Voice",
+              "type": "select",
+              "group": "quality",
+              "defaultValue": "alloy",
+              "options": [
+                { "value": "alloy", "label": "Alloy" },
+                { "value": "ash", "label": "Ash" },
+                { "value": "ballad", "label": "Ballad" },
+                { "value": "coral", "label": "Coral" },
+                { "value": "echo", "label": "Echo" },
+                { "value": "fable", "label": "Fable" },
+                { "value": "nova", "label": "Nova" },
+                { "value": "onyx", "label": "Onyx" },
+                { "value": "sage", "label": "Sage" },
+                { "value": "shimmer", "label": "Shimmer" },
+                { "value": "verse", "label": "Verse" }
+              ],
+              "description": "Voice persona used for synthesis."
+            },
+            {
+              "key": "audioFormat",
+              "label": "Audio Format",
+              "type": "select",
+              "group": "quality",
+              "defaultValue": "mp3",
+              "options": [
+                { "value": "mp3", "label": "MP3" },
+                { "value": "wav", "label": "WAV" },
+                { "value": "flac", "label": "FLAC" },
+                { "value": "opus", "label": "Opus" },
+                { "value": "pcm16", "label": "PCM16" }
+              ],
+              "description": "Output audio container/codec."
+            },
+            {
+              "key": "temperature",
+              "label": "Temperature",
+              "type": "number",
+              "group": "additional",
+              "defaultValue": 0.8,
+              "min": 0,
+              "max": 2,
+              "step": 0.05,
+              "description": "Higher = more variation in delivery and pacing."
+            },
+            {
+              "key": "maxTokens",
+              "label": "Max Output Tokens",
+              "type": "number",
+              "group": "additional",
+              "defaultValue": 4096,
+              "min": 64,
+              "max": 16384,
+              "step": 64,
+              "description": "Upper bound on the audio token budget. Affects clip length."
+            },
+            {
+              "key": "topP",
+              "label": "Top P",
+              "type": "number",
+              "group": "additional",
+              "defaultValue": 1,
+              "min": 0,
+              "max": 1,
+              "step": 0.05,
+              "description": "Nucleus sampling cutoff."
+            }
+          ]
+        },
+        {
+          "id": "openai/gpt-audio-mini",
+          "label": "OpenAI GPT Audio Mini",
+          "description": "Cost-efficient GPT Audio variant. $0.60/M input tokens, $2.40/M output tokens.",
+          "supportsGenerationTypes": ["text-to-audio"],
+          "defaultGenerationType": "text-to-audio",
+          "imageInputs": { "max": 0, "requiredForTypes": [] },
+          "parameters": [
+            {
+              "key": "voice",
+              "label": "Voice",
+              "type": "select",
+              "group": "quality",
+              "defaultValue": "alloy",
+              "options": [
+                { "value": "alloy", "label": "Alloy" },
+                { "value": "ash", "label": "Ash" },
+                { "value": "ballad", "label": "Ballad" },
+                { "value": "coral", "label": "Coral" },
+                { "value": "echo", "label": "Echo" },
+                { "value": "fable", "label": "Fable" },
+                { "value": "nova", "label": "Nova" },
+                { "value": "onyx", "label": "Onyx" },
+                { "value": "sage", "label": "Sage" },
+                { "value": "shimmer", "label": "Shimmer" },
+                { "value": "verse", "label": "Verse" }
+              ],
+              "description": "Voice persona."
+            },
+            {
+              "key": "audioFormat",
+              "label": "Audio Format",
+              "type": "select",
+              "group": "quality",
+              "defaultValue": "mp3",
+              "options": [
+                { "value": "mp3", "label": "MP3" },
+                { "value": "wav", "label": "WAV" },
+                { "value": "flac", "label": "FLAC" },
+                { "value": "opus", "label": "Opus" },
+                { "value": "pcm16", "label": "PCM16" }
+              ],
+              "description": "Output audio container/codec."
+            },
+            {
+              "key": "temperature",
+              "label": "Temperature",
+              "type": "number",
+              "group": "additional",
+              "defaultValue": 0.8,
+              "min": 0,
+              "max": 2,
+              "step": 0.05,
+              "description": "Higher = more variation in delivery."
+            },
+            {
+              "key": "maxTokens",
+              "label": "Max Output Tokens",
+              "type": "number",
+              "group": "additional",
+              "defaultValue": 4096,
+              "min": 64,
+              "max": 16384,
+              "step": 64,
+              "description": "Audio token budget."
+            },
+            {
+              "key": "topP",
+              "label": "Top P",
+              "type": "number",
+              "group": "additional",
+              "defaultValue": 1,
+              "min": 0,
+              "max": 1,
+              "step": 0.05,
+              "description": "Nucleus sampling cutoff."
+            }
+          ]
+        },
+        {
+          "id": "openai/gpt-4o-audio-preview",
+          "label": "GPT-4o Audio (Input)",
+          "description": "GPT-4o audio preview accepts audio inputs as prompts; useful for analysis/transcription-style flows. Audio output not currently supported by this snapshot — text-only response.",
+          "supportsGenerationTypes": ["text-to-audio"],
+          "defaultGenerationType": "text-to-audio",
+          "imageInputs": { "max": 0, "requiredForTypes": [] },
+          "parameters": [
+            {
+              "key": "voice",
+              "label": "Voice",
+              "type": "select",
+              "group": "quality",
+              "defaultValue": "alloy",
+              "options": [
+                { "value": "alloy", "label": "Alloy" },
+                { "value": "echo", "label": "Echo" },
+                { "value": "fable", "label": "Fable" },
+                { "value": "onyx", "label": "Onyx" },
+                { "value": "nova", "label": "Nova" },
+                { "value": "shimmer", "label": "Shimmer" }
+              ],
+              "description": "Voice persona (when synthesis is enabled)."
+            },
+            {
+              "key": "audioFormat",
+              "label": "Audio Format",
+              "type": "select",
+              "group": "quality",
+              "defaultValue": "mp3",
+              "options": [
+                { "value": "mp3", "label": "MP3" },
+                { "value": "wav", "label": "WAV" },
+                { "value": "flac", "label": "FLAC" },
+                { "value": "opus", "label": "Opus" },
+                { "value": "pcm16", "label": "PCM16" }
+              ],
+              "description": "Output audio container/codec."
+            },
+            {
+              "key": "temperature",
+              "label": "Temperature",
+              "type": "number",
+              "group": "additional",
+              "defaultValue": 0.8,
+              "min": 0,
+              "max": 2,
+              "step": 0.05,
+              "description": "Sampling variability."
+            },
+            {
+              "key": "maxTokens",
+              "label": "Max Output Tokens",
+              "type": "number",
+              "group": "additional",
+              "defaultValue": 4096,
+              "min": 64,
+              "max": 16384,
+              "step": 64,
+              "description": "Output token budget."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

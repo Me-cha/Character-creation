@@ -8,4 +8,6 @@ coverage/
 !.env.example
 _temp
 output/
+datasets/
+
 logs/

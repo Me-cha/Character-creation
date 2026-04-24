@@ -8,7 +8,7 @@ from .common import Artifact, GenerationType, Timestamped
 
 
 class GenerateRequest(BaseModel):
-    service: Literal["image", "video"]
+    service: Literal["image", "video", "audio", "speech"]
     providerId: str
     modelId: str
     generationType: GenerationType
@@ -34,7 +34,7 @@ class GenerateResponse(BaseModel):
 
 
 class GenerationRecord(Timestamped):
-    service: Literal["image", "video"]
+    service: Literal["image", "video", "audio", "speech"]
     providerId: str
     providerLabel: str
     modelId: str

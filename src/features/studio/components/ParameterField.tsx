@@ -4,6 +4,7 @@ import type {
   ModelParameterDefinition,
   ParameterValue,
 } from "../../../types/imageGeneration.ts";
+import { MediaField, MediaListField } from "./MediaField.tsx";
 
 interface ParameterFieldProps {
   definition: ModelParameterDefinition;
@@ -153,6 +154,22 @@ export function ParameterField({
               <div className="peer h-5 w-9 rounded-full bg-white/10 after:absolute after:start-[2px] after:top-[2px] after:h-4 after:w-4 after:rounded-full after:border after:border-neutral-300 after:bg-white after:transition-all after:content-[''] peer-checked:bg-blue-500 peer-checked:after:translate-x-full peer-checked:after:border-white peer-focus:outline-none focus-within:ring-2 focus-within:ring-blue-500/50"></div>
             </div>
           </label>
+        )}
+
+        {definition.type === "media" && (
+          <MediaField
+            definition={definition}
+            value={typeof value === "string" ? value : ""}
+            onChange={onChange}
+          />
+        )}
+
+        {definition.type === "media-list" && (
+          <MediaListField
+            definition={definition}
+            value={Array.isArray(value) ? value : []}
+            onChange={onChange}
+          />
         )}
       </div>
     </div>

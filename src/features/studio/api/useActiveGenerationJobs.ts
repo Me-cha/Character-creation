@@ -9,7 +9,9 @@ import type { GenerationJob } from "../../../api/generate.ts";
  * (succeeded/failed), we invalidate the history query so the new artifact
  * shows up without a manual refresh.
  */
-export function useActiveGenerationJobs(serviceMode: "image" | "video") {
+export function useActiveGenerationJobs(
+  serviceMode: "image" | "video" | "audio" | "speech",
+) {
   const queryClient = useQueryClient();
   const query = useQuery<GenerationJob[]>({
     queryKey: ["generate", "jobs", "active", serviceMode],

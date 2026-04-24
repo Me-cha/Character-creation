@@ -13,7 +13,7 @@ interface PromptComposerProps {
   providerId: string;
   modelId: string;
   generationType: GenerationType;
-  parameters?: Record<string, string | number | boolean>;
+  parameters?: Record<string, string | number | boolean | string[]>;
   referenceImageCount?: number;
   onPromptChange: (prompt: string) => void;
   onGenerate: () => void;

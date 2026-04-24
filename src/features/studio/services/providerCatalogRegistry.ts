@@ -1,6 +1,8 @@
 import {
+  audioProviderCatalog,
   imageProviderCatalog,
   mediaProviderCatalog,
+  speechProviderCatalog,
   videoProviderCatalog,
 } from "../../../config/providers/index.ts";
 import type {
@@ -19,6 +21,10 @@ export const generationTypeLabels: Record<GenerationType, string> = {
   "image-to-image": "Image to Image",
   "image-to-video": "Image to Video",
   "text-to-video": "Text to Video",
+  "reference-to-video": "Reference to Video",
+  "text-to-audio": "Text to Audio",
+  "image-to-audio": "Image to Audio",
+  "text-to-speech": "Text to Speech",
 };
 
 function getDefaultParameterValue(
@@ -33,6 +39,8 @@ function getDefaultParameterValue(
       return false;
     case "number":
       return 0;
+    case "media-list":
+      return [];
     default:
       return "";
   }
@@ -152,6 +160,16 @@ export const imageProviderCatalogRegistry = new ProviderCatalogRegistry(
 export const videoProviderCatalogRegistry = new ProviderCatalogRegistry(
   videoProviderCatalog,
   "video",
+);
+
+export const audioProviderCatalogRegistry = new ProviderCatalogRegistry(
+  audioProviderCatalog,
+  "audio",
+);
+
+export const speechProviderCatalogRegistry = new ProviderCatalogRegistry(
+  speechProviderCatalog,
+  "speech",
 );
 
 export const providerCatalogRegistry = new ProviderCatalogRegistry(

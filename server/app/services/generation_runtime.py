@@ -1,4 +1,5 @@
 """Orchestrates a single generation: validate, dispatch, persist outputs + Mongo record."""
+
 from __future__ import annotations
 
 import base64
@@ -15,6 +16,7 @@ from ..clients.base import GenerationRequestCtx, GenerationResult
 from ..clients.fal import falClient
 from ..clients.gemini import geminiClient
 from ..clients.openai_images import openaiImageClient
+from ..clients.openrouter_audio import openrouterAudioClient
 from ..config import get_settings
 from ..db.mongo import get_db
 from ..models.common import Artifact, now_utc
@@ -22,7 +24,9 @@ from ..models.generation import GenerateRequest, GenerateResponse
 from ..providers.catalog import (
     find_model,
     find_provider,
+    load_audio_catalog,
     load_image_catalog,
+    load_speech_catalog,
     load_video_catalog,
 )
 from .cost_calculator import estimate_cost_usd, get_usd_to_inr_rate
@@ -39,16 +43,27 @@ class ProviderError(Exception):
 
 
 def _catalog_for(service: str) -> dict[str, Any]:
-    return load_video_catalog() if service == "video" else load_image_catalog()
+    if service == "video":
+        return load_video_catalog()
+    if service == "audio":
+        return load_audio_catalog()
+    if service == "speech":
+        return load_speech_catalog()
+    return load_image_catalog()
 
 
-def _select_client(provider_id: str):
+def _select_client(provider_id: str, service: str):
+    if service in ("audio", "speech"):
+        # All audio/speech catalog providers route through OpenRouter today.
+        return openrouterAudioClient
     if provider_id == "fal":
         return falClient
     if provider_id == "gemini":
         return geminiClient
     if provider_id == "openai":
         return openaiImageClient
+    if provider_id == "openrouter":
+        return openrouterAudioClient
     if provider_id == "grok":
         # Grok image routed through fal or xAI REST. We fall back to fal if the
         # model id is a fal path; otherwise we'd need an xAI adapter.
@@ -60,7 +75,9 @@ def _validate(req: GenerateRequest, provider: dict, model: dict) -> None:
     if not req.prompt.strip():
         raise ValidationError("Enter a prompt before generating.")
     if req.generationType not in model.get("supportsGenerationTypes", []):
-        raise ValidationError(f"{model['label']} does not support {req.generationType}.")
+        raise ValidationError(
+            f"{model['label']} does not support {req.generationType}."
+        )
     image_inputs = model.get("imageInputs") or {}
     required = image_inputs.get("requiredForTypes", [])
     if req.generationType in required and not req.referenceImages:
@@ -91,7 +108,7 @@ async def execute_generation(req: GenerateRequest) -> GenerateResponse:
         api_key=api_key,
     )
 
-    client = _select_client(provider["id"])
+    client = _select_client(provider["id"], req.service)
     try:
         result: GenerationResult = await client.generate(ctx)
     except ValidationError:
@@ -217,7 +234,19 @@ def _persist_outputs(
 
 
 def _suffix_for(artifact: Artifact) -> str:
-    mime = artifact.mimeType or ""
+    mime = (artifact.mimeType or "").lower()
+    if artifact.kind == "audio" or mime.startswith("audio/"):
+        if "mpeg" in mime or "mp3" in mime:
+            return ".mp3"
+        if "wav" in mime or "x-wav" in mime:
+            return ".wav"
+        if "flac" in mime:
+            return ".flac"
+        if "opus" in mime or "ogg" in mime:
+            return ".opus"
+        if "aac" in mime:
+            return ".aac"
+        return ".mp3"
     if "mp4" in mime or artifact.kind == "video":
         return ".mp4"
     if "webp" in mime:

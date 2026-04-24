@@ -1,5 +1,7 @@
+import audioProvidersJson from "./audioProviders.json";
 import imageProvidersJson from "./imageProviders.json";
 import llmProvidersJson from "./llmProviders.json";
+import speechProvidersJson from "./speechProviders.json";
 import videoProvidersJson from "./videoProviders.json";
 import type {
   ProviderCatalog,
@@ -45,8 +47,12 @@ function mergeProviderCatalogs(
 
 export const imageProviderCatalog = imageProvidersJson as ProviderCatalog;
 export const videoProviderCatalog = videoProvidersJson as ProviderCatalog;
+export const audioProviderCatalog = audioProvidersJson as ProviderCatalog;
+export const speechProviderCatalog = speechProvidersJson as ProviderCatalog;
 export const mediaProviderCatalog = mergeProviderCatalogs(
   imageProviderCatalog,
   videoProviderCatalog,
+  audioProviderCatalog,
+  speechProviderCatalog,
 );
 export const llmProviderCatalog = llmProvidersJson as LlmProviderCatalog;

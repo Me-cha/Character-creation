@@ -5,7 +5,7 @@ export interface EnhancePromptRequest {
   prompt: string;
   negativePrompt?: string;
   generationType: GenerationType;
-  parameters: Record<string, string | number | boolean>;
+  parameters: Record<string, string | number | boolean | string[]>;
   referenceImageCount?: number;
   targetProviderId?: string;
   targetModelId?: string;

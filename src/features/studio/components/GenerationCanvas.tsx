@@ -2,6 +2,7 @@ import { AnimatePresence, motion } from "motion/react";
 import type { GenerationArtifact } from "../../../types/imageGeneration.ts";
 import {
   AlertCircle,
+  AudioLines,
   Download,
   Film,
   Image as ImageIcon,
@@ -74,6 +75,17 @@ export function GenerationCanvas({
                     playsInline
                     className="max-h-[80vh] max-w-full rounded-2xl object-contain"
                   />
+                ) : resultArtifact.kind === "audio" ? (
+                  <div className="flex flex-col items-center gap-6 rounded-2xl bg-[#0E0E11] p-10">
+                    <div className="flex h-32 w-32 items-center justify-center rounded-full bg-blue-500/10 ring-1 ring-white/10">
+                      <AudioLines className="h-14 w-14 text-blue-300" />
+                    </div>
+                    <audio
+                      src={resultArtifact.url}
+                      controls
+                      className="w-[min(640px,80vw)]"
+                    />
+                  </div>
                 ) : (
                   <img
                     src={resultPreviewUrl}

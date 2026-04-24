@@ -72,6 +72,13 @@ export function HistoryDrawer({
                           preload="metadata"
                           className="h-full w-full object-cover transition-transform group-hover:scale-105"
                         />
+                      ) : item.artifact.kind === "audio" ? (
+                        <div className="flex h-full w-full flex-col items-center justify-center gap-2 bg-linear-to-br from-blue-500/10 to-purple-500/10">
+                          <History className="h-6 w-6 text-blue-300/70" />
+                          <span className="text-[9px] uppercase tracking-widest text-neutral-400">
+                            Audio
+                          </span>
+                        </div>
                       ) : (
                         <img
                           src={item.artifact.thumbnailUrl ?? item.artifact.url}

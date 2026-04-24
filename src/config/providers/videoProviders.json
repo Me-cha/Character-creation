@@ -13,17 +13,13 @@
       "models": [
         {
           "id": "fal-ai/wan-pro/image-to-video",
-          "label": "Wan Pro Image-to-Video",
+          "label": "Wan Pro",
           "description": "Wan 2.1 Pro converts a single source image into a 1080p motion clip.",
-          "supportsGenerationTypes": [
-            "image-to-video"
-          ],
+          "supportsGenerationTypes": ["image-to-video"],
           "defaultGenerationType": "image-to-video",
           "imageInputs": {
             "max": 1,
-            "requiredForTypes": [
-              "image-to-video"
-            ]
+            "requiredForTypes": ["image-to-video"]
           },
           "parameters": [
             {
@@ -129,17 +125,13 @@
         },
         {
           "id": "fal-ai/kling-video/v2.6/pro/image-to-video",
-          "label": "Kling Video v2.6 Pro I2V",
+          "label": "Kling Video v2.6 Pro",
           "description": "Kling Video v2.6 Pro image-to-video with optional audio generation.",
-          "supportsGenerationTypes": [
-            "image-to-video"
-          ],
+          "supportsGenerationTypes": ["image-to-video"],
           "defaultGenerationType": "image-to-video",
           "imageInputs": {
             "max": 1,
-            "requiredForTypes": [
-              "image-to-video"
-            ]
+            "requiredForTypes": ["image-to-video"]
           },
           "parameters": [
             {
@@ -234,17 +226,13 @@
         },
         {
           "id": "fal-ai/bytedance/seedance/v1/pro/image-to-video",
-          "label": "Seedance v1 Pro I2V",
+          "label": "Seedance v1 Pro",
           "description": "Seedance v1 Pro image-to-video sample with safety checking enabled.",
-          "supportsGenerationTypes": [
-            "image-to-video"
-          ],
+          "supportsGenerationTypes": ["image-to-video"],
           "defaultGenerationType": "image-to-video",
           "imageInputs": {
             "max": 1,
-            "requiredForTypes": [
-              "image-to-video"
-            ]
+            "requiredForTypes": ["image-to-video"]
           },
           "parameters": [
             {
@@ -366,17 +354,13 @@
         },
         {
           "id": "fal-ai/bytedance/seedance/v1.5/pro/image-to-video",
-          "label": "Seedance v1.5 Pro I2V",
+          "label": "Seedance v1.5 Pro",
           "description": "Seedance v1.5 Pro image-to-video with safety checking and audio generation.",
-          "supportsGenerationTypes": [
-            "image-to-video"
-          ],
+          "supportsGenerationTypes": ["image-to-video"],
           "defaultGenerationType": "image-to-video",
           "imageInputs": {
             "max": 1,
-            "requiredForTypes": [
-              "image-to-video"
-            ]
+            "requiredForTypes": ["image-to-video"]
           },
           "parameters": [
             {
@@ -506,11 +490,9 @@
         },
         {
           "id": "fal-ai/sora-2/text-to-video",
-          "label": "Sora 2 T2V",
+          "label": "Sora 2",
           "description": "Sora 2 text-to-video hosted on fal.",
-          "supportsGenerationTypes": [
-            "text-to-video"
-          ],
+          "supportsGenerationTypes": ["text-to-video"],
           "defaultGenerationType": "text-to-video",
           "imageInputs": {
             "max": 0,
@@ -618,16 +600,11 @@
           "id": "fal-ai/veo3.1",
           "label": "Veo 3.1",
           "description": "Google's Veo 3.1 \u2014 text or image conditioned.",
-          "supportsGenerationTypes": [
-            "text-to-video",
-            "image-to-video"
-          ],
+          "supportsGenerationTypes": ["text-to-video", "image-to-video"],
           "defaultGenerationType": "text-to-video",
           "imageInputs": {
             "max": 1,
-            "requiredForTypes": [
-              "image-to-video"
-            ]
+            "requiredForTypes": ["image-to-video"]
           },
           "endpoints": {
             "text-to-video": "fal-ai/veo3.1",
@@ -757,16 +734,11 @@
           "id": "fal-ai/veo3.1/fast",
           "label": "Veo 3.1 Fast",
           "description": "Faster Veo 3.1 variant \u2014 text or image conditioned.",
-          "supportsGenerationTypes": [
-            "text-to-video",
-            "image-to-video"
-          ],
+          "supportsGenerationTypes": ["text-to-video", "image-to-video"],
           "defaultGenerationType": "text-to-video",
           "imageInputs": {
             "max": 1,
-            "requiredForTypes": [
-              "image-to-video"
-            ]
+            "requiredForTypes": ["image-to-video"]
           },
           "endpoints": {
             "text-to-video": "fal-ai/veo3.1/fast",
@@ -904,16 +876,11 @@
           "id": "xai/grok-imagine-video",
           "label": "Grok Imagine Video",
           "description": "xAI Grok Imagine Video \u2014 supports T2V and I2V.",
-          "supportsGenerationTypes": [
-            "text-to-video",
-            "image-to-video"
-          ],
+          "supportsGenerationTypes": ["text-to-video", "image-to-video"],
           "defaultGenerationType": "text-to-video",
           "imageInputs": {
             "max": 1,
-            "requiredForTypes": [
-              "image-to-video"
-            ]
+            "requiredForTypes": ["image-to-video"]
           },
           "endpoints": {
             "text-to-video": "xai/grok-imagine-video/text-to-video",
@@ -1005,16 +972,11 @@
           "id": "fal-ai/kling-video/v3/standard",
           "label": "Kling v3 Standard",
           "description": "Kling v3 Standard \u2014 text or image to video.",
-          "supportsGenerationTypes": [
-            "text-to-video",
-            "image-to-video"
-          ],
+          "supportsGenerationTypes": ["text-to-video", "image-to-video"],
           "defaultGenerationType": "text-to-video",
           "imageInputs": {
             "max": 1,
-            "requiredForTypes": [
-              "image-to-video"
-            ]
+            "requiredForTypes": ["image-to-video"]
           },
           "endpoints": {
             "text-to-video": "fal-ai/kling-video/v3/standard/text-to-video",
@@ -1041,9 +1003,7 @@
                   "label": "1:1"
                 }
               ],
-              "appliesTo": [
-                "text-to-video"
-              ],
+              "appliesTo": ["text-to-video"],
               "description": "Frame shape. Example: 16:9 for widescreen, 9:16 for TikTok/Reels, 1:1 for square posts. 'auto' lets the model pick based on the reference image."
             },
             {
@@ -1133,9 +1093,7 @@
               "group": "additional",
               "defaultValue": "",
               "placeholder": "[{\"reference_image_urls\":[\"https://...\"],\"frontal_image_url\":\"https://...\"}]",
-              "appliesTo": [
-                "image-to-video"
-              ]
+              "appliesTo": ["image-to-video"]
             },
             {
               "key": "endUserId",
@@ -1152,16 +1110,11 @@
           "id": "fal-ai/kling-video/v3/pro",
           "label": "Kling v3 Pro",
           "description": "Kling v3 Pro \u2014 text or image to video.",
-          "supportsGenerationTypes": [
-            "text-to-video",
-            "image-to-video"
-          ],
+          "supportsGenerationTypes": ["text-to-video", "image-to-video"],
           "defaultGenerationType": "text-to-video",
           "imageInputs": {
             "max": 1,
-            "requiredForTypes": [
-              "image-to-video"
-            ]
+            "requiredForTypes": ["image-to-video"]
           },
           "endpoints": {
             "text-to-video": "fal-ai/kling-video/v3/pro/text-to-video",
@@ -1277,9 +1230,7 @@
               "group": "additional",
               "defaultValue": "",
               "placeholder": "[{\"reference_image_urls\":[\"https://...\"],\"frontal_image_url\":\"https://...\"}]",
-              "appliesTo": [
-                "image-to-video"
-              ]
+              "appliesTo": ["image-to-video"]
             },
             {
               "key": "endUserId",
@@ -1295,21 +1246,21 @@
         {
           "id": "bytedance/seedance-2.0",
           "label": "Seedance 2.0",
-          "description": "Bytedance Seedance 2.0 \u2014 text prompt or reference images.",
+          "description": "Bytedance Seedance 2.0 \u2014 text prompt, single image, or multi-reference (images/videos/audio).",
           "supportsGenerationTypes": [
             "text-to-video",
-            "image-to-video"
+            "image-to-video",
+            "reference-to-video"
           ],
           "defaultGenerationType": "text-to-video",
           "imageInputs": {
-            "max": 4,
-            "requiredForTypes": [
-              "image-to-video"
-            ]
+            "max": 9,
+            "requiredForTypes": ["image-to-video", "reference-to-video"]
           },
           "endpoints": {
             "text-to-video": "bytedance/seedance-2.0/text-to-video",
-            "image-to-video": "bytedance/seedance-2.0/reference-to-video"
+            "image-to-video": "bytedance/seedance-2.0/image-to-video",
+            "reference-to-video": "bytedance/seedance-2.0/reference-to-video"
           },
           "parameters": [
             {
@@ -1463,29 +1414,42 @@
               "description": "Things to keep out of the output. Example: 'blurry, distorted, extra limbs, watermark'. Leave blank for no restriction."
             },
             {
-              "key": "audioUrls",
-              "label": "Audio URLs",
-              "description": "Optional comma- or newline-separated audio reference URLs.",
-              "type": "text",
-              "multiline": true,
-              "rows": 4,
+              "key": "endImageUrl",
+              "label": "End Frame Image",
+              "type": "media",
+              "mediaKind": "image",
+              "accept": "image/jpeg,image/png,image/webp",
               "group": "additional",
               "defaultValue": "",
+              "placeholder": "https://.../end-frame.jpg",
+              "description": "Optional image used as the last frame of the video. The clip will transition from the start image to this end frame. Provide a URL or upload a file (JPEG/PNG/WebP, max 30 MB).",
+              "appliesTo": ["image-to-video"]
+            },
+            {
+              "key": "audioUrls",
+              "label": "Reference Audio",
+              "description": "Optional audio references (MP3/WAV). Refer to them in the prompt as @Audio1, @Audio2. Up to 3 files, combined ≤15s, max 15 MB each. If audio is provided, at least one reference image or video is required.",
+              "type": "media-list",
+              "mediaKind": "audio",
+              "accept": "audio/mpeg,audio/wav,audio/x-wav,audio/mp3",
+              "maxItems": 3,
+              "group": "additional",
+              "defaultValue": [],
               "placeholder": "https://.../audio-1.mp3",
-              "appliesTo": [
-                "image-to-video"
-              ]
+              "appliesTo": ["reference-to-video"]
             },
             {
               "key": "videoUrls",
               "label": "Reference Videos",
-              "type": "text",
-              "multiline": true,
-              "rows": 2,
+              "type": "media-list",
+              "mediaKind": "video",
+              "accept": "video/mp4,video/quicktime",
+              "maxItems": 3,
               "group": "additional",
-              "defaultValue": "",
-              "placeholder": "Comma-separated video URLs (MP4/MOV). Up to 3 clips, 2-15s total, under 50 MB each.",
-              "description": "Reference video clips (MP4/MOV) that guide the generation. Refer to them in the prompt as @Video1, @Video2. Useful for video-to-video style transfer or extending footage."
+              "defaultValue": [],
+              "placeholder": "https://.../video-1.mp4",
+              "description": "Reference video clips (MP4/MOV) that guide the generation. Refer to them in the prompt as @Video1, @Video2. Up to 3 clips, 2-15s total, under 50 MB each. Useful for video-to-video style transfer or extending footage.",
+              "appliesTo": ["reference-to-video"]
             },
             {
               "key": "endUserId",
@@ -1501,21 +1465,21 @@
         {
           "id": "bytedance/seedance-2.0/fast",
           "label": "Seedance 2.0 Fast",
-          "description": "Fast Seedance 2.0 \u2014 text prompt or reference images.",
+          "description": "Fast Seedance 2.0 \u2014 text prompt, single image, or multi-reference (images/videos/audio).",
           "supportsGenerationTypes": [
             "text-to-video",
-            "image-to-video"
+            "image-to-video",
+            "reference-to-video"
           ],
           "defaultGenerationType": "text-to-video",
           "imageInputs": {
-            "max": 4,
-            "requiredForTypes": [
-              "image-to-video"
-            ]
+            "max": 9,
+            "requiredForTypes": ["image-to-video", "reference-to-video"]
           },
           "endpoints": {
             "text-to-video": "bytedance/seedance-2.0/fast/text-to-video",
-            "image-to-video": "bytedance/seedance-2.0/fast/reference-to-video"
+            "image-to-video": "bytedance/seedance-2.0/fast/image-to-video",
+            "reference-to-video": "bytedance/seedance-2.0/fast/reference-to-video"
           },
           "parameters": [
             {
@@ -1665,29 +1629,42 @@
               "description": "Things to keep out of the output. Example: 'blurry, distorted, extra limbs, watermark'. Leave blank for no restriction."
             },
             {
-              "key": "audioUrls",
-              "label": "Audio URLs",
-              "description": "Optional comma- or newline-separated audio reference URLs.",
-              "type": "text",
-              "multiline": true,
-              "rows": 4,
+              "key": "endImageUrl",
+              "label": "End Frame Image",
+              "type": "media",
+              "mediaKind": "image",
+              "accept": "image/jpeg,image/png,image/webp",
               "group": "additional",
               "defaultValue": "",
+              "placeholder": "https://.../end-frame.jpg",
+              "description": "Optional image used as the last frame of the video. The clip will transition from the start image to this end frame. Provide a URL or upload a file (JPEG/PNG/WebP, max 30 MB).",
+              "appliesTo": ["image-to-video"]
+            },
+            {
+              "key": "audioUrls",
+              "label": "Reference Audio",
+              "description": "Optional audio references (MP3/WAV). Refer to them in the prompt as @Audio1, @Audio2. Up to 3 files, combined ≤15s, max 15 MB each. If audio is provided, at least one reference image or video is required.",
+              "type": "media-list",
+              "mediaKind": "audio",
+              "accept": "audio/mpeg,audio/wav,audio/x-wav,audio/mp3",
+              "maxItems": 3,
+              "group": "additional",
+              "defaultValue": [],
               "placeholder": "https://.../audio-1.mp3",
-              "appliesTo": [
-                "image-to-video"
-              ]
+              "appliesTo": ["reference-to-video"]
             },
             {
               "key": "videoUrls",
               "label": "Reference Videos",
-              "type": "text",
-              "multiline": true,
-              "rows": 2,
+              "type": "media-list",
+              "mediaKind": "video",
+              "accept": "video/mp4,video/quicktime",
+              "maxItems": 3,
               "group": "additional",
-              "defaultValue": "",
-              "placeholder": "Comma-separated video URLs (MP4/MOV). Up to 3 clips, 2-15s total, under 50 MB each.",
-              "description": "Reference video clips (MP4/MOV) that guide the generation. Refer to them in the prompt as @Video1, @Video2. Useful for video-to-video style transfer or extending footage."
+              "defaultValue": [],
+              "placeholder": "https://.../video-1.mp4",
+              "description": "Reference video clips (MP4/MOV) that guide the generation. Refer to them in the prompt as @Video1, @Video2. Up to 3 clips, 2-15s total, under 50 MB each. Useful for video-to-video style transfer or extending footage.",
+              "appliesTo": ["reference-to-video"]
             },
             {
               "key": "endUserId",
@@ -1697,6 +1674,1153 @@
               "defaultValue": "",
               "placeholder": "Optional internal user id",
               "description": "Optional unique identifier for the end user. Used by fal for usage tracking and abuse prevention."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "openrouter",
+      "label": "OpenRouter",
+      "description": "OpenRouter-hosted video generation models (Veo, Sora, Kling, Hailuo, Seedance, Wan).",
+      "apiKey": {
+        "label": "OpenRouter API Key",
+        "envKey": "VITE_OPENROUTER_API_KEY",
+        "storageKey": "character-creation.api-key.openrouter",
+        "docsUrl": "https://openrouter.ai/settings/keys"
+      },
+      "models": [
+        {
+          "id": "google/veo-3.1",
+          "label": "Veo 3.1",
+          "description": "Google flagship video model. 1080p / 4K with native synchronized audio. Frames-to-video transitions and scene extension.",
+          "supportsGenerationTypes": ["text-to-video", "image-to-video"],
+          "defaultGenerationType": "text-to-video",
+          "imageInputs": {
+            "max": 2,
+            "requiredForTypes": ["image-to-video"]
+          },
+          "parameters": [
+            {
+              "key": "aspectRatio",
+              "label": "Aspect Ratio",
+              "type": "select",
+              "group": "size",
+              "defaultValue": "16:9",
+              "options": [
+                { "value": "16:9", "label": "16:9" },
+                { "value": "9:16", "label": "9:16" }
+              ],
+              "description": "Frame shape. 16:9 widescreen, 9:16 vertical."
+            },
+            {
+              "key": "resolution",
+              "label": "Resolution",
+              "type": "select",
+              "group": "quality",
+              "defaultValue": "1080p",
+              "options": [
+                { "value": "1080p", "label": "1080p" },
+                { "value": "4k", "label": "4K" }
+              ],
+              "description": "Output resolution. 4K costs more but is sharper."
+            },
+            {
+              "key": "duration",
+              "label": "Duration (s)",
+              "type": "select",
+              "group": "size",
+              "defaultValue": "8",
+              "options": [
+                { "value": "4", "label": "4" },
+                { "value": "6", "label": "6" },
+                { "value": "8", "label": "8" }
+              ],
+              "description": "Clip length in seconds. Pricing scales per second."
+            },
+            {
+              "key": "generateAudio",
+              "label": "Generate Audio",
+              "type": "boolean",
+              "group": "quality",
+              "defaultValue": true,
+              "description": "Add native synchronized audio (dialogue, ambience, music). Disable for silent clips at lower price."
+            },
+            {
+              "key": "endImageUrl",
+              "label": "End Frame Image",
+              "type": "media",
+              "mediaKind": "image",
+              "accept": "image/jpeg,image/png,image/webp",
+              "group": "additional",
+              "defaultValue": "",
+              "placeholder": "https://.../end-frame.jpg",
+              "description": "Optional last-frame image for frames-to-video transitions.",
+              "appliesTo": ["image-to-video"]
+            },
+            {
+              "key": "seed",
+              "label": "Seed",
+              "type": "text",
+              "group": "additional",
+              "defaultValue": "",
+              "placeholder": "Optional integer seed",
+              "description": "Reproducibility seed. Same prompt + same seed = same output."
+            },
+            {
+              "key": "negativePrompt",
+              "label": "Negative Prompt",
+              "type": "text",
+              "multiline": true,
+              "rows": 3,
+              "group": "additional",
+              "defaultValue": "",
+              "placeholder": "What to avoid",
+              "description": "Things to keep out of the output."
+            }
+          ]
+        },
+        {
+          "id": "google/veo-3.1-fast",
+          "label": "Veo 3.1 Fast",
+          "description": "Mid-tier Veo. 720p / 1080p / 4K with synchronized audio. First and last frame conditioning.",
+          "supportsGenerationTypes": ["text-to-video", "image-to-video"],
+          "defaultGenerationType": "text-to-video",
+          "imageInputs": {
+            "max": 2,
+            "requiredForTypes": ["image-to-video"]
+          },
+          "parameters": [
+            {
+              "key": "aspectRatio",
+              "label": "Aspect Ratio",
+              "type": "select",
+              "group": "size",
+              "defaultValue": "16:9",
+              "options": [
+                { "value": "16:9", "label": "16:9" },
+                { "value": "9:16", "label": "9:16" }
+              ],
+              "description": "Frame shape. 16:9 widescreen, 9:16 vertical."
+            },
+            {
+              "key": "resolution",
+              "label": "Resolution",
+              "type": "select",
+              "group": "quality",
+              "defaultValue": "720p",
+              "options": [
+                { "value": "720p", "label": "720p" },
+                { "value": "1080p", "label": "1080p" },
+                { "value": "4k", "label": "4K" }
+              ],
+              "description": "Output resolution. Higher costs more per second."
+            },
+            {
+              "key": "duration",
+              "label": "Duration (s)",
+              "type": "select",
+              "group": "size",
+              "defaultValue": "8",
+              "options": [
+                { "value": "4", "label": "4" },
+                { "value": "6", "label": "6" },
+                { "value": "8", "label": "8" }
+              ],
+              "description": "Clip length in seconds."
+            },
+            {
+              "key": "generateAudio",
+              "label": "Generate Audio",
+              "type": "boolean",
+              "group": "quality",
+              "defaultValue": true,
+              "description": "Native synchronized audio. Disable for silent clips at lower price."
+            },
+            {
+              "key": "endImageUrl",
+              "label": "End Frame Image",
+              "type": "media",
+              "mediaKind": "image",
+              "accept": "image/jpeg,image/png,image/webp",
+              "group": "additional",
+              "defaultValue": "",
+              "placeholder": "https://.../end-frame.jpg",
+              "description": "Optional last-frame image for frames-to-video transitions.",
+              "appliesTo": ["image-to-video"]
+            },
+            {
+              "key": "seed",
+              "label": "Seed",
+              "type": "text",
+              "group": "additional",
+              "defaultValue": "",
+              "placeholder": "Optional integer seed",
+              "description": "Reproducibility seed."
+            },
+            {
+              "key": "negativePrompt",
+              "label": "Negative Prompt",
+              "type": "text",
+              "multiline": true,
+              "rows": 3,
+              "group": "additional",
+              "defaultValue": "",
+              "placeholder": "What to avoid",
+              "description": "Things to keep out of the output."
+            }
+          ]
+        },
+        {
+          "id": "google/veo-3.1-lite",
+          "label": "Veo 3.1 Lite",
+          "description": "Most cost-effective Veo. 720p / 1080p, 4-8 s clips with synchronized audio. Landscape and portrait only.",
+          "supportsGenerationTypes": ["text-to-video", "image-to-video"],
+          "defaultGenerationType": "text-to-video",
+          "imageInputs": {
+            "max": 1,
+            "requiredForTypes": ["image-to-video"]
+          },
+          "parameters": [
+            {
+              "key": "aspectRatio",
+              "label": "Aspect Ratio",
+              "type": "select",
+              "group": "size",
+              "defaultValue": "16:9",
+              "options": [
+                { "value": "16:9", "label": "16:9" },
+                { "value": "9:16", "label": "9:16" }
+              ],
+              "description": "Landscape (16:9) or portrait (9:16) only."
+            },
+            {
+              "key": "resolution",
+              "label": "Resolution",
+              "type": "select",
+              "group": "quality",
+              "defaultValue": "720p",
+              "options": [
+                { "value": "720p", "label": "720p" },
+                { "value": "1080p", "label": "1080p" }
+              ],
+              "description": "Output resolution."
+            },
+            {
+              "key": "duration",
+              "label": "Duration (s)",
+              "type": "select",
+              "group": "size",
+              "defaultValue": "6",
+              "options": [
+                { "value": "4", "label": "4" },
+                { "value": "5", "label": "5" },
+                { "value": "6", "label": "6" },
+                { "value": "7", "label": "7" },
+                { "value": "8", "label": "8" }
+              ],
+              "description": "Clip length 4-8 seconds."
+            },
+            {
+              "key": "generateAudio",
+              "label": "Generate Audio",
+              "type": "boolean",
+              "group": "quality",
+              "defaultValue": true,
+              "description": "Native synchronized audio. Disable for silent clips at lower price."
+            },
+            {
+              "key": "seed",
+              "label": "Seed",
+              "type": "text",
+              "group": "additional",
+              "defaultValue": "",
+              "placeholder": "Optional integer seed",
+              "description": "Reproducibility seed."
+            },
+            {
+              "key": "negativePrompt",
+              "label": "Negative Prompt",
+              "type": "text",
+              "multiline": true,
+              "rows": 3,
+              "group": "additional",
+              "defaultValue": "",
+              "placeholder": "What to avoid",
+              "description": "Things to keep out of the output."
+            }
+          ]
+        },
+        {
+          "id": "openai/sora-2-pro",
+          "label": "Sora 2 Pro",
+          "description": "OpenAI flagship video model. Production-quality multi-shot video with synchronized audio and physics-accurate motion.",
+          "supportsGenerationTypes": ["text-to-video", "image-to-video"],
+          "defaultGenerationType": "text-to-video",
+          "imageInputs": {
+            "max": 1,
+            "requiredForTypes": ["image-to-video"]
+          },
+          "parameters": [
+            {
+              "key": "aspectRatio",
+              "label": "Aspect Ratio",
+              "type": "select",
+              "group": "size",
+              "defaultValue": "16:9",
+              "options": [
+                { "value": "16:9", "label": "16:9" },
+                { "value": "9:16", "label": "9:16" }
+              ],
+              "description": "Landscape or portrait."
+            },
+            {
+              "key": "resolution",
+              "label": "Resolution",
+              "type": "select",
+              "group": "quality",
+              "defaultValue": "720p",
+              "options": [
+                { "value": "720p", "label": "720p" },
+                { "value": "1024p", "label": "1024p" },
+                { "value": "1080p", "label": "1080p" }
+              ],
+              "description": "Output resolution. 1024p / 1080p cost more per second."
+            },
+            {
+              "key": "duration",
+              "label": "Duration (s)",
+              "type": "select",
+              "group": "size",
+              "defaultValue": "8",
+              "options": [
+                { "value": "4", "label": "4" },
+                { "value": "8", "label": "8" },
+                { "value": "12", "label": "12" }
+              ],
+              "description": "Clip length in seconds."
+            },
+            {
+              "key": "generateAudio",
+              "label": "Generate Audio",
+              "type": "boolean",
+              "group": "quality",
+              "defaultValue": true,
+              "description": "Synchronized audio (dialogue, ambience, sound effects)."
+            },
+            {
+              "key": "seed",
+              "label": "Seed",
+              "type": "text",
+              "group": "additional",
+              "defaultValue": "",
+              "placeholder": "Optional integer seed",
+              "description": "Reproducibility seed."
+            },
+            {
+              "key": "negativePrompt",
+              "label": "Negative Prompt",
+              "type": "text",
+              "multiline": true,
+              "rows": 3,
+              "group": "additional",
+              "defaultValue": "",
+              "placeholder": "What to avoid",
+              "description": "Things to keep out of the output."
+            }
+          ]
+        },
+        {
+          "id": "kwaivgi/kling-video-o1",
+          "label": "Kling Video O1",
+          "description": "Kuaishou Kling O1. Cinematic generation with first-frame and last-frame control. 5 or 10 s clips.",
+          "supportsGenerationTypes": ["text-to-video", "image-to-video"],
+          "defaultGenerationType": "text-to-video",
+          "imageInputs": {
+            "max": 2,
+            "requiredForTypes": ["image-to-video"]
+          },
+          "parameters": [
+            {
+              "key": "aspectRatio",
+              "label": "Aspect Ratio",
+              "type": "select",
+              "group": "size",
+              "defaultValue": "16:9",
+              "options": [
+                { "value": "16:9", "label": "16:9" },
+                { "value": "9:16", "label": "9:16" },
+                { "value": "1:1", "label": "1:1" }
+              ],
+              "description": "Frame shape."
+            },
+            {
+              "key": "duration",
+              "label": "Duration (s)",
+              "type": "select",
+              "group": "size",
+              "defaultValue": "5",
+              "options": [
+                { "value": "5", "label": "5" },
+                { "value": "10", "label": "10" }
+              ],
+              "description": "Clip length: 5 s or 10 s."
+            },
+            {
+              "key": "endImageUrl",
+              "label": "End Frame Image",
+              "type": "media",
+              "mediaKind": "image",
+              "accept": "image/jpeg,image/png,image/webp",
+              "group": "additional",
+              "defaultValue": "",
+              "placeholder": "https://.../end-frame.jpg",
+              "description": "Optional last-frame image for precise scene composition.",
+              "appliesTo": ["image-to-video"]
+            },
+            {
+              "key": "cfgScale",
+              "label": "CFG Scale",
+              "type": "number",
+              "group": "quality",
+              "defaultValue": 0.5,
+              "min": 0,
+              "max": 1,
+              "step": 0.05,
+              "description": "Prompt adherence (0-1). Higher = stricter to prompt."
+            },
+            {
+              "key": "negativePrompt",
+              "label": "Negative Prompt",
+              "type": "text",
+              "multiline": true,
+              "rows": 3,
+              "group": "additional",
+              "defaultValue": "",
+              "placeholder": "What to avoid",
+              "description": "Things to keep out of the output."
+            }
+          ]
+        },
+        {
+          "id": "minimax/hailuo-2.3",
+          "label": "Hailuo 2.3",
+          "description": "MiniMax Hailuo 2.3. Realistic motion and expressive character animation from text or reference image.",
+          "supportsGenerationTypes": ["text-to-video", "image-to-video"],
+          "defaultGenerationType": "text-to-video",
+          "imageInputs": {
+            "max": 1,
+            "requiredForTypes": ["image-to-video"]
+          },
+          "parameters": [
+            {
+              "key": "aspectRatio",
+              "label": "Aspect Ratio",
+              "type": "select",
+              "group": "size",
+              "defaultValue": "16:9",
+              "options": [
+                { "value": "16:9", "label": "16:9" },
+                { "value": "9:16", "label": "9:16" },
+                { "value": "1:1", "label": "1:1" }
+              ],
+              "description": "Frame shape."
+            },
+            {
+              "key": "resolution",
+              "label": "Resolution",
+              "type": "select",
+              "group": "quality",
+              "defaultValue": "768p",
+              "options": [
+                { "value": "512p", "label": "512p" },
+                { "value": "768p", "label": "768p" },
+                { "value": "1080p", "label": "1080p" }
+              ],
+              "description": "Output resolution."
+            },
+            {
+              "key": "duration",
+              "label": "Duration (s)",
+              "type": "select",
+              "group": "size",
+              "defaultValue": "6",
+              "options": [
+                { "value": "6", "label": "6" },
+                { "value": "10", "label": "10" }
+              ],
+              "description": "Clip length in seconds."
+            },
+            {
+              "key": "promptOptimizer",
+              "label": "Prompt Optimizer",
+              "type": "boolean",
+              "group": "quality",
+              "defaultValue": true,
+              "description": "Let MiniMax rewrite the prompt for better results."
+            },
+            {
+              "key": "negativePrompt",
+              "label": "Negative Prompt",
+              "type": "text",
+              "multiline": true,
+              "rows": 3,
+              "group": "additional",
+              "defaultValue": "",
+              "placeholder": "What to avoid",
+              "description": "Things to keep out of the output."
+            }
+          ]
+        },
+        {
+          "id": "bytedance/seedance-2.0",
+          "label": "Seedance 2.0",
+          "description": "ByteDance Seedance 2.0. Strong character / style consistency. Text-to-video, image-to-video with first and last frame, and multimodal reference-to-video.",
+          "supportsGenerationTypes": [
+            "text-to-video",
+            "image-to-video",
+            "reference-to-video"
+          ],
+          "defaultGenerationType": "text-to-video",
+          "imageInputs": {
+            "max": 4,
+            "requiredForTypes": ["image-to-video", "reference-to-video"]
+          },
+          "parameters": [
+            {
+              "key": "aspectRatio",
+              "label": "Aspect Ratio",
+              "type": "select",
+              "group": "size",
+              "defaultValue": "16:9",
+              "options": [
+                { "value": "21:9", "label": "21:9" },
+                { "value": "16:9", "label": "16:9" },
+                { "value": "4:3", "label": "4:3" },
+                { "value": "1:1", "label": "1:1" },
+                { "value": "3:4", "label": "3:4" },
+                { "value": "9:16", "label": "9:16" }
+              ],
+              "description": "Frame shape."
+            },
+            {
+              "key": "resolution",
+              "label": "Resolution",
+              "type": "select",
+              "group": "quality",
+              "defaultValue": "720p",
+              "options": [
+                { "value": "480p", "label": "480p" },
+                { "value": "720p", "label": "720p" },
+                { "value": "1080p", "label": "1080p" }
+              ],
+              "description": "Output resolution. 1080p costs significantly more."
+            },
+            {
+              "key": "duration",
+              "label": "Duration (s)",
+              "type": "select",
+              "group": "size",
+              "defaultValue": "5",
+              "options": [
+                { "value": "4", "label": "4" },
+                { "value": "5", "label": "5" },
+                { "value": "6", "label": "6" },
+                { "value": "8", "label": "8" },
+                { "value": "10", "label": "10" },
+                { "value": "12", "label": "12" }
+              ],
+              "description": "Clip length in seconds. Pricing is per token (height*width*duration*24/1024)."
+            },
+            {
+              "key": "generateAudio",
+              "label": "Generate Audio",
+              "type": "boolean",
+              "group": "quality",
+              "defaultValue": false,
+              "description": "Generate synchronized audio with the video."
+            },
+            {
+              "key": "cameraFixed",
+              "label": "Camera Fixed",
+              "type": "boolean",
+              "group": "quality",
+              "defaultValue": false,
+              "description": "Lock the camera to a fixed position (no camera motion)."
+            },
+            {
+              "key": "endImageUrl",
+              "label": "End Frame Image",
+              "type": "media",
+              "mediaKind": "image",
+              "accept": "image/jpeg,image/png,image/webp",
+              "group": "additional",
+              "defaultValue": "",
+              "placeholder": "https://.../end-frame.jpg",
+              "description": "Optional last-frame image. Use with image-to-video for first+last frame control.",
+              "appliesTo": ["image-to-video"]
+            },
+            {
+              "key": "videoUrls",
+              "label": "Reference Videos",
+              "type": "media-list",
+              "mediaKind": "video",
+              "accept": "video/mp4,video/webm,video/quicktime",
+              "maxItems": 4,
+              "group": "additional",
+              "defaultValue": [],
+              "placeholder": "Comma- or newline-separated video URLs",
+              "description": "Optional reference videos for character / motion / style continuity. Sent as input_references entries.",
+              "appliesTo": ["reference-to-video"]
+            },
+            {
+              "key": "audioUrls",
+              "label": "Reference Audio",
+              "type": "media-list",
+              "mediaKind": "audio",
+              "accept": "audio/mpeg,audio/wav,audio/x-wav,audio/mp3",
+              "maxItems": 3,
+              "group": "additional",
+              "defaultValue": [],
+              "placeholder": "Comma- or newline-separated audio URLs",
+              "description": "Optional reference audio (voice, music, SFX) used for lip-sync or scoring when generateAudio is on.",
+              "appliesTo": ["reference-to-video"]
+            },
+            {
+              "key": "callbackUrl",
+              "label": "Webhook URL",
+              "type": "text",
+              "group": "additional",
+              "defaultValue": "",
+              "placeholder": "https://your.app/openrouter/webhook",
+              "description": "HTTPS URL to receive a completion webhook instead of polling."
+            },
+            {
+              "key": "seed",
+              "label": "Seed",
+              "type": "text",
+              "group": "additional",
+              "defaultValue": "",
+              "placeholder": "Optional integer seed",
+              "description": "Reproducibility seed."
+            },
+            {
+              "key": "negativePrompt",
+              "label": "Negative Prompt",
+              "type": "text",
+              "multiline": true,
+              "rows": 3,
+              "group": "additional",
+              "defaultValue": "",
+              "placeholder": "What to avoid",
+              "description": "Things to keep out of the output."
+            }
+          ]
+        },
+        {
+          "id": "bytedance/seedance-2.0-fast",
+          "label": "Seedance 2.0 Fast",
+          "description": "Faster, cheaper Seedance 2.0. Text-to-video, image-to-video with first and last frame, and multimodal reference-to-video.",
+          "supportsGenerationTypes": [
+            "text-to-video",
+            "image-to-video",
+            "reference-to-video"
+          ],
+          "defaultGenerationType": "text-to-video",
+          "imageInputs": {
+            "max": 4,
+            "requiredForTypes": ["image-to-video", "reference-to-video"]
+          },
+          "parameters": [
+            {
+              "key": "aspectRatio",
+              "label": "Aspect Ratio",
+              "type": "select",
+              "group": "size",
+              "defaultValue": "16:9",
+              "options": [
+                { "value": "21:9", "label": "21:9" },
+                { "value": "16:9", "label": "16:9" },
+                { "value": "4:3", "label": "4:3" },
+                { "value": "1:1", "label": "1:1" },
+                { "value": "3:4", "label": "3:4" },
+                { "value": "9:16", "label": "9:16" }
+              ],
+              "description": "Frame shape."
+            },
+            {
+              "key": "resolution",
+              "label": "Resolution",
+              "type": "select",
+              "group": "quality",
+              "defaultValue": "720p",
+              "options": [
+                { "value": "480p", "label": "480p" },
+                { "value": "720p", "label": "720p" },
+                { "value": "1080p", "label": "1080p" }
+              ],
+              "description": "Output resolution."
+            },
+            {
+              "key": "duration",
+              "label": "Duration (s)",
+              "type": "select",
+              "group": "size",
+              "defaultValue": "5",
+              "options": [
+                { "value": "4", "label": "4" },
+                { "value": "5", "label": "5" },
+                { "value": "6", "label": "6" },
+                { "value": "8", "label": "8" },
+                { "value": "10", "label": "10" },
+                { "value": "12", "label": "12" }
+              ],
+              "description": "Clip length in seconds."
+            },
+            {
+              "key": "generateAudio",
+              "label": "Generate Audio",
+              "type": "boolean",
+              "group": "quality",
+              "defaultValue": false,
+              "description": "Generate synchronized audio with the video."
+            },
+            {
+              "key": "cameraFixed",
+              "label": "Camera Fixed",
+              "type": "boolean",
+              "group": "quality",
+              "defaultValue": false,
+              "description": "Lock the camera to a fixed position."
+            },
+            {
+              "key": "endImageUrl",
+              "label": "End Frame Image",
+              "type": "media",
+              "mediaKind": "image",
+              "accept": "image/jpeg,image/png,image/webp",
+              "group": "additional",
+              "defaultValue": "",
+              "placeholder": "https://.../end-frame.jpg",
+              "description": "Optional last-frame image for first+last frame control.",
+              "appliesTo": ["image-to-video"]
+            },
+            {
+              "key": "videoUrls",
+              "label": "Reference Videos",
+              "type": "media-list",
+              "mediaKind": "video",
+              "accept": "video/mp4,video/webm,video/quicktime",
+              "maxItems": 4,
+              "group": "additional",
+              "defaultValue": [],
+              "placeholder": "Comma- or newline-separated video URLs",
+              "description": "Optional reference videos for character / motion / style continuity. Sent as input_references entries.",
+              "appliesTo": ["reference-to-video"]
+            },
+            {
+              "key": "audioUrls",
+              "label": "Reference Audio",
+              "type": "media-list",
+              "mediaKind": "audio",
+              "accept": "audio/mpeg,audio/wav,audio/x-wav,audio/mp3",
+              "maxItems": 3,
+              "group": "additional",
+              "defaultValue": [],
+              "placeholder": "Comma- or newline-separated audio URLs",
+              "description": "Optional reference audio (voice, music, SFX) used for lip-sync or scoring when generateAudio is on.",
+              "appliesTo": ["reference-to-video"]
+            },
+            {
+              "key": "callbackUrl",
+              "label": "Webhook URL",
+              "type": "text",
+              "group": "additional",
+              "defaultValue": "",
+              "placeholder": "https://your.app/openrouter/webhook",
+              "description": "HTTPS URL to receive a completion webhook instead of polling."
+            },
+            {
+              "key": "seed",
+              "label": "Seed",
+              "type": "text",
+              "group": "additional",
+              "defaultValue": "",
+              "placeholder": "Optional integer seed",
+              "description": "Reproducibility seed."
+            },
+            {
+              "key": "negativePrompt",
+              "label": "Negative Prompt",
+              "type": "text",
+              "multiline": true,
+              "rows": 3,
+              "group": "additional",
+              "defaultValue": "",
+              "placeholder": "What to avoid",
+              "description": "Things to keep out of the output."
+            }
+          ]
+        },
+        {
+          "id": "bytedance/seedance-1-5-pro",
+          "label": "Seedance 1.5 Pro",
+          "description": "ByteDance Seedance 1.5 Pro. Unified video+audio generation with multi-language lip-sync, cinematic camera control, and multi-character dialogue. 4-12 s clips up to 1080p.",
+          "supportsGenerationTypes": [
+            "text-to-video",
+            "image-to-video",
+            "reference-to-video"
+          ],
+          "defaultGenerationType": "text-to-video",
+          "imageInputs": {
+            "max": 4,
+            "requiredForTypes": ["image-to-video", "reference-to-video"]
+          },
+          "parameters": [
+            {
+              "key": "aspectRatio",
+              "label": "Aspect Ratio",
+              "type": "select",
+              "group": "size",
+              "defaultValue": "16:9",
+              "options": [
+                { "value": "21:9", "label": "21:9" },
+                { "value": "16:9", "label": "16:9" },
+                { "value": "4:3", "label": "4:3" },
+                { "value": "1:1", "label": "1:1" },
+                { "value": "3:4", "label": "3:4" },
+                { "value": "9:16", "label": "9:16" }
+              ],
+              "description": "Frame shape."
+            },
+            {
+              "key": "resolution",
+              "label": "Resolution",
+              "type": "select",
+              "group": "quality",
+              "defaultValue": "720p",
+              "options": [
+                { "value": "480p", "label": "480p" },
+                { "value": "720p", "label": "720p" },
+                { "value": "1080p", "label": "1080p" }
+              ],
+              "description": "Output resolution."
+            },
+            {
+              "key": "duration",
+              "label": "Duration (s)",
+              "type": "select",
+              "group": "size",
+              "defaultValue": "5",
+              "options": [
+                { "value": "4", "label": "4" },
+                { "value": "5", "label": "5" },
+                { "value": "6", "label": "6" },
+                { "value": "8", "label": "8" },
+                { "value": "10", "label": "10" },
+                { "value": "12", "label": "12" }
+              ],
+              "description": "Clip length in seconds."
+            },
+            {
+              "key": "generateAudio",
+              "label": "Generate Audio",
+              "type": "boolean",
+              "group": "quality",
+              "defaultValue": true,
+              "description": "Generate synchronized audio (dialogue, lip-sync, sound effects). Disable for silent clips at half the price."
+            },
+            {
+              "key": "cameraMovement",
+              "label": "Camera Movement",
+              "type": "select",
+              "group": "quality",
+              "defaultValue": "auto",
+              "options": [
+                { "value": "auto", "label": "auto" },
+                { "value": "static", "label": "static" },
+                { "value": "pan", "label": "pan" },
+                { "value": "tilt", "label": "tilt" },
+                { "value": "zoom", "label": "zoom" },
+                { "value": "orbit", "label": "orbit" }
+              ],
+              "description": "Cinematic camera motion preset."
+            },
+            {
+              "key": "endImageUrl",
+              "label": "End Frame Image",
+              "type": "media",
+              "mediaKind": "image",
+              "accept": "image/jpeg,image/png,image/webp",
+              "group": "additional",
+              "defaultValue": "",
+              "placeholder": "https://.../end-frame.jpg",
+              "description": "Optional last-frame image for first+last frame control.",
+              "appliesTo": ["image-to-video"]
+            },
+            {
+              "key": "videoUrls",
+              "label": "Reference Videos",
+              "type": "media-list",
+              "mediaKind": "video",
+              "accept": "video/mp4,video/webm,video/quicktime",
+              "maxItems": 4,
+              "group": "additional",
+              "defaultValue": [],
+              "placeholder": "Comma- or newline-separated video URLs",
+              "description": "Optional reference videos for character / motion / style continuity and multi-shot storytelling.",
+              "appliesTo": ["reference-to-video"]
+            },
+            {
+              "key": "audioUrls",
+              "label": "Reference Audio",
+              "type": "media-list",
+              "mediaKind": "audio",
+              "accept": "audio/mpeg,audio/wav,audio/x-wav,audio/mp3",
+              "maxItems": 3,
+              "group": "additional",
+              "defaultValue": [],
+              "placeholder": "Comma- or newline-separated audio URLs",
+              "description": "Optional reference audio (dialogue, music, SFX) for multi-language lip-sync and synchronized audio.",
+              "appliesTo": ["reference-to-video"]
+            },
+            {
+              "key": "callbackUrl",
+              "label": "Webhook URL",
+              "type": "text",
+              "group": "additional",
+              "defaultValue": "",
+              "placeholder": "https://your.app/openrouter/webhook",
+              "description": "HTTPS URL to receive a completion webhook instead of polling."
+            },
+            {
+              "key": "seed",
+              "label": "Seed",
+              "type": "text",
+              "group": "additional",
+              "defaultValue": "",
+              "placeholder": "Optional integer seed",
+              "description": "Reproducibility seed."
+            },
+            {
+              "key": "negativePrompt",
+              "label": "Negative Prompt",
+              "type": "text",
+              "multiline": true,
+              "rows": 3,
+              "group": "additional",
+              "defaultValue": "",
+              "placeholder": "What to avoid",
+              "description": "Things to keep out of the output."
+            }
+          ]
+        },
+        {
+          "id": "alibaba/wan-2.7",
+          "label": "Wan 2.7",
+          "description": "Alibaba Wan 2.7. Text-to-video, image-to-video with first and last frame, and reference-to-video with multiple style/content reference images.",
+          "supportsGenerationTypes": [
+            "text-to-video",
+            "image-to-video",
+            "reference-to-video"
+          ],
+          "defaultGenerationType": "text-to-video",
+          "imageInputs": {
+            "max": 4,
+            "requiredForTypes": ["image-to-video", "reference-to-video"]
+          },
+          "parameters": [
+            {
+              "key": "aspectRatio",
+              "label": "Aspect Ratio",
+              "type": "select",
+              "group": "size",
+              "defaultValue": "16:9",
+              "options": [
+                { "value": "16:9", "label": "16:9" },
+                { "value": "9:16", "label": "9:16" },
+                { "value": "1:1", "label": "1:1" }
+              ],
+              "description": "Frame shape."
+            },
+            {
+              "key": "resolution",
+              "label": "Resolution",
+              "type": "select",
+              "group": "quality",
+              "defaultValue": "720p",
+              "options": [
+                { "value": "480p", "label": "480p" },
+                { "value": "720p", "label": "720p" },
+                { "value": "1080p", "label": "1080p" }
+              ],
+              "description": "Output resolution."
+            },
+            {
+              "key": "duration",
+              "label": "Duration (s)",
+              "type": "select",
+              "group": "size",
+              "defaultValue": "5",
+              "options": [
+                { "value": "5", "label": "5" },
+                { "value": "10", "label": "10" }
+              ],
+              "description": "Clip length in seconds."
+            },
+            {
+              "key": "endImageUrl",
+              "label": "End Frame Image",
+              "type": "media",
+              "mediaKind": "image",
+              "accept": "image/jpeg,image/png,image/webp",
+              "group": "additional",
+              "defaultValue": "",
+              "placeholder": "https://.../end-frame.jpg",
+              "description": "Optional last-frame image for first+last frame control.",
+              "appliesTo": ["image-to-video"]
+            },
+            {
+              "key": "seed",
+              "label": "Seed",
+              "type": "text",
+              "group": "additional",
+              "defaultValue": "",
+              "placeholder": "Optional integer seed",
+              "description": "Reproducibility seed."
+            },
+            {
+              "key": "negativePrompt",
+              "label": "Negative Prompt",
+              "type": "text",
+              "multiline": true,
+              "rows": 3,
+              "group": "additional",
+              "defaultValue": "",
+              "placeholder": "What to avoid",
+              "description": "Things to keep out of the output."
+            }
+          ]
+        },
+        {
+          "id": "alibaba/wan-2.6",
+          "label": "Wan 2.6",
+          "description": "Alibaba Wan 2.6. 1080p @ 24fps from text, images, reference videos, or audio. Reference-to-video character insertion, multi-shot storytelling, synchronized audio, lip-sync. Up to 15 s clips.",
+          "supportsGenerationTypes": [
+            "text-to-video",
+            "image-to-video",
+            "reference-to-video"
+          ],
+          "defaultGenerationType": "text-to-video",
+          "imageInputs": {
+            "max": 4,
+            "requiredForTypes": ["image-to-video", "reference-to-video"]
+          },
+          "parameters": [
+            {
+              "key": "aspectRatio",
+              "label": "Aspect Ratio",
+              "type": "select",
+              "group": "size",
+              "defaultValue": "16:9",
+              "options": [
+                { "value": "16:9", "label": "16:9" },
+                { "value": "9:16", "label": "9:16" },
+                { "value": "1:1", "label": "1:1" }
+              ],
+              "description": "Frame shape."
+            },
+            {
+              "key": "resolution",
+              "label": "Resolution",
+              "type": "select",
+              "group": "quality",
+              "defaultValue": "720p",
+              "options": [
+                { "value": "480p", "label": "480p" },
+                { "value": "720p", "label": "720p" },
+                { "value": "1080p", "label": "1080p" }
+              ],
+              "description": "Output resolution. Image-to-video supports 720p / 1080p only."
+            },
+            {
+              "key": "duration",
+              "label": "Duration (s)",
+              "type": "select",
+              "group": "size",
+              "defaultValue": "5",
+              "options": [
+                { "value": "5", "label": "5" },
+                { "value": "10", "label": "10" },
+                { "value": "15", "label": "15" }
+              ],
+              "description": "Clip length in seconds. Up to 15 s."
+            },
+            {
+              "key": "generateAudio",
+              "label": "Generate Audio",
+              "type": "boolean",
+              "group": "quality",
+              "defaultValue": true,
+              "description": "Native audio-visual sync with lip-sync, sound effects and music."
+            },
+            {
+              "key": "audioUrls",
+              "label": "Reference Audio",
+              "type": "media-list",
+              "mediaKind": "audio",
+              "accept": "audio/mpeg,audio/wav,audio/x-wav,audio/mp3",
+              "maxItems": 3,
+              "group": "additional",
+              "defaultValue": [],
+              "placeholder": "Comma- or newline-separated audio URLs",
+              "description": "Optional reference audio (voice, music) used for lip-sync or scoring.",
+              "appliesTo": ["reference-to-video"]
+            },
+            {
+              "key": "videoUrls",
+              "label": "Reference Videos",
+              "type": "media-list",
+              "mediaKind": "video",
+              "accept": "video/mp4,video/quicktime",
+              "maxItems": 3,
+              "group": "additional",
+              "defaultValue": [],
+              "placeholder": "Comma- or newline-separated video URLs",
+              "description": "Optional reference videos for style transfer or character / scene continuity.",
+              "appliesTo": ["reference-to-video"]
+            },
+            {
+              "key": "endImageUrl",
+              "label": "End Frame Image",
+              "type": "media",
+              "mediaKind": "image",
+              "accept": "image/jpeg,image/png,image/webp",
+              "group": "additional",
+              "defaultValue": "",
+              "placeholder": "https://.../end-frame.jpg",
+              "description": "Optional last-frame image for first+last frame control.",
+              "appliesTo": ["image-to-video"]
+            },
+            {
+              "key": "seed",
+              "label": "Seed",
+              "type": "text",
+              "group": "additional",
+              "defaultValue": "",
+              "placeholder": "Optional integer seed",
+              "description": "Reproducibility seed."
+            },
+            {
+              "key": "negativePrompt",
+              "label": "Negative Prompt",
+              "type": "text",
+              "multiline": true,
+              "rows": 3,
+              "group": "additional",
+              "defaultValue": "",
+              "placeholder": "What to avoid",
+              "description": "Things to keep out of the output."
             }
           ]
         }

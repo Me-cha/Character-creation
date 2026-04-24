@@ -1,6 +1,7 @@
 """Load provider catalogs from the shared JSON files under src/config/providers.
 Single source of truth for frontend and backend.
 """
+
 from __future__ import annotations
 
 import json
@@ -18,6 +19,16 @@ def load_image_catalog() -> dict[str, Any]:
 @lru_cache(maxsize=1)
 def load_video_catalog() -> dict[str, Any]:
     return _load("videoProviders.json")
+
+
+@lru_cache(maxsize=1)
+def load_audio_catalog() -> dict[str, Any]:
+    return _load("audioProviders.json")
+
+
+@lru_cache(maxsize=1)
+def load_speech_catalog() -> dict[str, Any]:
+    return _load("speechProviders.json")
 
 
 @lru_cache(maxsize=1)
@@ -52,6 +63,10 @@ def get_catalog(domain: str) -> dict[str, Any]:
         return load_image_catalog()
     if domain == "video":
         return load_video_catalog()
+    if domain == "audio":
+        return load_audio_catalog()
+    if domain == "speech":
+        return load_speech_catalog()
     if domain == "llm":
         return load_llm_catalog()
     if domain == "media":
@@ -70,7 +85,9 @@ def find_model(provider: dict[str, Any], model_id: str) -> dict[str, Any]:
     for model in provider.get("models", []):
         if model["id"] == model_id:
             return model
-    raise LookupError(f"Model '{model_id}' not found on provider '{provider.get('id')}'")
+    raise LookupError(
+        f"Model '{model_id}' not found on provider '{provider.get('id')}'"
+    )
 
 
 def _load(filename: str) -> dict[str, Any]:

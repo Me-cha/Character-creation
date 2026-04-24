@@ -6,7 +6,7 @@ import type {
 
 export interface HistoryRecord {
   id: string;
-  service: "image" | "video";
+  service: "image" | "video" | "audio" | "speech";
   providerId: string;
   providerLabel: string;
   modelId: string;
@@ -29,7 +29,7 @@ export interface HistoryRecord {
 }
 
 export interface HistoryQuery {
-  service?: "image" | "video";
+  service?: "image" | "video" | "audio" | "speech";
   characterId?: string;
   limit?: number;
 }

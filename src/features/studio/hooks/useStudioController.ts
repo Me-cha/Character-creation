@@ -11,7 +11,9 @@ import { useGenerateMediaMutation } from "../api/useGenerateMediaMutation.ts";
 import { useActiveGenerationJobs } from "../api/useActiveGenerationJobs.ts";
 import { getApiKey } from "../../settings/store/apiKeysStore.ts";
 import {
+  audioProviderCatalogRegistry,
   imageProviderCatalogRegistry,
+  speechProviderCatalogRegistry,
   videoProviderCatalogRegistry,
   type ProviderCatalogRegistry,
 } from "../services/providerCatalogRegistry.ts";
@@ -26,9 +28,30 @@ export type { StudioServiceMode };
 function getRegistryForService(
   mode: StudioServiceMode,
 ): ProviderCatalogRegistry {
-  return mode === "video"
-    ? videoProviderCatalogRegistry
-    : imageProviderCatalogRegistry;
+  switch (mode) {
+    case "video":
+      return videoProviderCatalogRegistry;
+    case "audio":
+      return audioProviderCatalogRegistry;
+    case "speech":
+      return speechProviderCatalogRegistry;
+    default:
+      return imageProviderCatalogRegistry;
+  }
+}
+
+function getExpectedArtifactKind(
+  mode: StudioServiceMode,
+): "image" | "video" | "audio" {
+  switch (mode) {
+    case "video":
+      return "video";
+    case "audio":
+    case "speech":
+      return "audio";
+    default:
+      return "image";
+  }
 }
 
 export function useStudioController(serviceMode: StudioServiceMode) {
@@ -71,7 +94,7 @@ export function useStudioController(serviceMode: StudioServiceMode) {
     })),
   );
   const registry = getRegistryForService(serviceMode);
-  const expectedArtifactKind = serviceMode === "video" ? "video" : "image";
+  const expectedArtifactKind = getExpectedArtifactKind(serviceMode);
   const providers = registry.listProviders();
   const defaultProvider = registry.getDefaultProvider();
 
@@ -275,6 +298,20 @@ export function useStudioController(serviceMode: StudioServiceMode) {
         return "webm";
       case "video/quicktime":
         return "mov";
+      case "audio/mpeg":
+      case "audio/mp3":
+        return "mp3";
+      case "audio/wav":
+      case "audio/x-wav":
+        return "wav";
+      case "audio/flac":
+      case "audio/x-flac":
+        return "flac";
+      case "audio/ogg":
+      case "audio/opus":
+        return "opus";
+      case "audio/aac":
+        return "aac";
     }
     try {
       const pathname = new URL(artifact.url).pathname;
@@ -288,7 +325,9 @@ export function useStudioController(serviceMode: StudioServiceMode) {
         ?.toLowerCase();
       if (ext && ext !== artifact.url.toLowerCase()) return ext;
     }
-    return artifact.kind === "video" ? "mp4" : "png";
+    if (artifact.kind === "video") return "mp4";
+    if (artifact.kind === "audio") return "mp3";
+    return "png";
   };
 
   const downloadArtifact = (artifact: GenerationArtifact, name: string) => {

@@ -6,14 +6,14 @@ import type {
 import { api } from "./client.ts";
 
 export interface GenerateApiRequest {
-  service: "image" | "video";
+  service: "image" | "video" | "audio" | "speech";
   providerId: ProviderId | string;
   modelId: string;
   generationType: GenerationType;
   prompt: string;
   negativePrompt?: string;
   referenceImages: string[];
-  parameters: Record<string, string | number | boolean>;
+  parameters: Record<string, string | number | boolean | string[]>;
   characterId?: string;
   shotId?: string;
   apiKeyOverride?: string;
@@ -35,7 +35,7 @@ export type GenerationJobStatus = "queued" | "running" | "succeeded" | "failed";
 
 export interface GenerationJob {
   id: string;
-  service: "image" | "video";
+  service: "image" | "video" | "audio" | "speech";
   providerId: string;
   modelId: string;
   generationType: GenerationType;

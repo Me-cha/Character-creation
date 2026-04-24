@@ -18,6 +18,8 @@ export default function App() {
     <AppShell active={active} onNavigate={setActive}>
       {active === "image" && <StudioPage serviceMode="image" />}
       {active === "video" && <StudioPage serviceMode="video" />}
+      {active === "audio" && <StudioPage serviceMode="audio" />}
+      {active === "speech" && <StudioPage serviceMode="speech" />}
       {active === "characters" && (
         <CharactersPage
           onOpenDataset={(id) => {

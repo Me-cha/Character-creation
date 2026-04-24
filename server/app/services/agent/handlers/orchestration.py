@@ -133,6 +133,8 @@ COMPOSE_POST_PACKAGE = AgentTool(
         "required": ["deliverable", "media"],
     },
     handler=_compose_post_package,
+    side_effect=True,
+    planner_visible=False,
 )
 
 

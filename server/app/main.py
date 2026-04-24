@@ -15,17 +15,18 @@ from .routers import (
     generate,
     history,
     jobs,
+    logs,
     post_creator,
     prompts,
     providers,
 )
+from .services.app_logging import configure_logging
 from .services.cost_calculator import prime_fx_cache
-
-logging.basicConfig(level=logging.INFO, format="%(levelname)s %(name)s %(message)s")
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
+    configure_logging()
     await connect()
     await prime_fx_cache()
     yield
@@ -55,6 +56,7 @@ def create_app() -> FastAPI:
     app.include_router(characters.router, prefix=prefix)
     app.include_router(datasets.router, prefix=prefix)
     app.include_router(jobs.router, prefix=prefix)
+    app.include_router(logs.router, prefix=prefix)
     app.include_router(history.router, prefix=prefix)
 
     # Serve generated outputs and dataset folders so the UI can show them

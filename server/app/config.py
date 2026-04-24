@@ -121,4 +121,5 @@ def get_settings() -> Settings:
     s.datasets_dir.mkdir(parents=True, exist_ok=True)
     s.logs_dir.mkdir(parents=True, exist_ok=True)
     (s.logs_dir / "debug.log").touch(exist_ok=True)
+    (s.logs_dir / "ui-runtime.log").touch(exist_ok=True)
     return s

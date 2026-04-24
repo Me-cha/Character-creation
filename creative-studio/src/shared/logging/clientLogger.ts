@@ -50,6 +50,7 @@ function createRequestId(): string {
 }
 
 const sessionId = createSessionId();
+const LOG_SINKS = ["/api/logs/write", "/__local/logs/write"] as const;
 
 function getClientContext() {
   if (typeof window === "undefined") {
@@ -67,17 +68,28 @@ async function postClientLog(envelope: ClientLogEnvelope): Promise<void> {
     return;
   }
 
-  try {
-    await fetch("/api/logs/write", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      keepalive: true,
-      body: JSON.stringify(envelope),
-    });
-  } catch {
-    // Logging is best-effort and must never break the user flow.
+  const body = JSON.stringify(envelope);
+
+  for (const target of LOG_SINKS) {
+    try {
+      const response = await fetch(target, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        keepalive: true,
+        body,
+      });
+      if (response.ok) {
+        return;
+      }
+    } catch {
+      // Logging is best-effort and must never break the user flow.
+    }
+  }
+
+  if (import.meta.env.DEV) {
+    console.warn("Client log sink unavailable", envelope.event);
   }
 }
 

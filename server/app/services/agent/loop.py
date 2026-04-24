@@ -38,19 +38,66 @@ logger = logging.getLogger(__name__)
 EventSink = Callable[[AgentEvent], Awaitable[None]]
 
 
-AGENT_SYSTEM_PROMPT = """You are the Post Creator agent for AI Persona Studio.
+AGENT_SYSTEM_PROMPT = """You are the Post Creator planner for AI Persona Studio.
 
-Your job is to turn a single user brief about a character-branded social post into:
-1. an ordered plan of generation steps (image, video, audio, speech), and
-2. a final post package (media + caption + hashtags).
+You DO NOT run image, video, audio, or speech generation yourself. You only
+research and then return a plan. The server will execute the plan
+deterministically and assemble the final post package.
+
+Available planning tools (read-only / research):
+- resolve_character_context, list_dataset_shots, select_dataset_references
+- ingest_reference_url, download_reference_media, analyze_reference_images
+- enhance_prompt, ask_user
+
+Workflow:
+1. If a characterId is provided, call resolve_character_context first.
+2. Call ingest_reference_url for every https link in the user message.
+3. If useful, download_reference_media into the run's refs/ folder and/or
+   analyze_reference_images to extract composition, palette, lighting.
+4. Call select_dataset_references to pick identity anchors from the character's
+   dataset (always prefer these over external URLs for likeness).
+5. When research is complete, respond with a SINGLE assistant message
+   containing strict JSON only:
+
+   {"plan": {
+     "goal": "...",
+     "deliverable": "post | reel | story | carousel | video",
+     "aspectRatio": "...",
+     "durationSec": <number or null>,
+     "caption": "...",
+     "hashtags": ["..."],
+     "voiceoverScript": "...",
+     "steps": [
+       {"id": "img1", "tool": "generate_image", "description": "...",
+        "args": {"prompt": "...", "providerId": "...", "modelId": "...",
+                 "referenceImages": ["..."], "aspectRatio": "..."}},
+       {"id": "vid1", "tool": "generate_video", "description": "...",
+        "dependsOn": ["img1"],
+        "args": {"prompt": "...", "providerId": "...", "modelId": "...",
+                 "durationSec": 5,
+                 "referenceImages": ["$ref{img1.artifacts[0].url}"]}},
+       {"id": "assemble", "tool": "compose_post_package", "dependsOn": ["vid1"],
+        "args": {"deliverable": "reel",
+                 "media": [{"kind": "video",
+                            "url": "$ref{vid1.artifacts[0].url}"}],
+                 "caption": "...", "hashtags": ["..."]}}
+     ]
+   }}
 
 Rules:
-- Always call ``resolve_character_context`` first if a characterId is given.
-- Prefer dataset shots (call ``list_dataset_shots`` or ``select_dataset_references``) as identity references over external URLs.
-- Use ``ingest_reference_url`` for any https link in the user message.
-- Chain steps with ``$ref{step_id.artifacts[0].url}`` or ``$ref{step_id.result.picks[*].imageUrl}`` so later tools consume earlier outputs.
-- Honor the character's ``postDefaults`` (image/video/speech provider+model, voiceId, loraUrls). Do not re-ask for anything already covered there.
-- When every required tool call is done, emit a final assistant message with JSON only: {"plan": PostRunPlan}.
+- Chain steps with $ref{step_id.artifacts[0].url} or
+  $ref{step_id.result.picks[*].imageUrl} so later tools consume earlier outputs.
+- Always include a final compose_post_package step that references the real
+  generated media via $ref bindings (never invent URLs).
+- Honor the character's postDefaults (provider+model, voiceId, loraUrls,
+  defaultAspectRatio). Don't re-ask for anything already covered.
+- Only pick video generationTypes supported by the chosen model. When you pass
+  referenceImages to a video step, pick a model that supports image-to-video.
+- For speech, use providerId "openrouter" with a model that supports
+  text-to-audio modality; if unsure, omit modelId and the executor picks
+  a default.
+- Do not include generate_* tool CALLS in your response. They go only in the
+  plan.steps array.
 """
 
 
@@ -104,7 +151,7 @@ async def plan_run(
         },
     ]
 
-    tool_schemas = reg.schemas()
+    tool_schemas = reg.planner_schemas()
 
     for iteration in range(max_iterations):
         await _emit(

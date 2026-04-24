@@ -22,9 +22,7 @@
             "character-dataset-prompts"
           ],
           "supportsTools": true,
-          "defaultForUseCases": [
-            "post-creator-agent"
-          ],
+          "defaultForUseCases": ["post-creator-agent"],
           "defaultTemperature": 0.3,
           "maxCompletionTokens": 2048
         },
@@ -32,10 +30,7 @@
           "id": "anthropic/claude-sonnet-4.5",
           "label": "Claude Sonnet 4.5",
           "description": "High-reliability tool-using model for the Post Creator agent.",
-          "supportsUseCases": [
-            "post-creator-agent",
-            "post-creation-plan"
-          ],
+          "supportsUseCases": ["post-creator-agent", "post-creation-plan"],
           "supportsTools": true,
           "defaultTemperature": 0.3,
           "maxCompletionTokens": 2048
@@ -54,9 +49,7 @@
           ],
           "supportsTools": true,
           "supportsVision": true,
-          "defaultForUseCases": [
-            "post-creator-vision"
-          ],
+          "defaultForUseCases": ["post-creator-vision"],
           "defaultTemperature": 0.45,
           "maxCompletionTokens": 1400
         },
@@ -80,24 +73,63 @@
           "id": "openai/gpt-4.1-mini",
           "label": "GPT-4.1 mini",
           "description": "Compact OpenAI reasoning model with reliable tool calling for agent runs.",
-          "supportsUseCases": [
-            "post-creator-agent",
-            "post-creation-plan"
-          ],
+          "supportsUseCases": ["post-creator-agent", "post-creation-plan"],
           "supportsTools": true,
           "defaultTemperature": 0.3,
           "maxCompletionTokens": 2048
         },
         {
           "id": "minimax/minimax-m2",
-          "label": "MiMo V2 Pro (MiniMax M2)",
-          "description": "MiniMax M2 \u2014 long-context tool-using model routed through OpenRouter. Confirm slug if routing errors.",
-          "supportsUseCases": [
-            "post-creator-agent",
-            "post-creation-plan"
-          ],
+          "label": "MiniMax M2",
+          "description": "MiniMax M2 \u2014 long-context tool-using model routed through OpenRouter.",
+          "supportsUseCases": ["post-creator-agent", "post-creation-plan"],
           "supportsTools": true,
           "defaultTemperature": 0.3,
+          "maxCompletionTokens": 2048
+        },
+        {
+          "id": "minimax/minimax-m2.5",
+          "label": "MiniMax M2.5",
+          "description": "MiniMax M2.5 \u2014 upgraded long-context tool-using model via OpenRouter.",
+          "supportsUseCases": ["post-creator-agent", "post-creation-plan"],
+          "supportsTools": true,
+          "defaultTemperature": 0.3,
+          "maxCompletionTokens": 2048
+        },
+        {
+          "id": "xiaomi/mimo-v2-pro",
+          "label": "MiMo V2 Pro",
+          "description": "Xiaomi MiMo V2 Pro \u2014 tool-using reasoning model via OpenRouter.",
+          "supportsUseCases": ["post-creator-agent", "post-creation-plan"],
+          "supportsTools": true,
+          "defaultTemperature": 0.3,
+          "maxCompletionTokens": 2048
+        },
+        {
+          "id": "moonshotai/kimi-k2.6",
+          "label": "Kimi K2.6",
+          "description": "Moonshot Kimi K2.6 \u2014 long-context tool-using model via OpenRouter.",
+          "supportsUseCases": ["post-creator-agent", "post-creation-plan"],
+          "supportsTools": true,
+          "defaultTemperature": 0.3,
+          "maxCompletionTokens": 2048
+        },
+        {
+          "id": "z-ai/glm-5.1",
+          "label": "GLM 5.1",
+          "description": "Z-AI GLM 5.1 \u2014 tool-using reasoning model via OpenRouter.",
+          "supportsUseCases": ["post-creator-agent", "post-creation-plan"],
+          "supportsTools": true,
+          "defaultTemperature": 0.3,
+          "maxCompletionTokens": 2048
+        },
+        {
+          "id": "google/gemma-4-31b-it",
+          "label": "Gemma 4 31B IT",
+          "description": "Google Gemma 4 31B instruction-tuned \u2014 open-weight chat model via OpenRouter. No native tool calling.",
+          "supportsUseCases": ["post-creation-plan"],
+          "supportsTools": false,
+          "defaultTemperature": 0.4,
           "maxCompletionTokens": 2048
         }
       ]

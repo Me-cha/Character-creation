@@ -1,8 +1,8 @@
 /**
- * Dev-only Vite middleware that intercepts `/api/logs/write` and appends
- * structured log entries to ./logs/. Media persistence is handled by the
- * FastAPI backend; this plugin only exists so the client logger has a
- * sink during `vite dev` / `vite preview`.
+ * Dev-only Vite middleware that intercepts `/__local/logs/write` and appends
+ * structured log entries to ./logs/. The backend `/api/logs/write` endpoint is
+ * the primary sink; this plugin exists as a local fallback when the backend is
+ * unavailable during `vite dev` / `vite preview`.
  */
 import fs from "fs";
 import path from "path";
@@ -80,7 +80,7 @@ function readBody(req: {
 function registerLogRoute(middlewares: {
   use: (path: string, handler: (req: any, res: any) => void) => void;
 }): void {
-  middlewares.use("/api/logs/write", async (req, res) => {
+  middlewares.use("/__local/logs/write", async (req, res) => {
     if (req.method !== "POST") {
       sendJson(res, 405, { error: "Method not allowed" });
       return;

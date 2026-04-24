@@ -16,6 +16,7 @@ OpenRouter passes through to the upstream provider.
 from __future__ import annotations
 
 import base64
+import json
 from typing import Any
 
 import httpx
@@ -93,6 +94,8 @@ class OpenRouterAudioClient:
             "messages": [
                 {"role": "user", "content": _user_content(ctx.prompt, params)}
             ],
+            # OpenRouter now requires stream=true for audio-output modalities.
+            "stream": True,
         }
 
         if "temperature" in params and params["temperature"] not in (None, ""):
@@ -118,56 +121,74 @@ class OpenRouterAudioClient:
         headers = {
             "Authorization": f"Bearer {ctx.api_key}",
             "Content-Type": "application/json",
+            "Accept": "text/event-stream",
             "HTTP-Referer": "https://ai-persona-studio.local",
             "X-Title": "AI Persona Studio",
         }
 
+        audio_chunks: list[str] = []
+        audio_format: str | None = None
+        audio_url: str | None = None
+        text_parts: list[str] = []
+
         async with httpx.AsyncClient(timeout=300) as client:
-            resp = await client.post(
-                f"{BASE_URL}/chat/completions", headers=headers, json=body
-            )
-            try:
-                resp.raise_for_status()
-            except httpx.HTTPStatusError as exc:
-                raise RuntimeError(
-                    f"OpenRouter audio request failed ({resp.status_code}): {resp.text[:400]}"
-                ) from exc
-            data = resp.json()
+            async with client.stream(
+                "POST",
+                f"{BASE_URL}/chat/completions",
+                headers=headers,
+                json=body,
+            ) as resp:
+                if resp.status_code >= 400:
+                    body_text = (await resp.aread()).decode("utf-8", "replace")
+                    raise RuntimeError(
+                        f"OpenRouter audio request failed ({resp.status_code}): {body_text[:400]}"
+                    )
+                async for raw in resp.aiter_lines():
+                    if not raw or not raw.startswith("data:"):
+                        continue
+                    payload = raw[len("data:") :].strip()
+                    if payload == "[DONE]" or not payload:
+                        continue
+                    try:
+                        chunk = json.loads(payload)
+                    except json.JSONDecodeError:
+                        continue
+                    for choice in chunk.get("choices", []) or []:
+                        delta = choice.get("delta") or choice.get("message") or {}
+                        audio_piece = delta.get("audio") or {}
+                        data_piece = audio_piece.get("data")
+                        if isinstance(data_piece, str) and data_piece:
+                            if data_piece.startswith("http"):
+                                audio_url = data_piece
+                            else:
+                                audio_chunks.append(data_piece)
+                        fmt = audio_piece.get("format")
+                        if fmt:
+                            audio_format = str(fmt)
+                        content = delta.get("content")
+                        if isinstance(content, str) and content:
+                            text_parts.append(content)
+
+        fmt = (audio_format or params.get("audioFormat") or "mp3").lower()
+        mime = _FORMAT_MIME.get(fmt, "audio/mpeg")
 
         artifacts: list[Artifact] = []
-        text_out: str | None = None
-
-        for choice in data.get("choices", []):
-            message = choice.get("message") or {}
-            audio = message.get("audio") or {}
-            audio_data = audio.get("data")
-            audio_format = audio.get("format") or params.get("audioFormat") or "mp3"
-            if audio_data:
-                mime = _FORMAT_MIME.get(str(audio_format).lower(), "audio/mpeg")
-                # Some providers return a URL instead of base64 bytes.
-                if isinstance(audio_data, str) and audio_data.startswith("http"):
-                    artifacts.append(
-                        Artifact(kind="audio", url=audio_data, mimeType=mime)
-                    )
-                else:
-                    # Assume base64-encoded raw bytes.
-                    payload = audio_data
-                    if isinstance(payload, str):
-                        # Validate it decodes; re-emit canonical data URL.
-                        try:
-                            base64.b64decode(payload, validate=False)
-                        except Exception:
-                            pass
-                    artifacts.append(
-                        Artifact(
-                            kind="audio",
-                            url=f"data:{mime};base64,{payload}",
-                            mimeType=mime,
-                        )
-                    )
-            content = message.get("content")
-            if isinstance(content, str) and content.strip():
-                text_out = content
+        if audio_url:
+            artifacts.append(Artifact(kind="audio", url=audio_url, mimeType=mime))
+        elif audio_chunks:
+            combined = "".join(audio_chunks)
+            # Validate base64 (best-effort); don't re-encode so we preserve the provider bytes.
+            try:
+                base64.b64decode(combined, validate=False)
+            except Exception:
+                pass
+            artifacts.append(
+                Artifact(
+                    kind="audio",
+                    url=f"data:{mime};base64,{combined}",
+                    mimeType=mime,
+                )
+            )
 
         if not artifacts:
             raise RuntimeError(
@@ -175,7 +196,10 @@ class OpenRouterAudioClient:
                 "The selected model may not support audio output via chat completions."
             )
 
-        return GenerationResult(artifacts=artifacts, text=text_out, meta={"raw": data})
+        text_out = "".join(text_parts).strip() or None
+        return GenerationResult(
+            artifacts=artifacts, text=text_out, meta={"streamed": True}
+        )
 
 
 openrouterAudioClient = OpenRouterAudioClient()

@@ -39,6 +39,10 @@ class AgentTool:
     parameters: dict[str, Any]  # JSON Schema for function args
     handler: ToolHandler
     side_effect: bool = False  # True = produces persisted artifacts / costs
+    # planner_visible=False hides the tool from plan_run so the model can't
+    # invoke generation/composition eagerly during planning. It's still
+    # invokable during execute_plan which dispatches deterministically.
+    planner_visible: bool = True
 
     def to_openai_schema(self) -> dict[str, Any]:
         return {
@@ -64,6 +68,13 @@ class ToolRegistry:
     def schemas(self, only: list[str] | None = None) -> list[dict[str, Any]]:
         names = only or list(self._tools.keys())
         return [self._tools[n].to_openai_schema() for n in names if n in self._tools]
+
+    def planner_schemas(self) -> list[dict[str, Any]]:
+        return [
+            tool.to_openai_schema()
+            for tool in self._tools.values()
+            if tool.planner_visible
+        ]
 
     async def call(
         self,

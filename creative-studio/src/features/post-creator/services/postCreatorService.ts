@@ -35,6 +35,24 @@ function parseStreamError(event: Event): string {
   return "The workflow stream disconnected before completion.";
 }
 
+function isTerminalAgentEvent(event: PostAgentEvent): boolean {
+  if (
+    event.type === "final" ||
+    event.type === "error" ||
+    event.type === "ask_user"
+  ) {
+    return true;
+  }
+
+  return (
+    event.type === "status" &&
+    (event.status === "completed" ||
+      event.status === "failed" ||
+      event.status === "canceled" ||
+      event.status === "awaiting_user")
+  );
+}
+
 class PostCreatorService {
   async createSession(
     characterId?: string,
@@ -128,24 +146,42 @@ class PostCreatorService {
     },
   ): () => void {
     const source = new EventSource(postCreatorApi.agentRunStreamUrl(runId));
+    let closed = false;
+
+    const close = () => {
+      if (closed) {
+        return;
+      }
+      closed = true;
+      source.close();
+      handlers.onClose?.();
+    };
+
     source.addEventListener("agent_event", (event) => {
       if (!(event instanceof MessageEvent) || typeof event.data !== "string") {
         return;
       }
       try {
-        handlers.onEvent(JSON.parse(event.data) as PostAgentEvent);
+        const payload = JSON.parse(event.data) as PostAgentEvent;
+        handlers.onEvent(payload);
+        if (isTerminalAgentEvent(payload)) {
+          close();
+        }
       } catch {
         // ignore malformed payloads
       }
     });
     source.addEventListener("error", (event) => {
+      if (closed) {
+        return;
+      }
+      closed = true;
       source.close();
       handlers.onError(parseStreamError(event));
       handlers.onClose?.();
     });
     return () => {
-      source.close();
-      handlers.onClose?.();
+      close();
     };
   }
 }

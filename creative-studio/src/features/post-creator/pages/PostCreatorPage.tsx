@@ -505,7 +505,7 @@ export function PostCreatorPage() {
   };
 
   return (
-    <div className="flex h-full min-h-0 flex-col overflow-y-auto bg-[#090b10] text-neutral-100">
+    <div className="flex h-[100dvh] w-screen flex-col bg-[#090b10] text-neutral-100 overflow-hidden">
       <div
         className="pointer-events-none absolute inset-x-0 top-0 h-72"
         style={{
@@ -513,20 +513,15 @@ export function PostCreatorPage() {
             "radial-gradient(circle at top, rgba(42, 77, 121, 0.22), transparent 60%)",
         }}
       />
-      <div className="relative mx-auto flex w-full max-w-4xl flex-1 flex-col px-4 pb-4 pt-8 sm:px-6 sm:pt-10">
-        <div className="mx-auto mb-4 w-full max-w-3xl">
-          <AgentRunPanel
-            sessionId={session?.id ?? null}
-            characterId={selectedCharacterId || null}
-          />
-        </div>
-        <div className="min-h-0 flex-1">
-          <div className="mx-auto flex w-full max-w-3xl flex-col gap-6 pb-8 pt-4 sm:pt-5">
+      <div className="relative mx-auto flex w-full max-w-4xl flex-1 flex-col overflow-hidden">
+        
+        <div className="flex-1 overflow-y-auto px-4 pt-8 pb-4 sm:px-6 sm:pt-10 scroll-smooth">
+          <div className="mx-auto flex w-full max-w-3xl flex-col gap-6 pb-8">
             {loadingSession ? (
               <AssistantMessage label="Workflow" text="Starting chat…" status />
             ) : null}
 
-            {session?.messages.map((message) => (
+            {[...(session?.messages || [])].reverse().map((message) => (
               <MessageBubble key={message.id} message={message} />
             ))}
 
@@ -540,10 +535,16 @@ export function PostCreatorPage() {
             ) : null}
 
             <div ref={endRef} />
+            <div className="w-full">
+              <AgentRunPanel
+                sessionId={session?.id ?? null}
+                characterId={selectedCharacterId || null}
+              />
+            </div>
           </div>
         </div>
 
-        <div className="shrink-0 pt-4">
+        <div className="shrink-0 px-4 pb-4 pt-2 sm:px-6 border-t border-white/5">
           <div className="mx-auto w-full max-w-3xl">
             {error ? (
               <div className="mb-3 rounded-2xl border border-rose-400/20 bg-rose-500/10 px-4 py-3 text-sm text-rose-100">

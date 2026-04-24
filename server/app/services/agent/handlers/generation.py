@@ -72,6 +72,35 @@ def _first_supported_generation_type(
     return supported[0]
 
 
+def _preferred_generation_type(
+    service: str,
+    provider_id: str,
+    model_id: str,
+    has_references: bool,
+) -> str:
+    """Pick generationType, preferring image-to-X when refs are supplied."""
+    catalog = _catalog(service)
+    provider = find_provider(catalog, provider_id)
+    model = find_model(provider, model_id)
+    supported: list[str] = model.get("supportsGenerationTypes") or []
+    default = model.get("defaultGenerationType")
+
+    if has_references:
+        for candidate in (
+            f"image-to-{service}",
+            "image-to-image" if service == "image" else None,
+            "reference-to-video" if service == "video" else None,
+        ):
+            if candidate and candidate in supported:
+                return candidate
+
+    if default and default in supported:
+        return default
+    if supported:
+        return supported[0]
+    return "text-to-image" if service == "image" else f"text-to-{service}"
+
+
 def _merge_prompt(prompt: str, must: list[str], avoid: list[str]) -> tuple[str, str]:
     clean = prompt.strip()
     must_fragment = ", ".join(m.strip() for m in must if m.strip())
@@ -120,8 +149,9 @@ async def _invoke_generation(
     negative_prompt: str | None,
 ) -> dict[str, Any]:
     provider_id, model_id = _default_provider_model(service, provider_id, model_id)
-    gen_type = generation_type or _first_supported_generation_type(
-        service, provider_id, model_id
+    refs = [u for u in (reference_images or []) if isinstance(u, str) and u]
+    gen_type = generation_type or _preferred_generation_type(
+        service, provider_id, model_id, has_references=bool(refs)
     )
 
     params = dict(parameters or {})
@@ -138,9 +168,7 @@ async def _invoke_generation(
         generationType=gen_type,  # type: ignore[arg-type]
         prompt=prompt_final,
         negativePrompt=neg,
-        referenceImages=[
-            u for u in (reference_images or []) if isinstance(u, str) and u
-        ],
+        referenceImages=refs,
         parameters=params,
         characterId=ctx.character_id,
     )
@@ -251,6 +279,7 @@ GENERATE_IMAGE = AgentTool(
     },
     handler=_generate_image,
     side_effect=True,
+    planner_visible=False,
 )
 
 
@@ -276,6 +305,7 @@ GENERATE_VIDEO = AgentTool(
     },
     handler=_generate_video,
     side_effect=True,
+    planner_visible=False,
 )
 
 
@@ -296,6 +326,7 @@ GENERATE_AUDIO = AgentTool(
     },
     handler=_generate_audio,
     side_effect=True,
+    planner_visible=False,
 )
 
 
@@ -316,6 +347,7 @@ GENERATE_SPEECH = AgentTool(
     },
     handler=_generate_speech,
     side_effect=True,
+    planner_visible=False,
 )
 
 

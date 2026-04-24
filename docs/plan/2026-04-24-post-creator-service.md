@@ -8,7 +8,7 @@ Create a character-aware post creation workflow that can turn a loose request in
 
 - Added a backend post planner at `/api/post-creator/plan`.
 - The planner reads the selected character persona from Mongo and includes the latest dataset context when present.
-- The planner accepts a direct task, deliverable type, channel hints, voice model, reference URLs, uploaded reference image names, and reference notes.
+- The planner accepts a direct task, deliverable type, target image/video/speech model choices, reference URLs, selected dataset or character-sheet asset URLs, uploaded reference image names, LoRA URLs, and reference notes.
 - The planner returns a structured plan with:
   - inferred user intent
   - recommended format
@@ -18,12 +18,24 @@ Create a character-aware post creation workflow that can turn a loose request in
   - storyboard beats
   - generation-ready asset prompts
   - production checklist and next actions
-- Added a dedicated `Post Creator` page in the frontend with a bold editorial layout for collecting the brief and rendering the plan.
+- Added a dedicated `Post Creator` page in the frontend with a dark-mode editorial layout for collecting the brief and rendering the plan.
+- The page now supports saved character defaults for:
+  - image provider and model
+  - video provider and model
+  - speech provider, model, and voice id
+  - custom LoRA URLs
+- The page can now pull character-aware references from:
+  - the latest character sheet
+  - latest dataset shots
+  - latest succeeded LoRA job URL
+  - custom manual LoRA URLs
+- The page explicitly explains that it is a planning step, not final media generation.
 
 ## Known Limits In This First Version
 
 - Uploaded images are currently used as planning context only through their presence, filenames, and user notes; the planner does not yet run visual analysis on them.
 - The output is a production plan, not a one-click end-to-end generation job.
+- Visual target selectors influence planning only right now; the page does not yet trigger the chosen reel/image/speech model directly.
 - Asset prompts are generation-ready, but the UI does not yet push them directly into the image, video, audio, or speech workflows.
 - There is no publishing scheduler or social platform connector yet.
 

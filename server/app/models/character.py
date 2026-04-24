@@ -7,6 +7,17 @@ from pydantic import BaseModel, Field
 from .common import Timestamped
 
 
+class CharacterPostDefaults(BaseModel):
+    imageProviderId: str | None = None
+    imageModelId: str | None = None
+    videoProviderId: str | None = None
+    videoModelId: str | None = None
+    speechProviderId: str | None = None
+    speechModelId: str | None = None
+    speechVoiceId: str | None = None
+    loraUrls: list[str] = Field(default_factory=list)
+
+
 class CharacterInput(BaseModel):
     name: str
     triggerWord: str
@@ -19,6 +30,7 @@ class CharacterInput(BaseModel):
     preferredBaseModel: str = "fal-ai/flux-lora-fast-training"
     loraKind: Literal["image", "video"] = "image"
     notes: str | None = None
+    postDefaults: CharacterPostDefaults | None = None
 
 
 class DatasetShot(BaseModel):

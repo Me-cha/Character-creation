@@ -2,18 +2,31 @@ from __future__ import annotations
 
 import json
 import re
+import uuid
+from pathlib import Path
 from typing import Any
+from urllib.parse import quote
 
 from bson import ObjectId
 
+from ..config import get_settings
 from ..clients.openrouter import openrouterClient
 from ..db.mongo import get_db
-from ..models.character import CharacterInput
+from ..models.character import CharacterInput, CharacterPostDefaults
 from ..models.common import now_utc
 from ..models.post_creator import (
     PostCreationPlan,
+    PostCreatorChatDraft,
+    PostCreatorChatMessage,
+    PostCreatorChatSessionResponse,
     PostCreatorRequest,
     PostCreatorResponse,
+)
+from ..providers.catalog import (
+    load_image_catalog,
+    load_llm_catalog,
+    load_speech_catalog,
+    load_video_catalog,
 )
 from .llm_runtime import LlmRuntimeError, resolve_llm_api_key, resolve_llm_model
 
@@ -74,6 +87,38 @@ class PostCreatorError(Exception):
     pass
 
 
+DELIVERABLE_HINTS: dict[str, dict[str, str]] = {
+    "instagram-reel": {
+        "platform": "Instagram",
+        "format": "Instagram Reel",
+        "primaryService": "video",
+    },
+    "instagram-post": {
+        "platform": "Instagram",
+        "format": "Single image post",
+        "primaryService": "image",
+    },
+    "instagram-carousel": {
+        "platform": "Instagram",
+        "format": "Carousel",
+        "primaryService": "image",
+    },
+    "instagram-story": {
+        "platform": "Instagram",
+        "format": "Story sequence",
+        "primaryService": "video",
+    },
+    "teaser-campaign": {
+        "platform": "Social campaign",
+        "format": "Teaser campaign",
+        "primaryService": "video",
+    },
+}
+
+FINAL_CHAT_STATES = {"completed", "failed"}
+_IMAGE_EXTS = {".png", ".jpg", ".jpeg", ".webp"}
+
+
 def _sanitize(text: str) -> str:
     value = text.strip()
     value = re.sub(r"^```[a-zA-Z]*\n", "", value)
@@ -95,7 +140,22 @@ def _parse_plan(raw: str) -> PostCreationPlan:
             raise PostCreatorError("Post planner returned malformed JSON.") from exc
 
 
-def _character_summary(char: CharacterInput) -> str:
+def _character_summary(char: CharacterInput | None) -> str:
+    if char is None:
+        return "\n".join(
+            [
+                "name: (not specified)",
+                "triggerWord: (not specified)",
+                "concept: infer from the user's request",
+                "visualStyle: infer a strong social-first visual direction from the task",
+                "targetAspectRatio: choose the best fit for the deliverable",
+                "loraKind: (not specified)",
+                "preferredBaseModel: (not specified)",
+                "mustInclude: (none)",
+                "avoid: (none)",
+                "notes: no saved character was selected; rely on the user's prompt only",
+            ]
+        )
     must_include = ", ".join(char.mustInclude) if char.mustInclude else "(none)"
     avoid = ", ".join(char.avoid) if char.avoid else "(none)"
     notes = char.notes.strip() if char.notes else "(none)"
@@ -115,16 +175,30 @@ def _character_summary(char: CharacterInput) -> str:
     )
 
 
+def _join_lines(values: list[str], empty: str = "(none)") -> list[str]:
+    cleaned = [value.strip() for value in values if value and value.strip()]
+    return cleaned if cleaned else [empty]
+
+
+def _model_target(provider_id: str | None, model_id: str | None) -> str:
+    if provider_id and model_id:
+        return f"{provider_id} / {model_id}"
+    if provider_id:
+        return f"{provider_id} / (default model)"
+    return "(not specified)"
+
+
 def _build_user_message(
     req: PostCreatorRequest,
-    char: CharacterInput,
+    char: CharacterInput | None,
     dataset_summary: dict[str, Any] | None,
 ) -> str:
-    urls = req.referenceUrls[:8]
-    url_lines = urls if urls else ["(none)"]
+    deliverable = DELIVERABLE_HINTS.get(req.deliverable, {})
+    url_lines = _join_lines(req.referenceUrls[:8])
+    asset_lines = _join_lines(req.referenceAssetUrls[:12])
+    lora_lines = _join_lines(req.loraUrls[:8])
     image_count = len(req.referenceImages)
-    ref_notes = req.referenceNotes or ["(none)"]
-    channels = req.channels or [req.deliverable]
+    ref_notes = _join_lines(req.referenceNotes[:8])
     dataset_lines = ["dataset: none found"]
     if dataset_summary:
         dataset_lines = [
@@ -144,14 +218,23 @@ def _build_user_message(
             "User request:",
             f"task: {req.task}",
             f"deliverable: {req.deliverable}",
-            f"channels: {', '.join(channels)}",
+            f"platform: {deliverable.get('platform', '(inferred)')}",
+            f"formatHint: {deliverable.get('format', req.deliverable)}",
+            f"primaryServiceHint: {deliverable.get('primaryService', '(infer best)')}",
             f"objective: {req.objective or '(not specified)'}",
             f"personaOverride: {req.personaOverride or '(none)'}",
-            f"voiceModel: {req.voiceModel or '(none)'}",
+            f"targetImage: {_model_target(req.targetImageProviderId, req.targetImageModelId)}",
+            f"targetVideo: {_model_target(req.targetVideoProviderId, req.targetVideoModelId)}",
+            f"targetSpeech: {_model_target(req.speechProviderId, req.speechModelId)}",
+            f"targetSpeechVoice: {req.speechVoiceId or '(not specified)'}",
             "",
             "Reference inputs:",
             f"referenceUrlsCount: {len(req.referenceUrls)}",
             *[f"referenceUrl: {url}" for url in url_lines],
+            f"referenceAssetUrlsCount: {len(req.referenceAssetUrls)}",
+            *[f"referenceAssetUrl: {url}" for url in asset_lines],
+            f"loraUrlsCount: {len(req.loraUrls)}",
+            *[f"loraUrl: {url}" for url in lora_lines],
             f"uploadedReferenceImagesCount: {image_count}",
             *[f"referenceNote: {note}" for note in ref_notes[:8]],
             "",
@@ -171,28 +254,442 @@ def _dataset_snapshot(doc: dict[str, Any] | None) -> dict[str, Any] | None:
     }
 
 
+def _dedupe(values: list[str]) -> list[str]:
+    return list(dict.fromkeys(value for value in values if value))
+
+
+def _message(
+    role: str,
+    kind: str,
+    text: str,
+    plan: PostCreationPlan | None = None,
+) -> dict[str, Any]:
+    payload: dict[str, Any] = {
+        "id": uuid.uuid4().hex,
+        "role": role,
+        "kind": kind,
+        "text": text,
+        "createdAt": now_utc(),
+    }
+    if plan is not None:
+        payload["plan"] = plan.model_dump()
+    return payload
+
+
+def _parse_object_id(value: str, label: str) -> ObjectId:
+    try:
+        return ObjectId(value)
+    except Exception as exc:
+        raise PostCreatorError(f"Invalid {label}.") from exc
+
+
+def _serialize_session(doc: dict[str, Any]) -> PostCreatorChatSessionResponse:
+    payload = dict(doc)
+    payload["id"] = str(payload.pop("_id"))
+    return PostCreatorChatSessionResponse.model_validate(payload)
+
+
+def _extract_urls(text: str) -> list[str]:
+    return _dedupe(re.findall(r"https?://[^\s)]+", text, flags=re.I))
+
+
+def _infer_deliverable(text: str, fallback: str = "instagram-reel") -> str:
+    normalized = text.lower()
+    if "carousel" in normalized:
+        return "instagram-carousel"
+    if "story" in normalized:
+        return "instagram-story"
+    if "campaign" in normalized or "teaser" in normalized:
+        return "teaser-campaign"
+    if any(term in normalized for term in ["reel", "video", "motion"]):
+        return "instagram-reel"
+    if any(term in normalized for term in ["image", "poster", "still"]):
+        return "instagram-post"
+    return fallback
+
+
+def _infer_speech_enabled(text: str, fallback: bool = True) -> bool:
+    normalized = text.lower()
+    if any(
+        term in normalized
+        for term in ["no voice", "silent", "without narration", "no narration"]
+    ):
+        return False
+    if any(
+        term in normalized
+        for term in ["voice", "voiceover", "narration", "spoken", "tts"]
+    ):
+        return True
+    return fallback
+
+
+def _deliverable_label(deliverable: str) -> str:
+    hint = DELIVERABLE_HINTS.get(deliverable, {})
+    return hint.get("format", deliverable.replace("-", " ").title())
+
+
+def _resolve_catalog_selection(
+    catalog: dict[str, Any],
+    provider_id: str | None = None,
+    model_id: str | None = None,
+) -> tuple[dict[str, Any] | None, dict[str, Any] | None]:
+    providers = catalog.get("providers", [])
+    if not providers:
+        return None, None
+    provider = next((item for item in providers if item["id"] == provider_id), None)
+    if provider is None:
+        provider = providers[0]
+    models = provider.get("models", [])
+    if not models:
+        return provider, None
+    model = next((item for item in models if item["id"] == model_id), None)
+    if model is None:
+        model = models[0]
+    return provider, model
+
+
+def _default_voice_id(model: dict[str, Any] | None) -> str | None:
+    if not model:
+        return None
+    for parameter in model.get("parameters", []):
+        if parameter.get("key") != "voice" or parameter.get("type") != "select":
+            continue
+        default_value = parameter.get("defaultValue")
+        if isinstance(default_value, str) and default_value:
+            return default_value
+        options = parameter.get("options") or []
+        if options:
+            return options[0].get("value")
+    return None
+
+
+def _label(value: dict[str, Any] | None, fallback: str) -> str:
+    if not value:
+        return fallback
+    return str(value.get("label") or value.get("id") or fallback)
+
+
+def _dataset_asset_url(path_value: str | Path | None) -> str | None:
+    if not path_value:
+        return None
+    settings = get_settings()
+    datasets_root = settings.datasets_dir.resolve()
+    path = Path(path_value)
+    if not path.is_absolute():
+        path = datasets_root / path
+    try:
+        rel = path.resolve().relative_to(datasets_root)
+    except Exception:
+        return None
+    return f"/api/files/datasets/{quote(rel.as_posix())}"
+
+
+def _character_sheet_url(dataset_doc: dict[str, Any] | None) -> str | None:
+    if not dataset_doc:
+        return None
+    existing = dataset_doc.get("characterSheetUrl")
+    if isinstance(existing, str) and existing:
+        return existing
+    folder_path = dataset_doc.get("folderPath")
+    if not folder_path:
+        return None
+    dataset_folder = Path(folder_path)
+    if not dataset_folder:
+        return None
+    sheet_dir = dataset_folder.parent / "character_sheet"
+    if not sheet_dir.exists():
+        return None
+    preferred = sheet_dir / "CHARACTER_SHEET.png"
+    if preferred.exists():
+        return _dataset_asset_url(preferred)
+    for candidate in sorted(sheet_dir.iterdir()):
+        if candidate.is_file() and candidate.suffix.lower() in _IMAGE_EXTS:
+            return _dataset_asset_url(candidate)
+    return None
+
+
+def _enrich_dataset_doc(dataset_doc: dict[str, Any] | None) -> dict[str, Any] | None:
+    if not dataset_doc:
+        return None
+    character_sheet_url = _character_sheet_url(dataset_doc)
+    if not character_sheet_url:
+        return dataset_doc
+    if dataset_doc.get("characterSheetUrl") == character_sheet_url:
+        return dataset_doc
+    enriched = dict(dataset_doc)
+    enriched["characterSheetUrl"] = character_sheet_url
+    return enriched
+
+
+def _auto_reference_asset_urls(dataset_doc: dict[str, Any] | None) -> list[str]:
+    if not dataset_doc:
+        return []
+    urls: list[str] = []
+    character_sheet_url = dataset_doc.get("characterSheetUrl")
+    if isinstance(character_sheet_url, str) and character_sheet_url:
+        urls.append(character_sheet_url)
+    shots = dataset_doc.get("shots", [])
+    approved = [shot for shot in shots if shot.get("approved") and shot.get("imageUrl")]
+    fallback = [shot for shot in shots if shot.get("imageUrl")]
+    for shot in (approved or fallback)[:3]:
+        image_url = shot.get("imageUrl")
+        if isinstance(image_url, str) and image_url:
+            urls.append(image_url)
+    return _dedupe(urls)
+
+
+async def _recent_lora_urls(db: Any, character_id: str) -> list[str]:
+    cursor = (
+        db.lora_jobs.find({"characterId": character_id, "status": "succeeded"})
+        .sort("updatedAt", -1)
+        .limit(4)
+    )
+    urls: list[str] = []
+    async for job in cursor:
+        result_url = job.get("resultUrl")
+        if isinstance(result_url, str) and result_url:
+            urls.append(result_url)
+    return _dedupe(urls)
+
+
+def _reference_summary(
+    dataset_doc: dict[str, Any] | None,
+    reference_urls: list[str],
+    lora_urls: list[str],
+    has_character: bool,
+) -> str:
+    parts: list[str] = []
+    if dataset_doc and dataset_doc.get("characterSheetUrl"):
+        parts.append("character sheet")
+    approved_shots = 0
+    if dataset_doc:
+        approved_shots = sum(
+            1
+            for shot in dataset_doc.get("shots", [])
+            if shot.get("approved") and shot.get("imageUrl")
+        )
+    if approved_shots > 0:
+        parts.append(f"{min(3, approved_shots)} approved dataset shot(s)")
+    if reference_urls:
+        parts.append(f"{len(reference_urls)} link(s) from your message")
+    if lora_urls:
+        parts.append(f"{len(lora_urls)} LoRA source(s)")
+    if parts:
+        return ", ".join(parts)
+    return "character persona only" if has_character else "message context only"
+
+
+def _build_draft_summary(
+    draft: PostCreatorChatDraft,
+    visual_provider: dict[str, Any] | None,
+    visual_model: dict[str, Any] | None,
+    speech_provider: dict[str, Any] | None,
+    speech_model: dict[str, Any] | None,
+    dataset_doc: dict[str, Any] | None,
+    character: CharacterInput | None,
+) -> str:
+    deliverable_label = _deliverable_label(draft.deliverable)
+    visual_label = f"{_label(visual_provider, 'Default provider')} / {_label(visual_model, 'Default model')}"
+    speech_text = "without a speech pass"
+    if draft.speechEnabled:
+        voice_text = f" with voice {draft.speechVoiceId}" if draft.speechVoiceId else ""
+        speech_text = (
+            f"and {_label(speech_provider, 'Default provider')} / "
+            f"{_label(speech_model, 'Default model')}{voice_text} for voice"
+        )
+    references = _reference_summary(
+        dataset_doc,
+        draft.referenceUrls,
+        draft.loraUrls,
+        bool(character),
+    )
+    return (
+        f"{deliverable_label} using {visual_label} {speech_text}. "
+        f"References: {references}."
+    )
+
+
+async def _load_character_context(
+    db: Any,
+    character_id: str | None,
+) -> tuple[CharacterInput | None, dict[str, Any] | None, list[str]]:
+    if not character_id:
+        return None, None, []
+    character_doc = await db.characters.find_one(
+        {"_id": _parse_object_id(character_id, "character id")}
+    )
+    if not character_doc:
+        raise PostCreatorError("Character not found.")
+    character = CharacterInput.model_validate(character_doc["input"])
+    dataset_doc = await db.datasets.find_one(
+        {"characterId": character_id},
+        sort=[("updatedAt", -1)],
+    )
+    dataset_doc = _enrich_dataset_doc(dataset_doc)
+    lora_urls = await _recent_lora_urls(db, character_id)
+    return character, dataset_doc, lora_urls
+
+
+def _welcome_text(
+    character: CharacterInput | None,
+    dataset_doc: dict[str, Any] | None,
+    lora_urls: list[str],
+) -> str:
+    if character is None:
+        return (
+            "No character selected. Describe the post you want in one message and I will "
+            "infer the workflow from the prompt alone. You can optionally choose a character "
+            "from the composer before sending if you want saved persona and LoRA context applied."
+        )
+    approved_shots = 0
+    if dataset_doc:
+        approved_shots = sum(
+            1 for shot in dataset_doc.get("shots", []) if shot.get("approved")
+        )
+    references = [
+        f"{approved_shots} approved dataset shots",
+        (
+            "character sheet linked"
+            if dataset_doc and dataset_doc.get("characterSheetUrl")
+            else "no character sheet linked"
+        ),
+        f"{len(lora_urls)} LoRA source(s) ready",
+    ]
+    return (
+        f"Working on {character.name}. I loaded the latest character context. "
+        f"{'. '.join(references)}. Describe the post you want in one message. "
+        "I will infer the workflow, ask for confirmation in chat, and then generate the final brief."
+    )
+
+
+def _draft_from_message(
+    content: str,
+    character: CharacterInput | None,
+    dataset_doc: dict[str, Any] | None,
+    lora_urls: list[str],
+) -> PostCreatorChatDraft:
+    defaults = character.postDefaults if character else CharacterPostDefaults()
+    defaults = defaults or CharacterPostDefaults()
+    deliverable = _infer_deliverable(content)
+    speech_enabled = _infer_speech_enabled(
+        content,
+        bool(
+            defaults.speechProviderId
+            or defaults.speechModelId
+            or defaults.speechVoiceId
+            or DELIVERABLE_HINTS.get(deliverable, {}).get("primaryService") == "video"
+        ),
+    )
+
+    image_provider, image_model = _resolve_catalog_selection(
+        load_image_catalog(),
+        defaults.imageProviderId,
+        defaults.imageModelId,
+    )
+    video_provider, video_model = _resolve_catalog_selection(
+        load_video_catalog(),
+        defaults.videoProviderId,
+        defaults.videoModelId,
+    )
+    speech_provider, speech_model = _resolve_catalog_selection(
+        load_speech_catalog(),
+        defaults.speechProviderId,
+        defaults.speechModelId,
+    )
+    llm_catalog = load_llm_catalog()
+    llm_provider = next(
+        (
+            provider
+            for provider in llm_catalog.get("providers", [])
+            if provider.get("id") == "openrouter"
+        ),
+        llm_catalog.get("providers", [None])[0],
+    )
+    llm_provider_id = (
+        str(llm_provider.get("id", "openrouter")) if llm_provider else "openrouter"
+    )
+    llm_model = resolve_llm_model(llm_provider_id, "post-creation-plan", None)
+
+    selected_lora_urls = defaults.loraUrls or lora_urls[:2]
+    draft = PostCreatorChatDraft(
+        task=content.strip(),
+        deliverable=deliverable,
+        speechEnabled=speech_enabled,
+        speechProviderId=(
+            speech_provider.get("id") if speech_enabled and speech_provider else None
+        ),
+        speechModelId=(
+            speech_model.get("id") if speech_enabled and speech_model else None
+        ),
+        speechVoiceId=(
+            defaults.speechVoiceId or _default_voice_id(speech_model)
+            if speech_enabled
+            else None
+        ),
+        targetImageProviderId=image_provider.get("id") if image_provider else None,
+        targetImageModelId=image_model.get("id") if image_model else None,
+        targetVideoProviderId=video_provider.get("id") if video_provider else None,
+        targetVideoModelId=video_model.get("id") if video_model else None,
+        referenceUrls=_extract_urls(content),
+        referenceAssetUrls=_auto_reference_asset_urls(dataset_doc),
+        loraUrls=_dedupe(selected_lora_urls),
+        llmProviderId=llm_provider_id,
+        llmModelId=llm_model.get("id"),
+    )
+
+    primary_service = DELIVERABLE_HINTS.get(deliverable, {}).get(
+        "primaryService", "image"
+    )
+    visual_provider = video_provider if primary_service == "video" else image_provider
+    visual_model = video_model if primary_service == "video" else image_model
+    draft.summary = _build_draft_summary(
+        draft,
+        visual_provider,
+        visual_model,
+        speech_provider,
+        speech_model,
+        dataset_doc,
+        character,
+    )
+    return draft
+
+
+def _confirmation_text(
+    character_name: str | None,
+    draft: PostCreatorChatDraft,
+) -> str:
+    subject = f" for {character_name}" if character_name else ""
+    return (
+        f"I inferred this workflow{subject}: {draft.summary} "
+        "Confirm to run it, or send a follow-up message and I will revise the draft."
+    )
+
+
 async def create_post_plan(req: PostCreatorRequest) -> PostCreatorResponse:
     if not req.task.strip():
         raise PostCreatorError("Enter a task before creating a post plan.")
 
     db = get_db()
-    if db is None:
+    if db is None and req.characterId:
         raise PostCreatorError("MongoDB is required for character-aware post creation.")
 
-    try:
-        character_oid = ObjectId(req.characterId)
-    except Exception as exc:
-        raise PostCreatorError("Invalid character id.") from exc
+    char: CharacterInput | None = None
+    dataset_doc: dict[str, Any] | None = None
+    if req.characterId:
+        if db is None:
+            raise PostCreatorError(
+                "MongoDB is required for character-aware post creation."
+            )
+        character_oid = _parse_object_id(req.characterId, "character id")
+        char_doc = await db.characters.find_one({"_id": character_oid})
+        if not char_doc:
+            raise PostCreatorError("Character not found.")
 
-    char_doc = await db.characters.find_one({"_id": character_oid})
-    if not char_doc:
-        raise PostCreatorError("Character not found.")
-
-    char = CharacterInput.model_validate(char_doc["input"])
-    dataset_doc = await db.datasets.find_one(
-        {"characterId": req.characterId},
-        sort=[("updatedAt", -1)],
-    )
+        char = CharacterInput.model_validate(char_doc["input"])
+        dataset_doc = await db.datasets.find_one(
+            {"characterId": req.characterId},
+            sort=[("updatedAt", -1)],
+        )
 
     try:
         api_key = resolve_llm_api_key(req.llmProviderId, req.apiKeyOverride)
@@ -212,16 +709,17 @@ async def create_post_plan(req: PostCreatorRequest) -> PostCreatorResponse:
     )
     plan = _parse_plan(raw)
 
-    await db.post_creator_plans.insert_one(
-        {
-            "characterId": req.characterId,
-            "llmProviderId": req.llmProviderId,
-            "llmModelId": model["id"],
-            "request": req.model_dump(),
-            "plan": plan.model_dump(),
-            "createdAt": now_utc(),
-        }
-    )
+    if db is not None:
+        await db.post_creator_plans.insert_one(
+            {
+                "characterId": req.characterId,
+                "llmProviderId": req.llmProviderId,
+                "llmModelId": model["id"],
+                "request": req.model_dump(),
+                "plan": plan.model_dump(),
+                "createdAt": now_utc(),
+            }
+        )
 
     return PostCreatorResponse(
         characterId=req.characterId,
@@ -230,3 +728,257 @@ async def create_post_plan(req: PostCreatorRequest) -> PostCreatorResponse:
         plan=plan,
         rawResponse=raw,
     )
+
+
+async def create_chat_session(
+    character_id: str | None,
+) -> PostCreatorChatSessionResponse:
+    db = get_db()
+    if db is None:
+        raise PostCreatorError("MongoDB is required for chat-based post creation.")
+
+    character, dataset_doc, lora_urls = await _load_character_context(db, character_id)
+    timestamp = now_utc()
+    doc = {
+        "characterId": character_id,
+        "status": "idle",
+        "messages": [
+            _message(
+                "assistant",
+                "text",
+                _welcome_text(character, dataset_doc, lora_urls),
+            )
+        ],
+        "draft": None,
+        "errorMessage": None,
+        "createdAt": timestamp,
+        "updatedAt": timestamp,
+    }
+    res = await db.post_creator_chat_sessions.insert_one(doc)
+    doc["_id"] = res.inserted_id
+    return _serialize_session(doc)
+
+
+async def get_chat_session(session_id: str) -> PostCreatorChatSessionResponse:
+    db = get_db()
+    if db is None:
+        raise PostCreatorError("MongoDB is required for chat-based post creation.")
+
+    doc = await db.post_creator_chat_sessions.find_one(
+        {"_id": _parse_object_id(session_id, "session id")}
+    )
+    if not doc:
+        raise PostCreatorError("Chat session not found.")
+    return _serialize_session(doc)
+
+
+async def submit_chat_message(
+    session_id: str,
+    content: str,
+) -> PostCreatorChatSessionResponse:
+    if not content.strip():
+        raise PostCreatorError("Enter a message before sending it to the agent.")
+
+    db = get_db()
+    if db is None:
+        raise PostCreatorError("MongoDB is required for chat-based post creation.")
+
+    session_oid = _parse_object_id(session_id, "session id")
+    session_doc = await db.post_creator_chat_sessions.find_one({"_id": session_oid})
+    if not session_doc:
+        raise PostCreatorError("Chat session not found.")
+    if session_doc.get("status") == "running":
+        raise PostCreatorError("The agent is already working. Wait for it to finish.")
+
+    character, dataset_doc, lora_urls = await _load_character_context(
+        db, session_doc.get("characterId")
+    )
+    draft = _draft_from_message(content, character, dataset_doc, lora_urls)
+    await db.post_creator_chat_sessions.update_one(
+        {"_id": session_oid},
+        {
+            "$push": {
+                "messages": {
+                    "$each": [
+                        _message("user", "text", content.strip()),
+                        _message(
+                            "assistant",
+                            "text",
+                            _confirmation_text(
+                                character.name if character else None, draft
+                            ),
+                        ),
+                    ]
+                }
+            },
+            "$set": {
+                "draft": draft.model_dump(),
+                "status": "awaiting_confirmation",
+                "errorMessage": None,
+                "updatedAt": now_utc(),
+            },
+        },
+    )
+    return await get_chat_session(session_id)
+
+
+async def start_chat_workflow(session_id: str) -> PostCreatorChatSessionResponse:
+    db = get_db()
+    if db is None:
+        raise PostCreatorError("MongoDB is required for chat-based post creation.")
+
+    session_oid = _parse_object_id(session_id, "session id")
+    session_doc = await db.post_creator_chat_sessions.find_one({"_id": session_oid})
+    if not session_doc:
+        raise PostCreatorError("Chat session not found.")
+    if session_doc.get("status") == "running":
+        raise PostCreatorError("The agent is already working.")
+    if not session_doc.get("draft"):
+        raise PostCreatorError(
+            "Send a request first so the agent has something to confirm."
+        )
+
+    await db.post_creator_chat_sessions.update_one(
+        {"_id": session_oid},
+        {
+            "$push": {
+                "messages": _message(
+                    "assistant",
+                    "status",
+                    "Starting the workflow.",
+                )
+            },
+            "$set": {
+                "status": "running",
+                "errorMessage": None,
+                "updatedAt": now_utc(),
+            },
+        },
+    )
+    return await get_chat_session(session_id)
+
+
+def _request_from_draft(
+    character_id: str | None,
+    draft: PostCreatorChatDraft,
+    api_key_override: str | None,
+) -> PostCreatorRequest:
+    return PostCreatorRequest(
+        characterId=character_id,
+        task=draft.task,
+        deliverable=draft.deliverable,
+        objective=draft.objective,
+        personaOverride=draft.personaOverride,
+        speechProviderId=draft.speechProviderId if draft.speechEnabled else None,
+        speechModelId=draft.speechModelId if draft.speechEnabled else None,
+        speechVoiceId=draft.speechVoiceId if draft.speechEnabled else None,
+        targetImageProviderId=draft.targetImageProviderId,
+        targetImageModelId=draft.targetImageModelId,
+        targetVideoProviderId=draft.targetVideoProviderId,
+        targetVideoModelId=draft.targetVideoModelId,
+        referenceUrls=draft.referenceUrls,
+        referenceAssetUrls=draft.referenceAssetUrls,
+        referenceImages=draft.referenceImages,
+        loraUrls=draft.loraUrls,
+        referenceNotes=draft.referenceNotes,
+        llmProviderId=draft.llmProviderId,
+        llmModelId=draft.llmModelId,
+        apiKeyOverride=api_key_override,
+    )
+
+
+async def _push_session_message(
+    session_id: str,
+    role: str,
+    kind: str,
+    text: str,
+    *,
+    plan: PostCreationPlan | None = None,
+    status: str | None = None,
+    clear_draft: bool = False,
+    error_message: str | None = None,
+) -> None:
+    db = get_db()
+    if db is None:
+        return
+
+    set_payload: dict[str, Any] = {"updatedAt": now_utc()}
+    if status is not None:
+        set_payload["status"] = status
+    if clear_draft:
+        set_payload["draft"] = None
+    if error_message is not None:
+        set_payload["errorMessage"] = error_message
+
+    await db.post_creator_chat_sessions.update_one(
+        {"_id": _parse_object_id(session_id, "session id")},
+        {
+            "$push": {"messages": _message(role, kind, text, plan=plan)},
+            "$set": set_payload,
+        },
+    )
+
+
+async def run_chat_workflow(
+    session_id: str,
+    api_key_override: str | None = None,
+) -> None:
+    db = get_db()
+    if db is None:
+        return
+
+    session_oid = _parse_object_id(session_id, "session id")
+    session_doc = await db.post_creator_chat_sessions.find_one({"_id": session_oid})
+    if not session_doc or not session_doc.get("draft"):
+        return
+
+    draft = PostCreatorChatDraft.model_validate(session_doc["draft"])
+    try:
+        await _push_session_message(
+            session_id,
+            "assistant",
+            "status",
+            "Resolving character context and latest dataset references.",
+            status="running",
+        )
+        await _push_session_message(
+            session_id,
+            "assistant",
+            "status",
+            "Preparing the confirmed workflow and model targets.",
+            status="running",
+        )
+        await _push_session_message(
+            session_id,
+            "assistant",
+            "status",
+            "Generating the final production brief.",
+            status="running",
+        )
+
+        response = await create_post_plan(
+            _request_from_draft(session_doc.get("characterId"), draft, api_key_override)
+        )
+
+        await _push_session_message(
+            session_id,
+            "assistant",
+            "plan",
+            (
+                f"Final output ready: {response.plan.conceptTitle}. "
+                "I returned the caption, storyboard, asset prompts, and next actions."
+            ),
+            plan=response.plan,
+            status="completed",
+            clear_draft=True,
+            error_message=None,
+        )
+    except Exception as exc:  # noqa: BLE001
+        await _push_session_message(
+            session_id,
+            "assistant",
+            "text",
+            f"I couldn't finish the workflow: {exc}",
+            status="failed",
+            error_message=str(exc),
+        )

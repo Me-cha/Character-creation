@@ -1,24 +1,31 @@
 import {
   postCreatorApi,
-  type PostCreatorPlanRequest,
-  type PostCreatorPlanResponse,
+  type PostCreatorChatSessionResponse,
 } from "../../../api/postCreator.ts";
 
-export interface PostCreatorRequest extends Omit<
-  PostCreatorPlanRequest,
-  "apiKeyOverride"
-> {
-  apiKey?: string;
-}
-
 class PostCreatorService {
-  async planPost(
-    request: PostCreatorRequest,
-  ): Promise<PostCreatorPlanResponse> {
-    return postCreatorApi.plan({
-      ...request,
-      apiKeyOverride: request.apiKey,
-    });
+  async createSession(
+    characterId?: string,
+  ): Promise<PostCreatorChatSessionResponse> {
+    return postCreatorApi.createChatSession({ characterId });
+  }
+
+  async sendMessage(
+    sessionId: string,
+    content: string,
+  ): Promise<PostCreatorChatSessionResponse> {
+    return postCreatorApi.sendChatMessage(sessionId, { content });
+  }
+
+  async confirmSession(
+    sessionId: string,
+    apiKeyOverride?: string,
+  ): Promise<PostCreatorChatSessionResponse> {
+    return postCreatorApi.confirmChatSession(sessionId, { apiKeyOverride });
+  }
+
+  streamUrl(sessionId: string): string {
+    return postCreatorApi.streamUrl(sessionId);
   }
 }
 

@@ -12,6 +12,18 @@ export interface CharacterInput {
   preferredBaseModel?: string;
   loraKind?: "image" | "video";
   notes?: string;
+  postDefaults?: CharacterPostDefaults;
+}
+
+export interface CharacterPostDefaults {
+  imageProviderId?: string;
+  imageModelId?: string;
+  videoProviderId?: string;
+  videoModelId?: string;
+  speechProviderId?: string;
+  speechModelId?: string;
+  speechVoiceId?: string;
+  loraUrls?: string[];
 }
 
 export interface DatasetShot {

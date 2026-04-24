@@ -5,8 +5,6 @@ from typing import Literal
 
 from pydantic import BaseModel, Field
 
-from .common import Timestamped
-
 
 class PostCreatorRequest(BaseModel):
     characterId: str | None = None
@@ -28,7 +26,6 @@ class PostCreatorRequest(BaseModel):
     referenceNotes: list[str] = Field(default_factory=list)
     llmProviderId: str = "openrouter"
     llmModelId: str | None = None
-    apiKeyOverride: str | None = None
 
 
 class PostAssetPrompt(BaseModel):
@@ -72,7 +69,6 @@ class PostCreatorResponse(BaseModel):
     providerId: str
     modelId: str
     plan: PostCreationPlan
-    rawResponse: str | None = None
 
 
 class PostCreatorChatSessionRequest(BaseModel):
@@ -84,7 +80,7 @@ class PostCreatorChatMessageRequest(BaseModel):
 
 
 class PostCreatorChatConfirmRequest(BaseModel):
-    apiKeyOverride: str | None = None
+    pass
 
 
 class PostCreatorChatDraft(BaseModel):
@@ -134,11 +130,3 @@ class PostCreatorChatSessionResponse(BaseModel):
     errorMessage: str | None = None
     createdAt: datetime
     updatedAt: datetime
-
-
-class PostCreatorRecord(Timestamped):
-    characterId: str | None = None
-    llmProviderId: str
-    llmModelId: str
-    request: dict = Field(default_factory=dict)
-    plan: dict = Field(default_factory=dict)

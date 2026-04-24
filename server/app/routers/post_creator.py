@@ -23,6 +23,7 @@ from ..services.post_creator import (
     create_post_plan,
     get_chat_session,
     run_chat_workflow,
+    serialize_chat_session_doc,
     start_chat_workflow,
     submit_chat_message,
 )
@@ -91,7 +92,7 @@ async def confirm_chat(
 ) -> PostCreatorChatSessionResponse:
     try:
         session = await start_chat_workflow(session_id)
-        background.add_task(run_chat_workflow, session_id, payload.apiKeyOverride)
+        background.add_task(run_chat_workflow, session_id)
         return session
     except PostCreatorError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
@@ -120,7 +121,9 @@ async def stream_chat_session(session_id: str):
                 yield {"event": "error", "data": "Chat session not found"}
                 return
 
-            payload = _safe_json(_serialize_session(doc))
+            payload = _safe_json(
+                serialize_chat_session_doc(doc).model_dump(mode="json")
+            )
             if payload != last_payload:
                 yield {"event": "update", "data": payload}
                 last_payload = payload
@@ -132,12 +135,6 @@ async def stream_chat_session(session_id: str):
             await asyncio.sleep(1)
 
     return EventSourceResponse(event_gen())
-
-
-def _serialize_session(doc: dict[str, Any]) -> dict[str, Any]:
-    payload = dict(doc)
-    payload["id"] = str(payload.pop("_id"))
-    return payload
 
 
 def _safe_json(obj: Any) -> str:

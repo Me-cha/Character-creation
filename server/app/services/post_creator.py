@@ -3,13 +3,10 @@ from __future__ import annotations
 import json
 import re
 import uuid
-from pathlib import Path
 from typing import Any
-from urllib.parse import quote
 
 from bson import ObjectId
 
-from ..config import get_settings
 from ..clients.openrouter import openrouterClient
 from ..db.mongo import get_db
 from ..models.character import CharacterInput, CharacterPostDefaults
@@ -28,6 +25,7 @@ from ..providers.catalog import (
     load_speech_catalog,
     load_video_catalog,
 )
+from .dataset_assets import character_sheet_url_from_doc
 from .llm_runtime import LlmRuntimeError, resolve_llm_api_key, resolve_llm_model
 
 
@@ -116,7 +114,6 @@ DELIVERABLE_HINTS: dict[str, dict[str, str]] = {
 }
 
 FINAL_CHAT_STATES = {"completed", "failed"}
-_IMAGE_EXTS = {".png", ".jpg", ".jpeg", ".webp"}
 
 
 def _sanitize(text: str) -> str:
@@ -283,7 +280,7 @@ def _parse_object_id(value: str, label: str) -> ObjectId:
         raise PostCreatorError(f"Invalid {label}.") from exc
 
 
-def _serialize_session(doc: dict[str, Any]) -> PostCreatorChatSessionResponse:
+def serialize_chat_session_doc(doc: dict[str, Any]) -> PostCreatorChatSessionResponse:
     payload = dict(doc)
     payload["id"] = str(payload.pop("_id"))
     return PostCreatorChatSessionResponse.model_validate(payload)
@@ -369,49 +366,10 @@ def _label(value: dict[str, Any] | None, fallback: str) -> str:
     return str(value.get("label") or value.get("id") or fallback)
 
 
-def _dataset_asset_url(path_value: str | Path | None) -> str | None:
-    if not path_value:
-        return None
-    settings = get_settings()
-    datasets_root = settings.datasets_dir.resolve()
-    path = Path(path_value)
-    if not path.is_absolute():
-        path = datasets_root / path
-    try:
-        rel = path.resolve().relative_to(datasets_root)
-    except Exception:
-        return None
-    return f"/api/files/datasets/{quote(rel.as_posix())}"
-
-
-def _character_sheet_url(dataset_doc: dict[str, Any] | None) -> str | None:
-    if not dataset_doc:
-        return None
-    existing = dataset_doc.get("characterSheetUrl")
-    if isinstance(existing, str) and existing:
-        return existing
-    folder_path = dataset_doc.get("folderPath")
-    if not folder_path:
-        return None
-    dataset_folder = Path(folder_path)
-    if not dataset_folder:
-        return None
-    sheet_dir = dataset_folder.parent / "character_sheet"
-    if not sheet_dir.exists():
-        return None
-    preferred = sheet_dir / "CHARACTER_SHEET.png"
-    if preferred.exists():
-        return _dataset_asset_url(preferred)
-    for candidate in sorted(sheet_dir.iterdir()):
-        if candidate.is_file() and candidate.suffix.lower() in _IMAGE_EXTS:
-            return _dataset_asset_url(candidate)
-    return None
-
-
 def _enrich_dataset_doc(dataset_doc: dict[str, Any] | None) -> dict[str, Any] | None:
     if not dataset_doc:
         return None
-    character_sheet_url = _character_sheet_url(dataset_doc)
+    character_sheet_url = character_sheet_url_from_doc(dataset_doc)
     if not character_sheet_url:
         return dataset_doc
     if dataset_doc.get("characterSheetUrl") == character_sheet_url:
@@ -692,7 +650,7 @@ async def create_post_plan(req: PostCreatorRequest) -> PostCreatorResponse:
         )
 
     try:
-        api_key = resolve_llm_api_key(req.llmProviderId, req.apiKeyOverride)
+        api_key = resolve_llm_api_key(req.llmProviderId)
         model = resolve_llm_model(
             req.llmProviderId, "post-creation-plan", req.llmModelId
         )
@@ -726,7 +684,6 @@ async def create_post_plan(req: PostCreatorRequest) -> PostCreatorResponse:
         providerId=req.llmProviderId,
         modelId=model["id"],
         plan=plan,
-        rawResponse=raw,
     )
 
 
@@ -756,7 +713,7 @@ async def create_chat_session(
     }
     res = await db.post_creator_chat_sessions.insert_one(doc)
     doc["_id"] = res.inserted_id
-    return _serialize_session(doc)
+    return serialize_chat_session_doc(doc)
 
 
 async def get_chat_session(session_id: str) -> PostCreatorChatSessionResponse:
@@ -769,7 +726,7 @@ async def get_chat_session(session_id: str) -> PostCreatorChatSessionResponse:
     )
     if not doc:
         raise PostCreatorError("Chat session not found.")
-    return _serialize_session(doc)
+    return serialize_chat_session_doc(doc)
 
 
 async def submit_chat_message(
@@ -861,7 +818,6 @@ async def start_chat_workflow(session_id: str) -> PostCreatorChatSessionResponse
 def _request_from_draft(
     character_id: str | None,
     draft: PostCreatorChatDraft,
-    api_key_override: str | None,
 ) -> PostCreatorRequest:
     return PostCreatorRequest(
         characterId=character_id,
@@ -883,7 +839,6 @@ def _request_from_draft(
         referenceNotes=draft.referenceNotes,
         llmProviderId=draft.llmProviderId,
         llmModelId=draft.llmModelId,
-        apiKeyOverride=api_key_override,
     )
 
 
@@ -921,7 +876,6 @@ async def _push_session_message(
 
 async def run_chat_workflow(
     session_id: str,
-    api_key_override: str | None = None,
 ) -> None:
     db = get_db()
     if db is None:
@@ -957,7 +911,7 @@ async def run_chat_workflow(
         )
 
         response = await create_post_plan(
-            _request_from_draft(session_doc.get("characterId"), draft, api_key_override)
+            _request_from_draft(session_doc.get("characterId"), draft)
         )
 
         await _push_session_message(

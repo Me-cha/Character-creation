@@ -4,17 +4,16 @@ import base64
 import re
 from pathlib import Path
 from typing import Any
-from urllib.parse import quote
 
 from bson import ObjectId
 from fastapi import APIRouter, BackgroundTasks, HTTPException
 from fastapi.responses import FileResponse
 from pydantic import BaseModel
 
-from ..config import get_settings
 from ..db.mongo import get_db
 from ..models.character import CharacterInput
 from ..models.common import now_utc
+from ..services.dataset_assets import character_sheet_url_for_folder
 from ..services.dataset_archiver import package_dataset
 from ..services.dataset_builder import (
     dataset_paths,
@@ -40,15 +39,12 @@ def _serialize(doc: dict[str, Any]) -> dict[str, Any]:
     out = dict(doc)
     out["id"] = str(out.pop("_id"))
     folder = Path(out.get("folderPath") or "")
-    out["characterSheetUrl"] = _character_sheet_url(folder)
+    out["characterSheetUrl"] = character_sheet_url_for_folder(folder)
     return out
 
 
 def _character_input_from_doc(char_doc: dict[str, Any]) -> CharacterInput:
     return CharacterInput.model_validate(char_doc["input"])
-
-
-_IMAGE_EXTS = {".png", ".jpg", ".jpeg", ".webp"}
 
 
 def _parse_caption_file(text: str) -> tuple[str, str]:
@@ -68,36 +64,6 @@ def _parse_caption_file(text: str) -> tuple[str, str]:
 def _slug(value: str) -> str:
     cleaned = re.sub(r"[^a-z0-9]+", "-", value.lower()).strip("-")
     return cleaned or "shot"
-
-
-def _dataset_asset_url(path_value: str | Path | None) -> str | None:
-    if not path_value:
-        return None
-    settings = get_settings()
-    datasets_root = settings.datasets_dir.resolve()
-    path = Path(path_value)
-    if not path.is_absolute():
-        path = datasets_root / path
-    try:
-        rel = path.resolve().relative_to(datasets_root)
-    except Exception:
-        return None
-    return f"/api/files/datasets/{quote(rel.as_posix())}"
-
-
-def _character_sheet_url(dataset_folder: Path) -> str | None:
-    if not dataset_folder:
-        return None
-    sheet_dir = dataset_folder.parent / "character_sheet"
-    if not sheet_dir.exists():
-        return None
-    preferred = sheet_dir / "CHARACTER_SHEET.png"
-    if preferred.exists():
-        return _dataset_asset_url(preferred)
-    for candidate in sorted(sheet_dir.iterdir()):
-        if candidate.is_file() and candidate.suffix.lower() in _IMAGE_EXTS:
-            return _dataset_asset_url(candidate)
-    return None
 
 
 def _find_dataset_zip(dataset_folder: Path) -> Path | None:

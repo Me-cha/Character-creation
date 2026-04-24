@@ -22,7 +22,6 @@ import type {
   PostCreatorChatMessage,
   PostCreatorChatSessionResponse,
 } from "../../../api/postCreator.ts";
-import { getApiKey } from "../../settings/store/apiKeysStore.ts";
 import { postCreatorService } from "../services/postCreatorService.ts";
 
 function formatDeliverable(value: string): string {
@@ -364,7 +363,7 @@ export function PostCreatorPage() {
   const [sending, setSending] = useState(false);
   const [confirming, setConfirming] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const streamRef = useRef<EventSource | null>(null);
+  const streamRef = useRef<(() => void) | null>(null);
   const endRef = useRef<HTMLDivElement | null>(null);
   const composerRef = useRef<HTMLTextAreaElement | null>(null);
 
@@ -393,8 +392,10 @@ export function PostCreatorPage() {
   }, []);
 
   useEffect(() => {
-    streamRef.current?.close();
+    streamRef.current?.();
     streamRef.current = null;
+    setSession(null);
+    setConfirming(false);
 
     const createSession = async () => {
       setLoadingSession(true);
@@ -405,6 +406,7 @@ export function PostCreatorPage() {
         );
         setSession(nextSession);
       } catch (cause) {
+        setSession(null);
         setError(cause instanceof Error ? cause.message : String(cause));
       } finally {
         setLoadingSession(false);
@@ -414,14 +416,14 @@ export function PostCreatorPage() {
     void createSession();
 
     return () => {
-      streamRef.current?.close();
+      streamRef.current?.();
       streamRef.current = null;
     };
   }, [selectedCharacterId]);
 
   useEffect(() => {
     if (!session || session.status !== "running") {
-      streamRef.current?.close();
+      streamRef.current?.();
       streamRef.current = null;
       return;
     }
@@ -429,46 +431,25 @@ export function PostCreatorPage() {
       return;
     }
 
-    const source = new EventSource(postCreatorService.streamUrl(session.id));
-    streamRef.current = source;
-
-    source.addEventListener("update", (event) => {
-      try {
-        const next = JSON.parse(
-          (event as MessageEvent).data,
-        ) as PostCreatorChatSessionResponse;
-        setSession(next);
-      } catch {
-        // ignore malformed stream payloads
-      }
-    });
-
-    source.addEventListener("done", (event) => {
-      try {
-        const next = JSON.parse(
-          (event as MessageEvent).data,
-        ) as PostCreatorChatSessionResponse;
-        setSession(next);
-      } catch {
-        // ignore malformed stream payloads
-      }
-      setConfirming(false);
-      source.close();
-      streamRef.current = null;
-    });
-
-    source.addEventListener("error", () => {
-      source.close();
-      streamRef.current = null;
-      setConfirming(false);
-      setError("The workflow stream disconnected before completion.");
+    streamRef.current = postCreatorService.subscribeToSession(session.id, {
+      onUpdate: (nextSession) => {
+        setSession(nextSession);
+      },
+      onDone: (nextSession) => {
+        setSession(nextSession);
+        setConfirming(false);
+        streamRef.current = null;
+      },
+      onError: (message) => {
+        setConfirming(false);
+        setError(message);
+        streamRef.current = null;
+      },
     });
 
     return () => {
-      source.close();
-      if (streamRef.current === source) {
-        streamRef.current = null;
-      }
+      streamRef.current?.();
+      streamRef.current = null;
     };
   }, [session?.id, session?.status]);
 
@@ -504,11 +485,7 @@ export function PostCreatorPage() {
     setConfirming(true);
     setError(null);
     try {
-      const apiKeyOverride = getApiKey(session.draft.llmProviderId);
-      const nextSession = await postCreatorService.confirmSession(
-        session.id,
-        apiKeyOverride,
-      );
+      const nextSession = await postCreatorService.confirmSession(session.id);
       setSession(nextSession);
     } catch (cause) {
       setConfirming(false);
@@ -527,7 +504,7 @@ export function PostCreatorPage() {
   };
 
   return (
-    <div className="min-h-screen bg-[#090b10] text-neutral-100">
+    <div className="flex h-full min-h-0 flex-col overflow-y-auto bg-[#090b10] text-neutral-100">
       <div
         className="pointer-events-none absolute inset-x-0 top-0 h-72"
         style={{
@@ -535,8 +512,8 @@ export function PostCreatorPage() {
             "radial-gradient(circle at top, rgba(42, 77, 121, 0.22), transparent 60%)",
         }}
       />
-      <div className="relative mx-auto flex h-screen max-w-4xl flex-col px-4 pb-4 pt-8 sm:px-6 sm:pt-10">
-        <div className="min-h-0 flex-1 overflow-y-auto">
+      <div className="relative mx-auto flex w-full max-w-4xl flex-1 flex-col px-4 pb-4 pt-8 sm:px-6 sm:pt-10">
+        <div className="min-h-0 flex-1">
           <div className="mx-auto flex w-full max-w-3xl flex-col gap-6 pb-8 pt-4 sm:pt-5">
             {loadingSession ? (
               <AssistantMessage label="Workflow" text="Starting chat…" status />

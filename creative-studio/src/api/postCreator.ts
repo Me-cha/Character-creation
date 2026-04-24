@@ -1,28 +1,5 @@
 import { api } from "./client.ts";
 
-export interface PostCreatorPlanRequest {
-  characterId?: string | null;
-  task: string;
-  deliverable: string;
-  objective?: string;
-  personaOverride?: string;
-  speechProviderId?: string;
-  speechModelId?: string;
-  speechVoiceId?: string;
-  targetImageProviderId?: string;
-  targetImageModelId?: string;
-  targetVideoProviderId?: string;
-  targetVideoModelId?: string;
-  referenceUrls?: string[];
-  referenceAssetUrls?: string[];
-  referenceImages?: string[];
-  loraUrls?: string[];
-  referenceNotes?: string[];
-  llmProviderId?: string;
-  llmModelId?: string;
-  apiKeyOverride?: string;
-}
-
 export interface PostAssetPrompt {
   label: string;
   service: "image" | "video" | "audio" | "speech";
@@ -59,14 +36,6 @@ export interface PostCreationPlan {
   nextActions: string[];
 }
 
-export interface PostCreatorPlanResponse {
-  characterId?: string | null;
-  providerId: string;
-  modelId: string;
-  plan: PostCreationPlan;
-  rawResponse?: string | null;
-}
-
 export interface PostCreatorChatSessionRequest {
   characterId?: string | null;
 }
@@ -75,9 +44,7 @@ export interface PostCreatorChatMessageRequest {
   content: string;
 }
 
-export interface PostCreatorChatConfirmRequest {
-  apiKeyOverride?: string;
-}
+export type PostCreatorChatConfirmRequest = Record<string, never>;
 
 export interface PostCreatorChatDraft {
   task: string;
@@ -123,8 +90,6 @@ export interface PostCreatorChatSessionResponse {
 }
 
 export const postCreatorApi = {
-  plan: (payload: PostCreatorPlanRequest, signal?: AbortSignal) =>
-    api.post<PostCreatorPlanResponse>("/post-creator/plan", payload, signal),
   createChatSession: (
     payload: PostCreatorChatSessionRequest,
     signal?: AbortSignal,
@@ -132,11 +97,6 @@ export const postCreatorApi = {
     api.post<PostCreatorChatSessionResponse>(
       "/post-creator/chat/sessions",
       payload,
-      signal,
-    ),
-  getChatSession: (sessionId: string, signal?: AbortSignal) =>
-    api.get<PostCreatorChatSessionResponse>(
-      `/post-creator/chat/sessions/${sessionId}`,
       signal,
     ),
   sendChatMessage: (

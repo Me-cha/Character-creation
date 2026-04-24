@@ -16,15 +16,15 @@ FastAPI + Motor service that powers the studio frontend.
 cd server
 python -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
-# Populate repo-root .env with MONGODB_URI, FAL_KEY, GEMINI_API_KEY, OPENAI_API_KEY, XAI_API_KEY, OPENROUTER_API_KEY
+# Populate server/.env with MONGODB_URI, FAL_KEY, GEMINI_API_KEY, OPENAI_API_KEY, XAI_API_KEY, OPENROUTER_API_KEY
 python -m uvicorn app.main:app --reload --port 8000
 ```
 
-Or from repo root: `npm run dev` (boots backend + frontend concurrently).
+Or from `creative-studio/`: `npm run dev` (boots backend + frontend concurrently).
 
 ## Environment
 
-Reads `../.env` (repo root). Non-VITE names take precedence; falls back to legacy `VITE_*` variants for backwards compatibility.
+Reads `server/.env`. Non-VITE names take precedence; falls back to legacy `VITE_*` variants for backwards compatibility.
 
 | Var                  | Purpose                                             |
 | -------------------- | --------------------------------------------------- |
@@ -38,4 +38,7 @@ Reads `../.env` (repo root). Non-VITE names take precedence; falls back to legac
 | `WORKSPACE_ROOT`     | Absolute path to repo root (auto-detected if blank) |
 | `OUTPUT_DIR`         | Defaults to `<workspace>/output`                    |
 | `TEMP_DIR`           | Defaults to `<workspace>/tmp`                       |
+| `DATASETS_DIR`       | Defaults to `<workspace>/datasets`                  |
+| `PROVIDERS_DIR`      | Defaults to `<workspace>/creative-studio/src/config/providers` |
+| `LOGS_DIR`           | Defaults to `server/logs`                           |
 | `MAX_UPLOAD_MB`      | Dataset archive part size (default 900)             |

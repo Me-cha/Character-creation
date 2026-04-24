@@ -1,4 +1,4 @@
-"""Application settings. Reads repo-root .env, accepts legacy VITE_* aliases."""
+"""Application settings. Reads server/.env, keeps shared data under the repo root."""
 
 from __future__ import annotations
 
@@ -11,14 +11,15 @@ from pydantic import Field
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
-def _detect_workspace_root() -> Path:
-    # server/app/config.py -> server/app -> server -> repo root
-    return Path(__file__).resolve().parents[2]
+def _detect_server_root() -> Path:
+    # server/app/config.py -> server/app -> server
+    return Path(__file__).resolve().parents[1]
 
 
-_WORKSPACE_ROOT = _detect_workspace_root()
-# Load repo-root .env once so os.getenv picks up VITE_* aliases.
-load_dotenv(_WORKSPACE_ROOT / ".env", override=False)
+_SERVER_ROOT = _detect_server_root()
+_WORKSPACE_ROOT = _SERVER_ROOT.parent
+# Load server/.env once so os.getenv picks up legacy VITE_* aliases too.
+load_dotenv(_SERVER_ROOT / ".env", override=False)
 
 
 def _alias(primary: str, legacy: str) -> str | None:
@@ -27,7 +28,7 @@ def _alias(primary: str, legacy: str) -> str | None:
 
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(
-        env_file=str(_WORKSPACE_ROOT / ".env"),
+        env_file=str(_SERVER_ROOT / ".env"),
         env_file_encoding="utf-8",
         extra="ignore",
     )
@@ -37,9 +38,9 @@ class Settings(BaseSettings):
     temp_dir: Path = Field(default=_WORKSPACE_ROOT / "tmp")
     datasets_dir: Path = Field(default=_WORKSPACE_ROOT / "datasets")
     lora_jobs_dir: Path = Field(default=_WORKSPACE_ROOT / "datasets")
-    logs_dir: Path = Field(default=_WORKSPACE_ROOT / "logs")
+    logs_dir: Path = Field(default=_SERVER_ROOT / "logs")
     providers_dir: Path = Field(
-        default=_WORKSPACE_ROOT / "src" / "config" / "providers"
+        default=_WORKSPACE_ROOT / "creative-studio" / "src" / "config" / "providers"
     )
 
     mongodb_uri: str | None = Field(
@@ -98,4 +99,5 @@ def get_settings() -> Settings:
     s.datasets_dir.mkdir(parents=True, exist_ok=True)
     s.lora_jobs_dir.mkdir(parents=True, exist_ok=True)
     s.logs_dir.mkdir(parents=True, exist_ok=True)
+    (s.logs_dir / "debug.logs").touch(exist_ok=True)
     return s

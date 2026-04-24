@@ -11,6 +11,7 @@ Usage:
     cd server
     .venv/bin/python -m scripts.seed_local
 """
+
 from __future__ import annotations
 
 import asyncio
@@ -114,7 +115,7 @@ def _parse_caption(text: str) -> tuple[str, str]:
     # Prompt body is whatever comes after a `## Prompt` heading, else the body.
     m = re.search(r"^##\s+Prompt\s*$", text, flags=re.MULTILINE)
     if m:
-        prompt = text[m.end():].strip()
+        prompt = text[m.end() :].strip()
     return label, prompt
 
 
@@ -128,13 +129,16 @@ def _scan_dataset_shots(folder: Path) -> list[dict[str, Any]]:
     if not folder.exists():
         return shots
     images = sorted(
-        p for p in folder.iterdir()
+        p
+        for p in folder.iterdir()
         if p.is_file() and p.suffix.lower() in {".png", ".jpg", ".jpeg", ".webp"}
     )
     for img in images:
         stem = img.stem
         caption_path = folder / f"{stem}.txt"
-        caption_text = caption_path.read_text(encoding="utf-8") if caption_path.exists() else ""
+        caption_text = (
+            caption_path.read_text(encoding="utf-8") if caption_path.exists() else ""
+        )
         label, prompt = _parse_caption(caption_text)
         if not label:
             label = stem.replace("_", " ").title()
@@ -142,7 +146,9 @@ def _scan_dataset_shots(folder: Path) -> list[dict[str, Any]]:
             {
                 "id": _slug(stem),
                 "label": label,
-                "category": stem.split("_", 1)[1].rsplit("_", 1)[0] if "_" in stem else "shot",
+                "category": (
+                    stem.split("_", 1)[1].rsplit("_", 1)[0] if "_" in stem else "shot"
+                ),
                 "prompt": prompt or label,
                 "imagePath": str(img),
                 "imageUrl": None,
@@ -161,8 +167,16 @@ async def _seed_myra() -> None:
 
     settings = get_settings()
     char_dir = settings.datasets_dir / sanitize_folder_name(MYRA_CHARACTER.name)
-    dataset_folder = char_dir / "Dataset" / f"{sanitize_trigger_word(MYRA_CHARACTER.triggerWord)}_dataset"
-    zip_path = char_dir / "Dataset" / f"{sanitize_trigger_word(MYRA_CHARACTER.triggerWord)}_dataset.zip"
+    dataset_folder = (
+        char_dir
+        / "Dataset"
+        / f"{sanitize_trigger_word(MYRA_CHARACTER.triggerWord)}_dataset"
+    )
+    zip_path = (
+        char_dir
+        / "Dataset"
+        / f"{sanitize_trigger_word(MYRA_CHARACTER.triggerWord)}_dataset.zip"
+    )
 
     if not dataset_folder.exists():
         log.warning(
@@ -244,7 +258,9 @@ async def _seed_myra() -> None:
         }
         existing_job = await db.lora_jobs.find_one({"resultUrl": result_url})
         if existing_job:
-            await db.lora_jobs.update_one({"_id": existing_job["_id"]}, {"$set": job_doc})
+            await db.lora_jobs.update_one(
+                {"_id": existing_job["_id"]}, {"$set": job_doc}
+            )
             log.info("Updated LoRA job %s (%s)", run["label"], existing_job["_id"])
         else:
             job_doc["createdAt"] = now_utc()
@@ -340,8 +356,11 @@ async def _backfill_history() -> int:
 
         # Collect media siblings
         media_files = sorted(
-            p for p in stamp_dir.iterdir()
-            if p.is_file() and p.name != "payload.json" and p.suffix.lower() in _MEDIA_KIND_BY_EXT
+            p
+            for p in stamp_dir.iterdir()
+            if p.is_file()
+            and p.name != "payload.json"
+            and p.suffix.lower() in _MEDIA_KIND_BY_EXT
         )
         artifacts = []
         for f in media_files:
@@ -372,9 +391,8 @@ async def _backfill_history() -> int:
             "providerLabel": payload.get("providerLabel") or provider_id,
             "modelId": payload.get("model") or "",
             "modelLabel": payload.get("modelLabel") or payload.get("model") or "",
-            "generationType": payload.get("generationType") or (
-                "text-to-video" if service == "video" else "text-to-image"
-            ),
+            "generationType": payload.get("generationType")
+            or ("text-to-video" if service == "video" else "text-to-image"),
             "prompt": payload.get("prompt") or "",
             "negativePrompt": payload.get("negativePrompt"),
             "parameters": payload.get("parameters") or {},

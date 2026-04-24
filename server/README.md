@@ -37,5 +37,5 @@ Reads `../.env` (repo root). Non-VITE names take precedence; falls back to legac
 | `OPENROUTER_API_KEY` | Prompt enhancement LLMs                             |
 | `WORKSPACE_ROOT`     | Absolute path to repo root (auto-detected if blank) |
 | `OUTPUT_DIR`         | Defaults to `<workspace>/output`                    |
-| `TEMP_DIR`           | Defaults to `<workspace>/_temp`                     |
+| `TEMP_DIR`           | Defaults to `<workspace>/tmp`                       |
 | `MAX_UPLOAD_MB`      | Dataset archive part size (default 900)             |

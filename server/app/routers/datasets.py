@@ -45,7 +45,8 @@ def _character_input_from_doc(char_doc: dict[str, Any]) -> CharacterInput:
 
 @router.post("/by-character/{character_id}")
 async def ensure_dataset_for_character(character_id: str) -> dict[str, Any]:
-    """Create or fetch a building-state dataset record for this character."""
+    """Return the most recent dataset for this character, creating an empty
+    building-state record only if none exists."""
     db = get_db()
     if db is None:
         raise HTTPException(status_code=503, detail="MongoDB not configured")
@@ -53,8 +54,12 @@ async def ensure_dataset_for_character(character_id: str) -> dict[str, Any]:
     if not char:
         raise HTTPException(status_code=404, detail="Character not found")
 
+    # Prefer the most recently updated dataset for this character regardless of
+    # status — otherwise a previously trained dataset would get shadowed by a
+    # brand-new empty "building" doc on every page load.
     existing = await db.datasets.find_one(
-        {"characterId": character_id, "status": {"$in": ["building", "packaging"]}}
+        {"characterId": character_id},
+        sort=[("updatedAt", -1)],
     )
     if existing:
         return _serialize(existing)
@@ -112,7 +117,10 @@ async def attach_shot(dataset_id: str, payload: AttachShotRequest) -> dict[str, 
     image_path = None
     if payload.imageUrl:
         image_path = _write_shot_image(
-            Path(doc["folderPath"]), doc["triggerWord"], payload.shotId, payload.imageUrl
+            Path(doc["folderPath"]),
+            doc["triggerWord"],
+            payload.shotId,
+            payload.imageUrl,
         )
     caption = payload.caption or _default_caption(doc["triggerWord"], blueprint)
     if image_path:
@@ -203,7 +211,9 @@ def _write_shot_image(folder: Path, trigger: str, shot_id: str, image_url: str) 
     if image_url.startswith("data:"):
         header, b64 = image_url.split(",", 1)
         mime = header[5:].split(";")[0]
-        ext = {"image/png": ".png", "image/jpeg": ".jpg", "image/webp": ".webp"}.get(mime, ".png")
+        ext = {"image/png": ".png", "image/jpeg": ".jpg", "image/webp": ".webp"}.get(
+            mime, ".png"
+        )
         path = folder / f"{fname_base}{ext}"
         path.write_bytes(base64.b64decode(b64))
         return path
@@ -214,9 +224,12 @@ def _write_shot_image(folder: Path, trigger: str, shot_id: str, image_url: str) 
         resp = client.get(image_url)
         resp.raise_for_status()
         mime = resp.headers.get("content-type", "image/png").split(";")[0]
-        ext = {"image/png": ".png", "image/jpeg": ".jpg", "image/webp": ".webp", "video/mp4": ".mp4"}.get(
-            mime, ".png"
-        )
+        ext = {
+            "image/png": ".png",
+            "image/jpeg": ".jpg",
+            "image/webp": ".webp",
+            "video/mp4": ".mp4",
+        }.get(mime, ".png")
         path = folder / f"{fname_base}{ext}"
         path.write_bytes(resp.content)
     return path

@@ -15,9 +15,14 @@
           "id": "google/gemini-3.1-flash-tts-preview",
           "label": "Gemini 3.1 Flash TTS",
           "description": "Google Gemini 3.1 Flash TTS. 70+ languages, 200+ inline audio tags ([whispers], [laughs], [excited]) for emotion/pacing control. Supports up to 2 speakers with independent voice config. PCM 24kHz 16-bit mono. SynthID watermarked.",
-          "supportsGenerationTypes": ["text-to-speech"],
+          "supportsGenerationTypes": [
+            "text-to-speech"
+          ],
           "defaultGenerationType": "text-to-speech",
-          "imageInputs": { "max": 0, "requiredForTypes": [] },
+          "imageInputs": {
+            "max": 0,
+            "requiredForTypes": []
+          },
           "parameters": [
             {
               "key": "voice",
@@ -26,14 +31,38 @@
               "group": "quality",
               "defaultValue": "Puck",
               "options": [
-                { "value": "Puck", "label": "Puck" },
-                { "value": "Charon", "label": "Charon" },
-                { "value": "Kore", "label": "Kore" },
-                { "value": "Fenrir", "label": "Fenrir" },
-                { "value": "Aoede", "label": "Aoede" },
-                { "value": "Leda", "label": "Leda" },
-                { "value": "Orus", "label": "Orus" },
-                { "value": "Zephyr", "label": "Zephyr" }
+                {
+                  "value": "Puck",
+                  "label": "Puck"
+                },
+                {
+                  "value": "Charon",
+                  "label": "Charon"
+                },
+                {
+                  "value": "Kore",
+                  "label": "Kore"
+                },
+                {
+                  "value": "Fenrir",
+                  "label": "Fenrir"
+                },
+                {
+                  "value": "Aoede",
+                  "label": "Aoede"
+                },
+                {
+                  "value": "Leda",
+                  "label": "Leda"
+                },
+                {
+                  "value": "Orus",
+                  "label": "Orus"
+                },
+                {
+                  "value": "Zephyr",
+                  "label": "Zephyr"
+                }
               ],
               "description": "Primary speaker voice. See Google AI docs for the full preset list."
             },
@@ -44,15 +73,42 @@
               "group": "additional",
               "defaultValue": "",
               "options": [
-                { "value": "", "label": "Single speaker" },
-                { "value": "Charon", "label": "Charon" },
-                { "value": "Kore", "label": "Kore" },
-                { "value": "Fenrir", "label": "Fenrir" },
-                { "value": "Aoede", "label": "Aoede" },
-                { "value": "Leda", "label": "Leda" },
-                { "value": "Orus", "label": "Orus" },
-                { "value": "Zephyr", "label": "Zephyr" },
-                { "value": "Puck", "label": "Puck" }
+                {
+                  "value": "",
+                  "label": "Single speaker"
+                },
+                {
+                  "value": "Charon",
+                  "label": "Charon"
+                },
+                {
+                  "value": "Kore",
+                  "label": "Kore"
+                },
+                {
+                  "value": "Fenrir",
+                  "label": "Fenrir"
+                },
+                {
+                  "value": "Aoede",
+                  "label": "Aoede"
+                },
+                {
+                  "value": "Leda",
+                  "label": "Leda"
+                },
+                {
+                  "value": "Orus",
+                  "label": "Orus"
+                },
+                {
+                  "value": "Zephyr",
+                  "label": "Zephyr"
+                },
+                {
+                  "value": "Puck",
+                  "label": "Puck"
+                }
               ],
               "description": "Optional second speaker. Use [Speaker 1]/[Speaker 2] tags in your text to alternate."
             },
@@ -63,19 +119,58 @@
               "group": "additional",
               "defaultValue": "auto",
               "options": [
-                { "value": "auto", "label": "Auto detect" },
-                { "value": "en-US", "label": "English (US)" },
-                { "value": "en-GB", "label": "English (UK)" },
-                { "value": "hi-IN", "label": "Hindi" },
-                { "value": "es-ES", "label": "Spanish" },
-                { "value": "fr-FR", "label": "French" },
-                { "value": "de-DE", "label": "German" },
-                { "value": "it-IT", "label": "Italian" },
-                { "value": "pt-BR", "label": "Portuguese (BR)" },
-                { "value": "ja-JP", "label": "Japanese" },
-                { "value": "ko-KR", "label": "Korean" },
-                { "value": "zh-CN", "label": "Chinese" },
-                { "value": "ar-XA", "label": "Arabic" }
+                {
+                  "value": "auto",
+                  "label": "Auto detect"
+                },
+                {
+                  "value": "en-US",
+                  "label": "English (US)"
+                },
+                {
+                  "value": "en-GB",
+                  "label": "English (UK)"
+                },
+                {
+                  "value": "hi-IN",
+                  "label": "Hindi"
+                },
+                {
+                  "value": "es-ES",
+                  "label": "Spanish"
+                },
+                {
+                  "value": "fr-FR",
+                  "label": "French"
+                },
+                {
+                  "value": "de-DE",
+                  "label": "German"
+                },
+                {
+                  "value": "it-IT",
+                  "label": "Italian"
+                },
+                {
+                  "value": "pt-BR",
+                  "label": "Portuguese (BR)"
+                },
+                {
+                  "value": "ja-JP",
+                  "label": "Japanese"
+                },
+                {
+                  "value": "ko-KR",
+                  "label": "Korean"
+                },
+                {
+                  "value": "zh-CN",
+                  "label": "Chinese"
+                },
+                {
+                  "value": "ar-XA",
+                  "label": "Arabic"
+                }
               ],
               "description": "Target language. Gemini 3.1 supports 70+ languages."
             },
@@ -86,9 +181,18 @@
               "group": "quality",
               "defaultValue": "wav",
               "options": [
-                { "value": "wav", "label": "WAV (24kHz mono)" },
-                { "value": "mp3", "label": "MP3" },
-                { "value": "pcm16", "label": "PCM16" }
+                {
+                  "value": "wav",
+                  "label": "WAV (24kHz mono)"
+                },
+                {
+                  "value": "mp3",
+                  "label": "MP3"
+                },
+                {
+                  "value": "pcm16",
+                  "label": "PCM16"
+                }
               ],
               "description": "Output audio container."
             },
@@ -109,9 +213,14 @@
           "id": "openai/gpt-4o-mini-tts-2025-12-15",
           "label": "OpenAI GPT-4o Mini TTS",
           "description": "OpenAI's cost-efficient TTS. Wide voice variety, instruction-steerable delivery. $0.60 per 1M characters.",
-          "supportsGenerationTypes": ["text-to-speech"],
+          "supportsGenerationTypes": [
+            "text-to-speech"
+          ],
           "defaultGenerationType": "text-to-speech",
-          "imageInputs": { "max": 0, "requiredForTypes": [] },
+          "imageInputs": {
+            "max": 0,
+            "requiredForTypes": []
+          },
           "parameters": [
             {
               "key": "voice",
@@ -120,17 +229,50 @@
               "group": "quality",
               "defaultValue": "alloy",
               "options": [
-                { "value": "alloy", "label": "Alloy" },
-                { "value": "ash", "label": "Ash" },
-                { "value": "ballad", "label": "Ballad" },
-                { "value": "coral", "label": "Coral" },
-                { "value": "echo", "label": "Echo" },
-                { "value": "fable", "label": "Fable" },
-                { "value": "nova", "label": "Nova" },
-                { "value": "onyx", "label": "Onyx" },
-                { "value": "sage", "label": "Sage" },
-                { "value": "shimmer", "label": "Shimmer" },
-                { "value": "verse", "label": "Verse" }
+                {
+                  "value": "alloy",
+                  "label": "Alloy"
+                },
+                {
+                  "value": "ash",
+                  "label": "Ash"
+                },
+                {
+                  "value": "ballad",
+                  "label": "Ballad"
+                },
+                {
+                  "value": "coral",
+                  "label": "Coral"
+                },
+                {
+                  "value": "echo",
+                  "label": "Echo"
+                },
+                {
+                  "value": "fable",
+                  "label": "Fable"
+                },
+                {
+                  "value": "nova",
+                  "label": "Nova"
+                },
+                {
+                  "value": "onyx",
+                  "label": "Onyx"
+                },
+                {
+                  "value": "sage",
+                  "label": "Sage"
+                },
+                {
+                  "value": "shimmer",
+                  "label": "Shimmer"
+                },
+                {
+                  "value": "verse",
+                  "label": "Verse"
+                }
               ],
               "description": "Voice persona."
             },
@@ -152,12 +294,30 @@
               "group": "quality",
               "defaultValue": "mp3",
               "options": [
-                { "value": "mp3", "label": "MP3" },
-                { "value": "wav", "label": "WAV" },
-                { "value": "flac", "label": "FLAC" },
-                { "value": "opus", "label": "Opus" },
-                { "value": "aac", "label": "AAC" },
-                { "value": "pcm16", "label": "PCM16" }
+                {
+                  "value": "mp3",
+                  "label": "MP3"
+                },
+                {
+                  "value": "wav",
+                  "label": "WAV"
+                },
+                {
+                  "value": "flac",
+                  "label": "FLAC"
+                },
+                {
+                  "value": "opus",
+                  "label": "Opus"
+                },
+                {
+                  "value": "aac",
+                  "label": "AAC"
+                },
+                {
+                  "value": "pcm16",
+                  "label": "PCM16"
+                }
               ],
               "description": "Output audio container/codec."
             },
@@ -178,9 +338,14 @@
           "id": "mistralai/voxtral-mini-tts-2603",
           "label": "Mistral Voxtral Mini TTS",
           "description": "Mistral's multilingual TTS with zero-shot voice cloning from a reference audio sample. $16 per 1M characters.",
-          "supportsGenerationTypes": ["text-to-speech"],
+          "supportsGenerationTypes": [
+            "text-to-speech"
+          ],
           "defaultGenerationType": "text-to-speech",
-          "imageInputs": { "max": 0, "requiredForTypes": [] },
+          "imageInputs": {
+            "max": 0,
+            "requiredForTypes": []
+          },
           "parameters": [
             {
               "key": "referenceAudioUrl",
@@ -200,15 +365,42 @@
               "group": "additional",
               "defaultValue": "auto",
               "options": [
-                { "value": "auto", "label": "Auto detect" },
-                { "value": "en", "label": "English" },
-                { "value": "es", "label": "Spanish" },
-                { "value": "fr", "label": "French" },
-                { "value": "de", "label": "German" },
-                { "value": "it", "label": "Italian" },
-                { "value": "pt", "label": "Portuguese" },
-                { "value": "nl", "label": "Dutch" },
-                { "value": "hi", "label": "Hindi" }
+                {
+                  "value": "auto",
+                  "label": "Auto detect"
+                },
+                {
+                  "value": "en",
+                  "label": "English"
+                },
+                {
+                  "value": "es",
+                  "label": "Spanish"
+                },
+                {
+                  "value": "fr",
+                  "label": "French"
+                },
+                {
+                  "value": "de",
+                  "label": "German"
+                },
+                {
+                  "value": "it",
+                  "label": "Italian"
+                },
+                {
+                  "value": "pt",
+                  "label": "Portuguese"
+                },
+                {
+                  "value": "nl",
+                  "label": "Dutch"
+                },
+                {
+                  "value": "hi",
+                  "label": "Hindi"
+                }
               ],
               "description": "Target language code."
             },
@@ -219,9 +411,18 @@
               "group": "quality",
               "defaultValue": "mp3",
               "options": [
-                { "value": "mp3", "label": "MP3" },
-                { "value": "wav", "label": "WAV" },
-                { "value": "flac", "label": "FLAC" }
+                {
+                  "value": "mp3",
+                  "label": "MP3"
+                },
+                {
+                  "value": "wav",
+                  "label": "WAV"
+                },
+                {
+                  "value": "flac",
+                  "label": "FLAC"
+                }
               ],
               "description": "Output audio container."
             },
@@ -242,9 +443,14 @@
           "id": "hexgrad/kokoro-82m",
           "label": "Kokoro 82M",
           "description": "Lightweight 82M open-weight TTS. 8 languages (en-US, en-GB, es, fr, hi, it, ja, pt, zh) and 54 preset voices organised by language and gender. $0.62 per 1M characters.",
-          "supportsGenerationTypes": ["text-to-speech"],
+          "supportsGenerationTypes": [
+            "text-to-speech"
+          ],
           "defaultGenerationType": "text-to-speech",
-          "imageInputs": { "max": 0, "requiredForTypes": [] },
+          "imageInputs": {
+            "max": 0,
+            "requiredForTypes": []
+          },
           "parameters": [
             {
               "key": "voice",
@@ -253,30 +459,90 @@
               "group": "quality",
               "defaultValue": "af_bella",
               "options": [
-                { "value": "af_bella", "label": "af_bella (en-US, female)" },
-                { "value": "af_nicole", "label": "af_nicole (en-US, female)" },
-                { "value": "af_sarah", "label": "af_sarah (en-US, female)" },
-                { "value": "af_sky", "label": "af_sky (en-US, female)" },
-                { "value": "am_adam", "label": "am_adam (en-US, male)" },
-                { "value": "am_michael", "label": "am_michael (en-US, male)" },
-                { "value": "bf_emma", "label": "bf_emma (en-GB, female)" },
+                {
+                  "value": "af_bella",
+                  "label": "af_bella (en-US, female)"
+                },
+                {
+                  "value": "af_nicole",
+                  "label": "af_nicole (en-US, female)"
+                },
+                {
+                  "value": "af_sarah",
+                  "label": "af_sarah (en-US, female)"
+                },
+                {
+                  "value": "af_sky",
+                  "label": "af_sky (en-US, female)"
+                },
+                {
+                  "value": "am_adam",
+                  "label": "am_adam (en-US, male)"
+                },
+                {
+                  "value": "am_michael",
+                  "label": "am_michael (en-US, male)"
+                },
+                {
+                  "value": "bf_emma",
+                  "label": "bf_emma (en-GB, female)"
+                },
                 {
                   "value": "bf_isabella",
                   "label": "bf_isabella (en-GB, female)"
                 },
-                { "value": "bm_george", "label": "bm_george (en-GB, male)" },
-                { "value": "bm_lewis", "label": "bm_lewis (en-GB, male)" },
-                { "value": "ef_dora", "label": "ef_dora (es, female)" },
-                { "value": "em_alex", "label": "em_alex (es, male)" },
-                { "value": "ff_siwis", "label": "ff_siwis (fr, female)" },
-                { "value": "hf_alpha", "label": "hf_alpha (hi, female)" },
-                { "value": "hm_omega", "label": "hm_omega (hi, male)" },
-                { "value": "if_sara", "label": "if_sara (it, female)" },
-                { "value": "jf_alpha", "label": "jf_alpha (ja, female)" },
-                { "value": "jm_kumo", "label": "jm_kumo (ja, male)" },
-                { "value": "pf_dora", "label": "pf_dora (pt, female)" },
-                { "value": "zf_xiaobei", "label": "zf_xiaobei (zh, female)" },
-                { "value": "zm_yunjian", "label": "zm_yunjian (zh, male)" }
+                {
+                  "value": "bm_george",
+                  "label": "bm_george (en-GB, male)"
+                },
+                {
+                  "value": "bm_lewis",
+                  "label": "bm_lewis (en-GB, male)"
+                },
+                {
+                  "value": "ef_dora",
+                  "label": "ef_dora (es, female)"
+                },
+                {
+                  "value": "em_alex",
+                  "label": "em_alex (es, male)"
+                },
+                {
+                  "value": "ff_siwis",
+                  "label": "ff_siwis (fr, female)"
+                },
+                {
+                  "value": "hf_alpha",
+                  "label": "hf_alpha (hi, female)"
+                },
+                {
+                  "value": "hm_omega",
+                  "label": "hm_omega (hi, male)"
+                },
+                {
+                  "value": "if_sara",
+                  "label": "if_sara (it, female)"
+                },
+                {
+                  "value": "jf_alpha",
+                  "label": "jf_alpha (ja, female)"
+                },
+                {
+                  "value": "jm_kumo",
+                  "label": "jm_kumo (ja, male)"
+                },
+                {
+                  "value": "pf_dora",
+                  "label": "pf_dora (pt, female)"
+                },
+                {
+                  "value": "zf_xiaobei",
+                  "label": "zf_xiaobei (zh, female)"
+                },
+                {
+                  "value": "zm_yunjian",
+                  "label": "zm_yunjian (zh, male)"
+                }
               ],
               "description": "Preset voice. Prefix decodes language + gender (af = American female, bm = British male, etc.)."
             },
@@ -287,9 +553,18 @@
               "group": "quality",
               "defaultValue": "wav",
               "options": [
-                { "value": "wav", "label": "WAV" },
-                { "value": "mp3", "label": "MP3" },
-                { "value": "flac", "label": "FLAC" }
+                {
+                  "value": "wav",
+                  "label": "WAV"
+                },
+                {
+                  "value": "mp3",
+                  "label": "MP3"
+                },
+                {
+                  "value": "flac",
+                  "label": "FLAC"
+                }
               ],
               "description": "Output audio container."
             },
@@ -310,9 +585,14 @@
           "id": "canopylabs/orpheus-3b-0.1-ft",
           "label": "Orpheus 3B",
           "description": "English TTS fine-tuned for natural prosody and expressive delivery. 7 preset voices. $7 per 1M characters.",
-          "supportsGenerationTypes": ["text-to-speech"],
+          "supportsGenerationTypes": [
+            "text-to-speech"
+          ],
           "defaultGenerationType": "text-to-speech",
-          "imageInputs": { "max": 0, "requiredForTypes": [] },
+          "imageInputs": {
+            "max": 0,
+            "requiredForTypes": []
+          },
           "parameters": [
             {
               "key": "voice",
@@ -321,13 +601,34 @@
               "group": "quality",
               "defaultValue": "tara",
               "options": [
-                { "value": "tara", "label": "Tara" },
-                { "value": "leah", "label": "Leah" },
-                { "value": "jess", "label": "Jess" },
-                { "value": "leo", "label": "Leo" },
-                { "value": "dan", "label": "Dan" },
-                { "value": "mia", "label": "Mia" },
-                { "value": "zac", "label": "Zac" }
+                {
+                  "value": "tara",
+                  "label": "Tara"
+                },
+                {
+                  "value": "leah",
+                  "label": "Leah"
+                },
+                {
+                  "value": "jess",
+                  "label": "Jess"
+                },
+                {
+                  "value": "leo",
+                  "label": "Leo"
+                },
+                {
+                  "value": "dan",
+                  "label": "Dan"
+                },
+                {
+                  "value": "mia",
+                  "label": "Mia"
+                },
+                {
+                  "value": "zac",
+                  "label": "Zac"
+                }
               ],
               "description": "Preset voice persona."
             },
@@ -338,8 +639,14 @@
               "group": "quality",
               "defaultValue": "wav",
               "options": [
-                { "value": "wav", "label": "WAV" },
-                { "value": "mp3", "label": "MP3" }
+                {
+                  "value": "wav",
+                  "label": "WAV"
+                },
+                {
+                  "value": "mp3",
+                  "label": "MP3"
+                }
               ],
               "description": "Output audio container."
             },
@@ -360,9 +667,14 @@
           "id": "sesame/csm-1b",
           "label": "Sesame CSM 1B",
           "description": "Sesame conversational speech model (1B). Voice options span conversational and read-speech styles. Best for dialogue agents. $7 per 1M characters.",
-          "supportsGenerationTypes": ["text-to-speech"],
+          "supportsGenerationTypes": [
+            "text-to-speech"
+          ],
           "defaultGenerationType": "text-to-speech",
-          "imageInputs": { "max": 0, "requiredForTypes": [] },
+          "imageInputs": {
+            "max": 0,
+            "requiredForTypes": []
+          },
           "parameters": [
             {
               "key": "voice",
@@ -371,10 +683,22 @@
               "group": "quality",
               "defaultValue": "conversational_a",
               "options": [
-                { "value": "conversational_a", "label": "Conversational A" },
-                { "value": "conversational_b", "label": "Conversational B" },
-                { "value": "read_a", "label": "Read A" },
-                { "value": "read_b", "label": "Read B" }
+                {
+                  "value": "conversational_a",
+                  "label": "Conversational A"
+                },
+                {
+                  "value": "conversational_b",
+                  "label": "Conversational B"
+                },
+                {
+                  "value": "read_a",
+                  "label": "Read A"
+                },
+                {
+                  "value": "read_b",
+                  "label": "Read B"
+                }
               ],
               "description": "Voice / style preset."
             },
@@ -385,8 +709,14 @@
               "group": "quality",
               "defaultValue": "wav",
               "options": [
-                { "value": "wav", "label": "WAV" },
-                { "value": "mp3", "label": "MP3" }
+                {
+                  "value": "wav",
+                  "label": "WAV"
+                },
+                {
+                  "value": "mp3",
+                  "label": "MP3"
+                }
               ],
               "description": "Output audio container."
             }
@@ -396,9 +726,14 @@
           "id": "zyphra/zonos-v0.1-transformer",
           "label": "Zonos v0.1 Transformer",
           "description": "Zyphra Zonos v0.1 (transformer architecture). American + British English voices, male and female. $7 per 1M characters.",
-          "supportsGenerationTypes": ["text-to-speech"],
+          "supportsGenerationTypes": [
+            "text-to-speech"
+          ],
           "defaultGenerationType": "text-to-speech",
-          "imageInputs": { "max": 0, "requiredForTypes": [] },
+          "imageInputs": {
+            "max": 0,
+            "requiredForTypes": []
+          },
           "parameters": [
             {
               "key": "voice",
@@ -407,10 +742,22 @@
               "group": "quality",
               "defaultValue": "american_female",
               "options": [
-                { "value": "american_female", "label": "American Female" },
-                { "value": "american_male", "label": "American Male" },
-                { "value": "british_female", "label": "British Female" },
-                { "value": "british_male", "label": "British Male" }
+                {
+                  "value": "american_female",
+                  "label": "American Female"
+                },
+                {
+                  "value": "american_male",
+                  "label": "American Male"
+                },
+                {
+                  "value": "british_female",
+                  "label": "British Female"
+                },
+                {
+                  "value": "british_male",
+                  "label": "British Male"
+                }
               ],
               "description": "Accent + gender preset."
             },
@@ -421,8 +768,14 @@
               "group": "quality",
               "defaultValue": "wav",
               "options": [
-                { "value": "wav", "label": "WAV" },
-                { "value": "mp3", "label": "MP3" }
+                {
+                  "value": "wav",
+                  "label": "WAV"
+                },
+                {
+                  "value": "mp3",
+                  "label": "MP3"
+                }
               ],
               "description": "Output audio container."
             },
@@ -443,9 +796,14 @@
           "id": "zyphra/zonos-v0.1-hybrid",
           "label": "Zonos v0.1 Hybrid",
           "description": "Zyphra Zonos v0.1 (hybrid architecture). English-only with American + British accents and male/female voices. $7 per 1M characters.",
-          "supportsGenerationTypes": ["text-to-speech"],
+          "supportsGenerationTypes": [
+            "text-to-speech"
+          ],
           "defaultGenerationType": "text-to-speech",
-          "imageInputs": { "max": 0, "requiredForTypes": [] },
+          "imageInputs": {
+            "max": 0,
+            "requiredForTypes": []
+          },
           "parameters": [
             {
               "key": "voice",
@@ -454,10 +812,22 @@
               "group": "quality",
               "defaultValue": "american_female",
               "options": [
-                { "value": "american_female", "label": "American Female" },
-                { "value": "american_male", "label": "American Male" },
-                { "value": "british_female", "label": "British Female" },
-                { "value": "british_male", "label": "British Male" }
+                {
+                  "value": "american_female",
+                  "label": "American Female"
+                },
+                {
+                  "value": "american_male",
+                  "label": "American Male"
+                },
+                {
+                  "value": "british_female",
+                  "label": "British Female"
+                },
+                {
+                  "value": "british_male",
+                  "label": "British Male"
+                }
               ],
               "description": "Accent + gender preset."
             },
@@ -468,12 +838,1731 @@
               "group": "quality",
               "defaultValue": "wav",
               "options": [
-                { "value": "wav", "label": "WAV" },
-                { "value": "mp3", "label": "MP3" }
+                {
+                  "value": "wav",
+                  "label": "WAV"
+                },
+                {
+                  "value": "mp3",
+                  "label": "MP3"
+                }
               ],
               "description": "Output audio container."
             }
           ]
+        }
+      ]
+    },
+    {
+      "id": "gemini",
+      "label": "Google Gemini",
+      "description": "Google Gemini 2.5 native TTS via the Generative Language API. Supports 30 prebuilt voices and natural-language style instructions.",
+      "apiKey": {
+        "label": "Google AI Studio API Key",
+        "envKey": "VITE_GEMINI_API_KEY",
+        "storageKey": "character-creation.api-key.gemini",
+        "docsUrl": "https://aistudio.google.com/app/apikey"
+      },
+      "models": [
+        {
+          "id": "gemini-2.5-flash-preview-tts",
+          "label": "Gemini 2.5 Flash TTS",
+          "description": "Low-latency Gemini 2.5 Flash text-to-speech with single- or dual-speaker output and prompt-driven style control.",
+          "supportsGenerationTypes": [
+            "text-to-speech"
+          ],
+          "defaultGenerationType": "text-to-speech",
+          "parameters": [
+            {
+              "key": "voice",
+              "label": "Voice",
+              "type": "select",
+              "group": "quality",
+              "defaultValue": "Kore",
+              "options": [
+                {
+                  "value": "Achernar",
+                  "label": "Achernar"
+                },
+                {
+                  "value": "Achird",
+                  "label": "Achird"
+                },
+                {
+                  "value": "Algenib",
+                  "label": "Algenib"
+                },
+                {
+                  "value": "Algieba",
+                  "label": "Algieba"
+                },
+                {
+                  "value": "Alnilam",
+                  "label": "Alnilam"
+                },
+                {
+                  "value": "Aoede",
+                  "label": "Aoede"
+                },
+                {
+                  "value": "Autonoe",
+                  "label": "Autonoe"
+                },
+                {
+                  "value": "Callirrhoe",
+                  "label": "Callirrhoe"
+                },
+                {
+                  "value": "Charon",
+                  "label": "Charon"
+                },
+                {
+                  "value": "Despina",
+                  "label": "Despina"
+                },
+                {
+                  "value": "Enceladus",
+                  "label": "Enceladus"
+                },
+                {
+                  "value": "Erinome",
+                  "label": "Erinome"
+                },
+                {
+                  "value": "Fenrir",
+                  "label": "Fenrir"
+                },
+                {
+                  "value": "Gacrux",
+                  "label": "Gacrux"
+                },
+                {
+                  "value": "Iapetus",
+                  "label": "Iapetus"
+                },
+                {
+                  "value": "Kore",
+                  "label": "Kore"
+                },
+                {
+                  "value": "Laomedeia",
+                  "label": "Laomedeia"
+                },
+                {
+                  "value": "Leda",
+                  "label": "Leda"
+                },
+                {
+                  "value": "Orus",
+                  "label": "Orus"
+                },
+                {
+                  "value": "Pulcherrima",
+                  "label": "Pulcherrima"
+                },
+                {
+                  "value": "Puck",
+                  "label": "Puck"
+                },
+                {
+                  "value": "Rasalgethi",
+                  "label": "Rasalgethi"
+                },
+                {
+                  "value": "Sadachbia",
+                  "label": "Sadachbia"
+                },
+                {
+                  "value": "Sadaltager",
+                  "label": "Sadaltager"
+                },
+                {
+                  "value": "Schedar",
+                  "label": "Schedar"
+                },
+                {
+                  "value": "Sulafat",
+                  "label": "Sulafat"
+                },
+                {
+                  "value": "Umbriel",
+                  "label": "Umbriel"
+                },
+                {
+                  "value": "Vindemiatrix",
+                  "label": "Vindemiatrix"
+                },
+                {
+                  "value": "Zephyr",
+                  "label": "Zephyr"
+                },
+                {
+                  "value": "Zubenelgenubi",
+                  "label": "Zubenelgenubi"
+                }
+              ],
+              "description": "Prebuilt Gemini voice."
+            },
+            {
+              "key": "secondVoice",
+              "label": "Second Voice (multi-speaker)",
+              "type": "select",
+              "group": "additional",
+              "defaultValue": "",
+              "options": [
+                {
+                  "value": "",
+                  "label": "Single Speaker"
+                },
+                {
+                  "value": "Achernar",
+                  "label": "Achernar"
+                },
+                {
+                  "value": "Aoede",
+                  "label": "Aoede"
+                },
+                {
+                  "value": "Charon",
+                  "label": "Charon"
+                },
+                {
+                  "value": "Fenrir",
+                  "label": "Fenrir"
+                },
+                {
+                  "value": "Kore",
+                  "label": "Kore"
+                },
+                {
+                  "value": "Leda",
+                  "label": "Leda"
+                },
+                {
+                  "value": "Orus",
+                  "label": "Orus"
+                },
+                {
+                  "value": "Puck",
+                  "label": "Puck"
+                },
+                {
+                  "value": "Zephyr",
+                  "label": "Zephyr"
+                }
+              ],
+              "description": "Optional second speaker for multi-voice dialogue. Use 'Speaker 1:' / 'Speaker 2:' prefixes in the prompt."
+            },
+            {
+              "key": "styleInstructions",
+              "label": "Style Instructions",
+              "type": "text",
+              "group": "additional",
+              "defaultValue": "",
+              "multiline": true,
+              "rows": 3,
+              "description": "Natural-language delivery instructions (tone, pace, emotion)."
+            },
+            {
+              "key": "languageCode",
+              "label": "Language Code",
+              "type": "text",
+              "group": "additional",
+              "defaultValue": "",
+              "placeholder": "en-US",
+              "description": "BCP-47 language code (e.g. en-US, hi-IN). Leave empty for auto-detect."
+            },
+            {
+              "key": "temperature",
+              "label": "Temperature",
+              "type": "number",
+              "group": "additional",
+              "defaultValue": 1,
+              "min": 0,
+              "max": 2,
+              "step": 0.05,
+              "description": "Voice variability."
+            },
+            {
+              "key": "audioFormat",
+              "label": "Audio Format",
+              "type": "select",
+              "group": "quality",
+              "defaultValue": "mp3",
+              "options": [
+                {
+                  "value": "mp3",
+                  "label": "MP3"
+                },
+                {
+                  "value": "wav",
+                  "label": "WAV"
+                },
+                {
+                  "value": "ogg_opus",
+                  "label": "Ogg Opus"
+                }
+              ],
+              "description": "Output audio container (server-side transcoded from PCM)."
+            }
+          ],
+          "imageInputs": {
+            "max": 0,
+            "requiredForTypes": []
+          }
+        },
+        {
+          "id": "gemini-2.5-pro-preview-tts",
+          "label": "Gemini 2.5 Pro TTS",
+          "description": "Higher-fidelity Gemini 2.5 Pro text-to-speech with the same 30 voices and richer prosody.",
+          "supportsGenerationTypes": [
+            "text-to-speech"
+          ],
+          "defaultGenerationType": "text-to-speech",
+          "parameters": [
+            {
+              "key": "voice",
+              "label": "Voice",
+              "type": "select",
+              "group": "quality",
+              "defaultValue": "Kore",
+              "options": [
+                {
+                  "value": "Achernar",
+                  "label": "Achernar"
+                },
+                {
+                  "value": "Achird",
+                  "label": "Achird"
+                },
+                {
+                  "value": "Algenib",
+                  "label": "Algenib"
+                },
+                {
+                  "value": "Algieba",
+                  "label": "Algieba"
+                },
+                {
+                  "value": "Alnilam",
+                  "label": "Alnilam"
+                },
+                {
+                  "value": "Aoede",
+                  "label": "Aoede"
+                },
+                {
+                  "value": "Autonoe",
+                  "label": "Autonoe"
+                },
+                {
+                  "value": "Callirrhoe",
+                  "label": "Callirrhoe"
+                },
+                {
+                  "value": "Charon",
+                  "label": "Charon"
+                },
+                {
+                  "value": "Despina",
+                  "label": "Despina"
+                },
+                {
+                  "value": "Enceladus",
+                  "label": "Enceladus"
+                },
+                {
+                  "value": "Erinome",
+                  "label": "Erinome"
+                },
+                {
+                  "value": "Fenrir",
+                  "label": "Fenrir"
+                },
+                {
+                  "value": "Gacrux",
+                  "label": "Gacrux"
+                },
+                {
+                  "value": "Iapetus",
+                  "label": "Iapetus"
+                },
+                {
+                  "value": "Kore",
+                  "label": "Kore"
+                },
+                {
+                  "value": "Laomedeia",
+                  "label": "Laomedeia"
+                },
+                {
+                  "value": "Leda",
+                  "label": "Leda"
+                },
+                {
+                  "value": "Orus",
+                  "label": "Orus"
+                },
+                {
+                  "value": "Pulcherrima",
+                  "label": "Pulcherrima"
+                },
+                {
+                  "value": "Puck",
+                  "label": "Puck"
+                },
+                {
+                  "value": "Rasalgethi",
+                  "label": "Rasalgethi"
+                },
+                {
+                  "value": "Sadachbia",
+                  "label": "Sadachbia"
+                },
+                {
+                  "value": "Sadaltager",
+                  "label": "Sadaltager"
+                },
+                {
+                  "value": "Schedar",
+                  "label": "Schedar"
+                },
+                {
+                  "value": "Sulafat",
+                  "label": "Sulafat"
+                },
+                {
+                  "value": "Umbriel",
+                  "label": "Umbriel"
+                },
+                {
+                  "value": "Vindemiatrix",
+                  "label": "Vindemiatrix"
+                },
+                {
+                  "value": "Zephyr",
+                  "label": "Zephyr"
+                },
+                {
+                  "value": "Zubenelgenubi",
+                  "label": "Zubenelgenubi"
+                }
+              ],
+              "description": "Prebuilt Gemini voice."
+            },
+            {
+              "key": "secondVoice",
+              "label": "Second Voice (multi-speaker)",
+              "type": "select",
+              "group": "additional",
+              "defaultValue": "",
+              "options": [
+                {
+                  "value": "",
+                  "label": "Single Speaker"
+                },
+                {
+                  "value": "Aoede",
+                  "label": "Aoede"
+                },
+                {
+                  "value": "Charon",
+                  "label": "Charon"
+                },
+                {
+                  "value": "Fenrir",
+                  "label": "Fenrir"
+                },
+                {
+                  "value": "Kore",
+                  "label": "Kore"
+                },
+                {
+                  "value": "Leda",
+                  "label": "Leda"
+                },
+                {
+                  "value": "Orus",
+                  "label": "Orus"
+                },
+                {
+                  "value": "Puck",
+                  "label": "Puck"
+                },
+                {
+                  "value": "Zephyr",
+                  "label": "Zephyr"
+                }
+              ],
+              "description": "Optional second speaker for multi-voice dialogue."
+            },
+            {
+              "key": "styleInstructions",
+              "label": "Style Instructions",
+              "type": "text",
+              "group": "additional",
+              "defaultValue": "",
+              "multiline": true,
+              "rows": 3,
+              "description": "Natural-language delivery instructions."
+            },
+            {
+              "key": "languageCode",
+              "label": "Language Code",
+              "type": "text",
+              "group": "additional",
+              "defaultValue": "",
+              "placeholder": "en-US",
+              "description": "BCP-47 language code."
+            },
+            {
+              "key": "temperature",
+              "label": "Temperature",
+              "type": "number",
+              "group": "additional",
+              "defaultValue": 1,
+              "min": 0,
+              "max": 2,
+              "step": 0.05,
+              "description": "Voice variability."
+            },
+            {
+              "key": "audioFormat",
+              "label": "Audio Format",
+              "type": "select",
+              "group": "quality",
+              "defaultValue": "mp3",
+              "options": [
+                {
+                  "value": "mp3",
+                  "label": "MP3"
+                },
+                {
+                  "value": "wav",
+                  "label": "WAV"
+                },
+                {
+                  "value": "ogg_opus",
+                  "label": "Ogg Opus"
+                }
+              ],
+              "description": "Output audio container."
+            }
+          ],
+          "imageInputs": {
+            "max": 0,
+            "requiredForTypes": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "openai",
+      "label": "OpenAI",
+      "description": "OpenAI native text-to-speech via /v1/audio/speech.",
+      "apiKey": {
+        "label": "OpenAI API Key",
+        "envKey": "VITE_OPENAI_API_KEY",
+        "storageKey": "character-creation.api-key.openai",
+        "docsUrl": "https://platform.openai.com/api-keys"
+      },
+      "models": [
+        {
+          "id": "gpt-4o-mini-tts",
+          "label": "GPT-4o mini TTS",
+          "description": "OpenAI's expressive TTS model with prompt-controllable delivery and 11 voices.",
+          "supportsGenerationTypes": [
+            "text-to-speech"
+          ],
+          "defaultGenerationType": "text-to-speech",
+          "parameters": [
+            {
+              "key": "voice",
+              "label": "Voice",
+              "type": "select",
+              "group": "quality",
+              "defaultValue": "alloy",
+              "options": [
+                {
+                  "value": "alloy",
+                  "label": "Alloy"
+                },
+                {
+                  "value": "ash",
+                  "label": "Ash"
+                },
+                {
+                  "value": "ballad",
+                  "label": "Ballad"
+                },
+                {
+                  "value": "coral",
+                  "label": "Coral"
+                },
+                {
+                  "value": "echo",
+                  "label": "Echo"
+                },
+                {
+                  "value": "fable",
+                  "label": "Fable"
+                },
+                {
+                  "value": "nova",
+                  "label": "Nova"
+                },
+                {
+                  "value": "onyx",
+                  "label": "Onyx"
+                },
+                {
+                  "value": "sage",
+                  "label": "Sage"
+                },
+                {
+                  "value": "shimmer",
+                  "label": "Shimmer"
+                },
+                {
+                  "value": "verse",
+                  "label": "Verse"
+                }
+              ],
+              "description": "Built-in voice."
+            },
+            {
+              "key": "instructions",
+              "label": "Style Instructions",
+              "type": "text",
+              "group": "additional",
+              "defaultValue": "",
+              "multiline": true,
+              "rows": 3,
+              "description": "Natural-language delivery instructions (tone, pace, emotion)."
+            },
+            {
+              "key": "speed",
+              "label": "Speed",
+              "type": "number",
+              "group": "additional",
+              "defaultValue": 1,
+              "min": 0.25,
+              "max": 4,
+              "step": 0.05,
+              "description": "Playback speed multiplier."
+            },
+            {
+              "key": "audioFormat",
+              "label": "Audio Format",
+              "type": "select",
+              "group": "quality",
+              "defaultValue": "mp3",
+              "options": [
+                {
+                  "value": "mp3",
+                  "label": "MP3"
+                },
+                {
+                  "value": "opus",
+                  "label": "Opus"
+                },
+                {
+                  "value": "aac",
+                  "label": "AAC"
+                },
+                {
+                  "value": "flac",
+                  "label": "FLAC"
+                },
+                {
+                  "value": "wav",
+                  "label": "WAV"
+                },
+                {
+                  "value": "pcm",
+                  "label": "PCM"
+                }
+              ],
+              "description": "Output audio container."
+            }
+          ],
+          "imageInputs": {
+            "max": 0,
+            "requiredForTypes": []
+          }
+        },
+        {
+          "id": "tts-1",
+          "label": "TTS-1",
+          "description": "OpenAI low-latency TTS-1 model.",
+          "supportsGenerationTypes": [
+            "text-to-speech"
+          ],
+          "defaultGenerationType": "text-to-speech",
+          "parameters": [
+            {
+              "key": "voice",
+              "label": "Voice",
+              "type": "select",
+              "group": "quality",
+              "defaultValue": "alloy",
+              "options": [
+                {
+                  "value": "alloy",
+                  "label": "Alloy"
+                },
+                {
+                  "value": "ash",
+                  "label": "Ash"
+                },
+                {
+                  "value": "ballad",
+                  "label": "Ballad"
+                },
+                {
+                  "value": "coral",
+                  "label": "Coral"
+                },
+                {
+                  "value": "echo",
+                  "label": "Echo"
+                },
+                {
+                  "value": "fable",
+                  "label": "Fable"
+                },
+                {
+                  "value": "nova",
+                  "label": "Nova"
+                },
+                {
+                  "value": "onyx",
+                  "label": "Onyx"
+                },
+                {
+                  "value": "sage",
+                  "label": "Sage"
+                },
+                {
+                  "value": "shimmer",
+                  "label": "Shimmer"
+                },
+                {
+                  "value": "verse",
+                  "label": "Verse"
+                }
+              ],
+              "description": "Built-in voice."
+            },
+            {
+              "key": "speed",
+              "label": "Speed",
+              "type": "number",
+              "group": "additional",
+              "defaultValue": 1,
+              "min": 0.25,
+              "max": 4,
+              "step": 0.05,
+              "description": "Playback speed multiplier."
+            },
+            {
+              "key": "audioFormat",
+              "label": "Audio Format",
+              "type": "select",
+              "group": "quality",
+              "defaultValue": "mp3",
+              "options": [
+                {
+                  "value": "mp3",
+                  "label": "MP3"
+                },
+                {
+                  "value": "opus",
+                  "label": "Opus"
+                },
+                {
+                  "value": "aac",
+                  "label": "AAC"
+                },
+                {
+                  "value": "flac",
+                  "label": "FLAC"
+                },
+                {
+                  "value": "wav",
+                  "label": "WAV"
+                },
+                {
+                  "value": "pcm",
+                  "label": "PCM"
+                }
+              ],
+              "description": "Output audio container."
+            }
+          ],
+          "imageInputs": {
+            "max": 0,
+            "requiredForTypes": []
+          }
+        },
+        {
+          "id": "tts-1-hd",
+          "label": "TTS-1 HD",
+          "description": "OpenAI high-fidelity TTS-1 HD model.",
+          "supportsGenerationTypes": [
+            "text-to-speech"
+          ],
+          "defaultGenerationType": "text-to-speech",
+          "parameters": [
+            {
+              "key": "voice",
+              "label": "Voice",
+              "type": "select",
+              "group": "quality",
+              "defaultValue": "alloy",
+              "options": [
+                {
+                  "value": "alloy",
+                  "label": "Alloy"
+                },
+                {
+                  "value": "ash",
+                  "label": "Ash"
+                },
+                {
+                  "value": "ballad",
+                  "label": "Ballad"
+                },
+                {
+                  "value": "coral",
+                  "label": "Coral"
+                },
+                {
+                  "value": "echo",
+                  "label": "Echo"
+                },
+                {
+                  "value": "fable",
+                  "label": "Fable"
+                },
+                {
+                  "value": "nova",
+                  "label": "Nova"
+                },
+                {
+                  "value": "onyx",
+                  "label": "Onyx"
+                },
+                {
+                  "value": "sage",
+                  "label": "Sage"
+                },
+                {
+                  "value": "shimmer",
+                  "label": "Shimmer"
+                },
+                {
+                  "value": "verse",
+                  "label": "Verse"
+                }
+              ],
+              "description": "Built-in voice."
+            },
+            {
+              "key": "speed",
+              "label": "Speed",
+              "type": "number",
+              "group": "additional",
+              "defaultValue": 1,
+              "min": 0.25,
+              "max": 4,
+              "step": 0.05,
+              "description": "Playback speed multiplier."
+            },
+            {
+              "key": "audioFormat",
+              "label": "Audio Format",
+              "type": "select",
+              "group": "quality",
+              "defaultValue": "mp3",
+              "options": [
+                {
+                  "value": "mp3",
+                  "label": "MP3"
+                },
+                {
+                  "value": "opus",
+                  "label": "Opus"
+                },
+                {
+                  "value": "aac",
+                  "label": "AAC"
+                },
+                {
+                  "value": "flac",
+                  "label": "FLAC"
+                },
+                {
+                  "value": "wav",
+                  "label": "WAV"
+                },
+                {
+                  "value": "pcm",
+                  "label": "PCM"
+                }
+              ],
+              "description": "Output audio container."
+            }
+          ],
+          "imageInputs": {
+            "max": 0,
+            "requiredForTypes": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "fal",
+      "label": "fal.ai",
+      "description": "fal.ai native TTS endpoints (ElevenLabs, Kokoro, Gemini TTS, F5-TTS, Zonos voice cloning).",
+      "apiKey": {
+        "label": "fal API Key",
+        "envKey": "VITE_FAL_KEY",
+        "storageKey": "character-creation.api-key.fal",
+        "docsUrl": "https://fal.ai/dashboard/keys"
+      },
+      "models": [
+        {
+          "id": "fal-ai/elevenlabs/tts/multilingual-v2",
+          "label": "ElevenLabs Multilingual v2",
+          "description": "ElevenLabs multilingual v2 TTS \u2014 29 languages, fine-grained voice control.",
+          "supportsGenerationTypes": [
+            "text-to-speech"
+          ],
+          "defaultGenerationType": "text-to-speech",
+          "parameters": [
+            {
+              "key": "voice",
+              "label": "Voice",
+              "type": "text",
+              "group": "quality",
+              "defaultValue": "Rachel",
+              "description": "ElevenLabs voice id or built-in name (e.g. Rachel, Aria, Bill)."
+            },
+            {
+              "key": "stability",
+              "label": "Stability",
+              "type": "number",
+              "group": "additional",
+              "defaultValue": 0.5,
+              "min": 0,
+              "max": 1,
+              "step": 0.05,
+              "description": "Lower = more expressive, higher = more stable."
+            },
+            {
+              "key": "similarityBoost",
+              "label": "Similarity Boost",
+              "type": "number",
+              "group": "additional",
+              "defaultValue": 0.75,
+              "min": 0,
+              "max": 1,
+              "step": 0.05,
+              "description": "How closely to match the chosen voice."
+            },
+            {
+              "key": "style",
+              "label": "Style",
+              "type": "number",
+              "group": "additional",
+              "defaultValue": 0,
+              "min": 0,
+              "max": 1,
+              "step": 0.05,
+              "description": "Style exaggeration."
+            },
+            {
+              "key": "speed",
+              "label": "Speed",
+              "type": "number",
+              "group": "additional",
+              "defaultValue": 1,
+              "min": 0.7,
+              "max": 1.2,
+              "step": 0.05,
+              "description": "Playback speed (0.7\u20131.2)."
+            },
+            {
+              "key": "languageCode",
+              "label": "Language Code",
+              "type": "text",
+              "group": "additional",
+              "defaultValue": "",
+              "placeholder": "en",
+              "description": "ISO 639-1 language code (optional)."
+            },
+            {
+              "key": "previousText",
+              "label": "Previous Text",
+              "type": "text",
+              "group": "additional",
+              "defaultValue": "",
+              "multiline": true,
+              "rows": 2,
+              "description": "Preceding text to improve prosody continuity."
+            },
+            {
+              "key": "nextText",
+              "label": "Next Text",
+              "type": "text",
+              "group": "additional",
+              "defaultValue": "",
+              "multiline": true,
+              "rows": 2,
+              "description": "Following text to improve prosody continuity."
+            },
+            {
+              "key": "applyTextNormalization",
+              "label": "Text Normalization",
+              "type": "select",
+              "group": "additional",
+              "defaultValue": "auto",
+              "options": [
+                {
+                  "value": "auto",
+                  "label": "Auto"
+                },
+                {
+                  "value": "on",
+                  "label": "On"
+                },
+                {
+                  "value": "off",
+                  "label": "Off"
+                }
+              ],
+              "description": "Whether to normalise numbers, dates, etc."
+            },
+            {
+              "key": "timestamps",
+              "label": "Return Timestamps",
+              "type": "select",
+              "group": "additional",
+              "defaultValue": "false",
+              "options": [
+                {
+                  "value": "false",
+                  "label": "No"
+                },
+                {
+                  "value": "true",
+                  "label": "Yes"
+                }
+              ],
+              "description": "Include word-level timestamps in the response."
+            }
+          ],
+          "imageInputs": {
+            "max": 0,
+            "requiredForTypes": []
+          }
+        },
+        {
+          "id": "fal-ai/elevenlabs/tts/eleven-v3",
+          "label": "ElevenLabs v3 (Alpha)",
+          "description": "ElevenLabs v3 alpha TTS \u2014 most expressive model.",
+          "supportsGenerationTypes": [
+            "text-to-speech"
+          ],
+          "defaultGenerationType": "text-to-speech",
+          "parameters": [
+            {
+              "key": "voice",
+              "label": "Voice",
+              "type": "text",
+              "group": "quality",
+              "defaultValue": "Rachel",
+              "description": "ElevenLabs voice id or built-in name."
+            },
+            {
+              "key": "stability",
+              "label": "Stability",
+              "type": "number",
+              "group": "additional",
+              "defaultValue": 0.5,
+              "min": 0,
+              "max": 1,
+              "step": 0.05,
+              "description": "Lower = more expressive."
+            },
+            {
+              "key": "languageCode",
+              "label": "Language Code",
+              "type": "text",
+              "group": "additional",
+              "defaultValue": "",
+              "placeholder": "en",
+              "description": "ISO 639-1 language code (optional)."
+            },
+            {
+              "key": "applyTextNormalization",
+              "label": "Text Normalization",
+              "type": "select",
+              "group": "additional",
+              "defaultValue": "auto",
+              "options": [
+                {
+                  "value": "auto",
+                  "label": "Auto"
+                },
+                {
+                  "value": "on",
+                  "label": "On"
+                },
+                {
+                  "value": "off",
+                  "label": "Off"
+                }
+              ],
+              "description": "Whether to normalise numbers, dates, etc."
+            },
+            {
+              "key": "timestamps",
+              "label": "Return Timestamps",
+              "type": "select",
+              "group": "additional",
+              "defaultValue": "false",
+              "options": [
+                {
+                  "value": "false",
+                  "label": "No"
+                },
+                {
+                  "value": "true",
+                  "label": "Yes"
+                }
+              ],
+              "description": "Include word-level timestamps."
+            }
+          ],
+          "imageInputs": {
+            "max": 0,
+            "requiredForTypes": []
+          }
+        },
+        {
+          "id": "fal-ai/elevenlabs/text-to-dialogue/eleven-v3",
+          "label": "ElevenLabs v3 Dialogue",
+          "description": "Multi-speaker dialogue generation. Use the prompt as a JSON list of {speaker, text} or supply via 'inputs'.",
+          "supportsGenerationTypes": [
+            "text-to-speech"
+          ],
+          "defaultGenerationType": "text-to-speech",
+          "parameters": [
+            {
+              "key": "stability",
+              "label": "Stability",
+              "type": "select",
+              "group": "additional",
+              "defaultValue": "0.5",
+              "options": [
+                {
+                  "value": "0",
+                  "label": "Creative (0)"
+                },
+                {
+                  "value": "0.5",
+                  "label": "Balanced (0.5)"
+                },
+                {
+                  "value": "1",
+                  "label": "Robust (1)"
+                }
+              ],
+              "description": "Stability preset."
+            },
+            {
+              "key": "useSpeakerBoost",
+              "label": "Speaker Boost",
+              "type": "select",
+              "group": "additional",
+              "defaultValue": "true",
+              "options": [
+                {
+                  "value": "true",
+                  "label": "On"
+                },
+                {
+                  "value": "false",
+                  "label": "Off"
+                }
+              ],
+              "description": "Enhance speaker similarity."
+            },
+            {
+              "key": "languageCode",
+              "label": "Language Code",
+              "type": "text",
+              "group": "additional",
+              "defaultValue": "",
+              "placeholder": "en",
+              "description": "ISO 639-1 language code."
+            },
+            {
+              "key": "seed",
+              "label": "Seed",
+              "type": "number",
+              "group": "additional",
+              "defaultValue": null,
+              "description": "Deterministic seed."
+            }
+          ],
+          "imageInputs": {
+            "max": 0,
+            "requiredForTypes": []
+          }
+        },
+        {
+          "id": "fal-ai/kokoro/american-english",
+          "label": "Kokoro (American English)",
+          "description": "Kokoro 82M open-weights TTS \u2014 American English voices.",
+          "supportsGenerationTypes": [
+            "text-to-speech"
+          ],
+          "defaultGenerationType": "text-to-speech",
+          "parameters": [
+            {
+              "key": "voice",
+              "label": "Voice",
+              "type": "select",
+              "group": "quality",
+              "defaultValue": "af_heart",
+              "options": [
+                {
+                  "value": "af_heart",
+                  "label": "Heart (F)"
+                },
+                {
+                  "value": "af_alloy",
+                  "label": "Alloy (F)"
+                },
+                {
+                  "value": "af_aoede",
+                  "label": "Aoede (F)"
+                },
+                {
+                  "value": "af_bella",
+                  "label": "Bella (F)"
+                },
+                {
+                  "value": "af_jessica",
+                  "label": "Jessica (F)"
+                },
+                {
+                  "value": "af_kore",
+                  "label": "Kore (F)"
+                },
+                {
+                  "value": "af_nicole",
+                  "label": "Nicole (F)"
+                },
+                {
+                  "value": "af_nova",
+                  "label": "Nova (F)"
+                },
+                {
+                  "value": "af_river",
+                  "label": "River (F)"
+                },
+                {
+                  "value": "af_sarah",
+                  "label": "Sarah (F)"
+                },
+                {
+                  "value": "af_sky",
+                  "label": "Sky (F)"
+                },
+                {
+                  "value": "am_adam",
+                  "label": "Adam (M)"
+                },
+                {
+                  "value": "am_echo",
+                  "label": "Echo (M)"
+                },
+                {
+                  "value": "am_eric",
+                  "label": "Eric (M)"
+                },
+                {
+                  "value": "am_fenrir",
+                  "label": "Fenrir (M)"
+                },
+                {
+                  "value": "am_liam",
+                  "label": "Liam (M)"
+                },
+                {
+                  "value": "am_michael",
+                  "label": "Michael (M)"
+                },
+                {
+                  "value": "am_onyx",
+                  "label": "Onyx (M)"
+                },
+                {
+                  "value": "am_puck",
+                  "label": "Puck (M)"
+                },
+                {
+                  "value": "am_santa",
+                  "label": "Santa (M)"
+                }
+              ],
+              "description": "Voice preset."
+            },
+            {
+              "key": "speed",
+              "label": "Speed",
+              "type": "number",
+              "group": "additional",
+              "defaultValue": 1,
+              "min": 0.5,
+              "max": 2,
+              "step": 0.05,
+              "description": "Playback speed."
+            }
+          ],
+          "imageInputs": {
+            "max": 0,
+            "requiredForTypes": []
+          }
+        },
+        {
+          "id": "fal-ai/kokoro/british-english",
+          "label": "Kokoro (British English)",
+          "description": "Kokoro 82M open-weights TTS \u2014 British English voices.",
+          "supportsGenerationTypes": [
+            "text-to-speech"
+          ],
+          "defaultGenerationType": "text-to-speech",
+          "parameters": [
+            {
+              "key": "voice",
+              "label": "Voice",
+              "type": "select",
+              "group": "quality",
+              "defaultValue": "bf_alice",
+              "options": [
+                {
+                  "value": "bf_alice",
+                  "label": "Alice (F)"
+                },
+                {
+                  "value": "bf_emma",
+                  "label": "Emma (F)"
+                },
+                {
+                  "value": "bf_isabella",
+                  "label": "Isabella (F)"
+                },
+                {
+                  "value": "bf_lily",
+                  "label": "Lily (F)"
+                },
+                {
+                  "value": "bm_daniel",
+                  "label": "Daniel (M)"
+                },
+                {
+                  "value": "bm_fable",
+                  "label": "Fable (M)"
+                },
+                {
+                  "value": "bm_george",
+                  "label": "George (M)"
+                },
+                {
+                  "value": "bm_lewis",
+                  "label": "Lewis (M)"
+                }
+              ],
+              "description": "Voice preset."
+            },
+            {
+              "key": "speed",
+              "label": "Speed",
+              "type": "number",
+              "group": "additional",
+              "defaultValue": 1,
+              "min": 0.5,
+              "max": 2,
+              "step": 0.05,
+              "description": "Playback speed."
+            }
+          ],
+          "imageInputs": {
+            "max": 0,
+            "requiredForTypes": []
+          }
+        },
+        {
+          "id": "fal-ai/kokoro/spanish",
+          "label": "Kokoro (Spanish)",
+          "description": "Kokoro 82M open-weights TTS \u2014 Spanish voices.",
+          "supportsGenerationTypes": [
+            "text-to-speech"
+          ],
+          "defaultGenerationType": "text-to-speech",
+          "parameters": [
+            {
+              "key": "voice",
+              "label": "Voice",
+              "type": "select",
+              "group": "quality",
+              "defaultValue": "ef_dora",
+              "options": [
+                {
+                  "value": "ef_dora",
+                  "label": "Dora (F)"
+                },
+                {
+                  "value": "em_alex",
+                  "label": "Alex (M)"
+                },
+                {
+                  "value": "em_santa",
+                  "label": "Santa (M)"
+                }
+              ],
+              "description": "Voice preset."
+            },
+            {
+              "key": "speed",
+              "label": "Speed",
+              "type": "number",
+              "group": "additional",
+              "defaultValue": 1,
+              "min": 0.5,
+              "max": 2,
+              "step": 0.05,
+              "description": "Playback speed."
+            }
+          ],
+          "imageInputs": {
+            "max": 0,
+            "requiredForTypes": []
+          }
+        },
+        {
+          "id": "fal-ai/gemini-tts",
+          "label": "Gemini TTS (via fal)",
+          "description": "Gemini 2.5 TTS hosted on fal.ai. 30 prebuilt voices, multi-speaker support.",
+          "supportsGenerationTypes": [
+            "text-to-speech"
+          ],
+          "defaultGenerationType": "text-to-speech",
+          "parameters": [
+            {
+              "key": "model",
+              "label": "Model Variant",
+              "type": "select",
+              "group": "quality",
+              "defaultValue": "gemini-2.5-flash-tts",
+              "options": [
+                {
+                  "value": "gemini-2.5-flash-tts",
+                  "label": "Gemini 2.5 Flash TTS"
+                },
+                {
+                  "value": "gemini-2.5-pro-tts",
+                  "label": "Gemini 2.5 Pro TTS"
+                }
+              ],
+              "description": "Underlying Gemini TTS model."
+            },
+            {
+              "key": "voice",
+              "label": "Voice",
+              "type": "select",
+              "group": "quality",
+              "defaultValue": "Kore",
+              "options": [
+                {
+                  "value": "Achernar",
+                  "label": "Achernar"
+                },
+                {
+                  "value": "Achird",
+                  "label": "Achird"
+                },
+                {
+                  "value": "Algenib",
+                  "label": "Algenib"
+                },
+                {
+                  "value": "Algieba",
+                  "label": "Algieba"
+                },
+                {
+                  "value": "Alnilam",
+                  "label": "Alnilam"
+                },
+                {
+                  "value": "Aoede",
+                  "label": "Aoede"
+                },
+                {
+                  "value": "Autonoe",
+                  "label": "Autonoe"
+                },
+                {
+                  "value": "Callirrhoe",
+                  "label": "Callirrhoe"
+                },
+                {
+                  "value": "Charon",
+                  "label": "Charon"
+                },
+                {
+                  "value": "Despina",
+                  "label": "Despina"
+                },
+                {
+                  "value": "Enceladus",
+                  "label": "Enceladus"
+                },
+                {
+                  "value": "Erinome",
+                  "label": "Erinome"
+                },
+                {
+                  "value": "Fenrir",
+                  "label": "Fenrir"
+                },
+                {
+                  "value": "Gacrux",
+                  "label": "Gacrux"
+                },
+                {
+                  "value": "Iapetus",
+                  "label": "Iapetus"
+                },
+                {
+                  "value": "Kore",
+                  "label": "Kore"
+                },
+                {
+                  "value": "Laomedeia",
+                  "label": "Laomedeia"
+                },
+                {
+                  "value": "Leda",
+                  "label": "Leda"
+                },
+                {
+                  "value": "Orus",
+                  "label": "Orus"
+                },
+                {
+                  "value": "Pulcherrima",
+                  "label": "Pulcherrima"
+                },
+                {
+                  "value": "Puck",
+                  "label": "Puck"
+                },
+                {
+                  "value": "Rasalgethi",
+                  "label": "Rasalgethi"
+                },
+                {
+                  "value": "Sadachbia",
+                  "label": "Sadachbia"
+                },
+                {
+                  "value": "Sadaltager",
+                  "label": "Sadaltager"
+                },
+                {
+                  "value": "Schedar",
+                  "label": "Schedar"
+                },
+                {
+                  "value": "Sulafat",
+                  "label": "Sulafat"
+                },
+                {
+                  "value": "Umbriel",
+                  "label": "Umbriel"
+                },
+                {
+                  "value": "Vindemiatrix",
+                  "label": "Vindemiatrix"
+                },
+                {
+                  "value": "Zephyr",
+                  "label": "Zephyr"
+                },
+                {
+                  "value": "Zubenelgenubi",
+                  "label": "Zubenelgenubi"
+                }
+              ],
+              "description": "Prebuilt Gemini voice."
+            },
+            {
+              "key": "styleInstructions",
+              "label": "Style Instructions",
+              "type": "text",
+              "group": "additional",
+              "defaultValue": "",
+              "multiline": true,
+              "rows": 3,
+              "description": "Natural-language delivery instructions."
+            },
+            {
+              "key": "languageCode",
+              "label": "Language Code",
+              "type": "text",
+              "group": "additional",
+              "defaultValue": "",
+              "placeholder": "en-US",
+              "description": "BCP-47 language code (optional)."
+            },
+            {
+              "key": "temperature",
+              "label": "Temperature",
+              "type": "number",
+              "group": "additional",
+              "defaultValue": 1,
+              "min": 0,
+              "max": 2,
+              "step": 0.05,
+              "description": "Voice variability."
+            },
+            {
+              "key": "outputFormat",
+              "label": "Output Format",
+              "type": "select",
+              "group": "quality",
+              "defaultValue": "wav",
+              "options": [
+                {
+                  "value": "wav",
+                  "label": "WAV"
+                },
+                {
+                  "value": "mp3",
+                  "label": "MP3"
+                },
+                {
+                  "value": "ogg_opus",
+                  "label": "Ogg Opus"
+                }
+              ],
+              "description": "Output audio container."
+            }
+          ],
+          "imageInputs": {
+            "max": 0,
+            "requiredForTypes": []
+          }
+        },
+        {
+          "id": "fal-ai/f5-tts",
+          "label": "F5-TTS (Voice Cloning)",
+          "description": "F5-TTS / E2-TTS zero-shot voice cloning. Provide a reference audio URL and optional reference transcript.",
+          "supportsGenerationTypes": [
+            "text-to-speech"
+          ],
+          "defaultGenerationType": "text-to-speech",
+          "parameters": [
+            {
+              "key": "refAudioUrl",
+              "label": "Reference Audio URL",
+              "type": "text",
+              "group": "quality",
+              "defaultValue": "",
+              "placeholder": "https://...",
+              "description": "URL to a short reference clip of the voice to clone (required)."
+            },
+            {
+              "key": "refText",
+              "label": "Reference Transcript",
+              "type": "text",
+              "group": "additional",
+              "defaultValue": "",
+              "multiline": true,
+              "rows": 2,
+              "description": "Transcript of the reference audio (improves cloning fidelity)."
+            },
+            {
+              "key": "modelType",
+              "label": "Model",
+              "type": "select",
+              "group": "quality",
+              "defaultValue": "F5-TTS",
+              "options": [
+                {
+                  "value": "F5-TTS",
+                  "label": "F5-TTS"
+                },
+                {
+                  "value": "E2-TTS",
+                  "label": "E2-TTS"
+                }
+              ],
+              "description": "Underlying model."
+            },
+            {
+              "key": "removeSilence",
+              "label": "Remove Silence",
+              "type": "select",
+              "group": "additional",
+              "defaultValue": "true",
+              "options": [
+                {
+                  "value": "true",
+                  "label": "Yes"
+                },
+                {
+                  "value": "false",
+                  "label": "No"
+                }
+              ],
+              "description": "Trim leading/trailing silence."
+            }
+          ],
+          "imageInputs": {
+            "max": 0,
+            "requiredForTypes": []
+          }
+        },
+        {
+          "id": "fal-ai/zonos",
+          "label": "Zonos (Voice Cloning)",
+          "description": "Zonos zero-shot voice cloning. Provide a reference audio URL.",
+          "supportsGenerationTypes": [
+            "text-to-speech"
+          ],
+          "defaultGenerationType": "text-to-speech",
+          "parameters": [
+            {
+              "key": "referenceAudioUrl",
+              "label": "Reference Audio URL",
+              "type": "text",
+              "group": "quality",
+              "defaultValue": "",
+              "placeholder": "https://...",
+              "description": "URL to a reference clip of the voice to clone (required)."
+            }
+          ],
+          "imageInputs": {
+            "max": 0,
+            "requiredForTypes": []
+          }
         }
       ]
     }

@@ -1,4 +1,5 @@
 """Application settings. Reads repo-root .env, accepts legacy VITE_* aliases."""
+
 from __future__ import annotations
 
 import os
@@ -33,8 +34,9 @@ class Settings(BaseSettings):
 
     workspace_root: Path = Field(default=_WORKSPACE_ROOT)
     output_dir: Path = Field(default=_WORKSPACE_ROOT / "output")
-    temp_dir: Path = Field(default=_WORKSPACE_ROOT / "_temp")
+    temp_dir: Path = Field(default=_WORKSPACE_ROOT / "tmp")
     datasets_dir: Path = Field(default=_WORKSPACE_ROOT / "datasets")
+    lora_jobs_dir: Path = Field(default=_WORKSPACE_ROOT / "lora_jobs")
     logs_dir: Path = Field(default=_WORKSPACE_ROOT / "logs")
     providers_dir: Path = Field(
         default=_WORKSPACE_ROOT / "src" / "config" / "providers"
@@ -94,5 +96,6 @@ def get_settings() -> Settings:
     s.output_dir.mkdir(parents=True, exist_ok=True)
     s.temp_dir.mkdir(parents=True, exist_ok=True)
     s.datasets_dir.mkdir(parents=True, exist_ok=True)
+    s.lora_jobs_dir.mkdir(parents=True, exist_ok=True)
     s.logs_dir.mkdir(parents=True, exist_ok=True)
     return s

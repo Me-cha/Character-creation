@@ -35,7 +35,7 @@ single source of truth for both frontend UI and backend dispatch.
   single request.
 - Generation history, character profiles, datasets, and LoRA jobs are stored in
   MongoDB (see `server/app/db/mongo.py` for the indexed collections).
-- Character datasets are written to `_temp/<character>/Dataset/<trigger>_dataset/`
+- Character datasets are written to `datasets/<character>/Dataset/<trigger>_dataset/`
   and packaged to multi-part `.zip.NNN` chunks capped at `MAX_UPLOAD_MB` (default
   900 MB) before being handed to fal.ai for LoRA training.
 - To add or change provider models / parameters, edit the JSON under

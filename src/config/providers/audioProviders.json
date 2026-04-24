@@ -15,11 +15,16 @@
           "id": "google/lyria-3-pro-preview",
           "label": "Lyria 3 Pro (Music)",
           "description": "Google Lyria 3 Pro generates full-length, structurally coherent songs (verses, choruses, bridges) at 48kHz stereo from text prompts or images. Priced at ~$0.08 per song.",
-          "supportsGenerationTypes": ["text-to-audio", "image-to-audio"],
+          "supportsGenerationTypes": [
+            "text-to-audio",
+            "image-to-audio"
+          ],
           "defaultGenerationType": "text-to-audio",
           "imageInputs": {
             "max": 1,
-            "requiredForTypes": ["image-to-audio"]
+            "requiredForTypes": [
+              "image-to-audio"
+            ]
           },
           "parameters": [
             {
@@ -60,8 +65,14 @@
               "group": "quality",
               "defaultValue": "wav",
               "options": [
-                { "value": "wav", "label": "WAV (48kHz stereo)" },
-                { "value": "mp3", "label": "MP3" }
+                {
+                  "value": "wav",
+                  "label": "WAV (48kHz stereo)"
+                },
+                {
+                  "value": "mp3",
+                  "label": "MP3"
+                }
               ],
               "description": "Output audio container."
             }
@@ -71,11 +82,16 @@
           "id": "google/lyria-3-clip-preview",
           "label": "Lyria 3 Clip (30s)",
           "description": "Google Lyria 3 Clip generates short 30-second clips, loops, or previews at 48kHz stereo. Priced at ~$0.04 per clip.",
-          "supportsGenerationTypes": ["text-to-audio", "image-to-audio"],
+          "supportsGenerationTypes": [
+            "text-to-audio",
+            "image-to-audio"
+          ],
           "defaultGenerationType": "text-to-audio",
           "imageInputs": {
             "max": 1,
-            "requiredForTypes": ["image-to-audio"]
+            "requiredForTypes": [
+              "image-to-audio"
+            ]
           },
           "parameters": [
             {
@@ -105,8 +121,14 @@
               "group": "quality",
               "defaultValue": "wav",
               "options": [
-                { "value": "wav", "label": "WAV (48kHz stereo)" },
-                { "value": "mp3", "label": "MP3" }
+                {
+                  "value": "wav",
+                  "label": "WAV (48kHz stereo)"
+                },
+                {
+                  "value": "mp3",
+                  "label": "MP3"
+                }
               ],
               "description": "Output audio container."
             }
@@ -116,9 +138,14 @@
           "id": "openai/gpt-audio",
           "label": "OpenAI GPT Audio",
           "description": "OpenAI's flagship audio chat model. Produces natural-sounding voice output with consistent voice identity. $2.50/M input tokens, $10/M output tokens.",
-          "supportsGenerationTypes": ["text-to-audio"],
+          "supportsGenerationTypes": [
+            "text-to-audio"
+          ],
           "defaultGenerationType": "text-to-audio",
-          "imageInputs": { "max": 0, "requiredForTypes": [] },
+          "imageInputs": {
+            "max": 0,
+            "requiredForTypes": []
+          },
           "parameters": [
             {
               "key": "voice",
@@ -127,17 +154,50 @@
               "group": "quality",
               "defaultValue": "alloy",
               "options": [
-                { "value": "alloy", "label": "Alloy" },
-                { "value": "ash", "label": "Ash" },
-                { "value": "ballad", "label": "Ballad" },
-                { "value": "coral", "label": "Coral" },
-                { "value": "echo", "label": "Echo" },
-                { "value": "fable", "label": "Fable" },
-                { "value": "nova", "label": "Nova" },
-                { "value": "onyx", "label": "Onyx" },
-                { "value": "sage", "label": "Sage" },
-                { "value": "shimmer", "label": "Shimmer" },
-                { "value": "verse", "label": "Verse" }
+                {
+                  "value": "alloy",
+                  "label": "Alloy"
+                },
+                {
+                  "value": "ash",
+                  "label": "Ash"
+                },
+                {
+                  "value": "ballad",
+                  "label": "Ballad"
+                },
+                {
+                  "value": "coral",
+                  "label": "Coral"
+                },
+                {
+                  "value": "echo",
+                  "label": "Echo"
+                },
+                {
+                  "value": "fable",
+                  "label": "Fable"
+                },
+                {
+                  "value": "nova",
+                  "label": "Nova"
+                },
+                {
+                  "value": "onyx",
+                  "label": "Onyx"
+                },
+                {
+                  "value": "sage",
+                  "label": "Sage"
+                },
+                {
+                  "value": "shimmer",
+                  "label": "Shimmer"
+                },
+                {
+                  "value": "verse",
+                  "label": "Verse"
+                }
               ],
               "description": "Voice persona used for synthesis."
             },
@@ -148,11 +208,26 @@
               "group": "quality",
               "defaultValue": "mp3",
               "options": [
-                { "value": "mp3", "label": "MP3" },
-                { "value": "wav", "label": "WAV" },
-                { "value": "flac", "label": "FLAC" },
-                { "value": "opus", "label": "Opus" },
-                { "value": "pcm16", "label": "PCM16" }
+                {
+                  "value": "mp3",
+                  "label": "MP3"
+                },
+                {
+                  "value": "wav",
+                  "label": "WAV"
+                },
+                {
+                  "value": "flac",
+                  "label": "FLAC"
+                },
+                {
+                  "value": "opus",
+                  "label": "Opus"
+                },
+                {
+                  "value": "pcm16",
+                  "label": "PCM16"
+                }
               ],
               "description": "Output audio container/codec."
             },
@@ -195,9 +270,14 @@
           "id": "openai/gpt-audio-mini",
           "label": "OpenAI GPT Audio Mini",
           "description": "Cost-efficient GPT Audio variant. $0.60/M input tokens, $2.40/M output tokens.",
-          "supportsGenerationTypes": ["text-to-audio"],
+          "supportsGenerationTypes": [
+            "text-to-audio"
+          ],
           "defaultGenerationType": "text-to-audio",
-          "imageInputs": { "max": 0, "requiredForTypes": [] },
+          "imageInputs": {
+            "max": 0,
+            "requiredForTypes": []
+          },
           "parameters": [
             {
               "key": "voice",
@@ -206,17 +286,50 @@
               "group": "quality",
               "defaultValue": "alloy",
               "options": [
-                { "value": "alloy", "label": "Alloy" },
-                { "value": "ash", "label": "Ash" },
-                { "value": "ballad", "label": "Ballad" },
-                { "value": "coral", "label": "Coral" },
-                { "value": "echo", "label": "Echo" },
-                { "value": "fable", "label": "Fable" },
-                { "value": "nova", "label": "Nova" },
-                { "value": "onyx", "label": "Onyx" },
-                { "value": "sage", "label": "Sage" },
-                { "value": "shimmer", "label": "Shimmer" },
-                { "value": "verse", "label": "Verse" }
+                {
+                  "value": "alloy",
+                  "label": "Alloy"
+                },
+                {
+                  "value": "ash",
+                  "label": "Ash"
+                },
+                {
+                  "value": "ballad",
+                  "label": "Ballad"
+                },
+                {
+                  "value": "coral",
+                  "label": "Coral"
+                },
+                {
+                  "value": "echo",
+                  "label": "Echo"
+                },
+                {
+                  "value": "fable",
+                  "label": "Fable"
+                },
+                {
+                  "value": "nova",
+                  "label": "Nova"
+                },
+                {
+                  "value": "onyx",
+                  "label": "Onyx"
+                },
+                {
+                  "value": "sage",
+                  "label": "Sage"
+                },
+                {
+                  "value": "shimmer",
+                  "label": "Shimmer"
+                },
+                {
+                  "value": "verse",
+                  "label": "Verse"
+                }
               ],
               "description": "Voice persona."
             },
@@ -227,11 +340,26 @@
               "group": "quality",
               "defaultValue": "mp3",
               "options": [
-                { "value": "mp3", "label": "MP3" },
-                { "value": "wav", "label": "WAV" },
-                { "value": "flac", "label": "FLAC" },
-                { "value": "opus", "label": "Opus" },
-                { "value": "pcm16", "label": "PCM16" }
+                {
+                  "value": "mp3",
+                  "label": "MP3"
+                },
+                {
+                  "value": "wav",
+                  "label": "WAV"
+                },
+                {
+                  "value": "flac",
+                  "label": "FLAC"
+                },
+                {
+                  "value": "opus",
+                  "label": "Opus"
+                },
+                {
+                  "value": "pcm16",
+                  "label": "PCM16"
+                }
               ],
               "description": "Output audio container/codec."
             },
@@ -273,10 +401,15 @@
         {
           "id": "openai/gpt-4o-audio-preview",
           "label": "GPT-4o Audio (Input)",
-          "description": "GPT-4o audio preview accepts audio inputs as prompts; useful for analysis/transcription-style flows. Audio output not currently supported by this snapshot — text-only response.",
-          "supportsGenerationTypes": ["text-to-audio"],
+          "description": "GPT-4o audio preview accepts audio inputs as prompts; useful for analysis/transcription-style flows. Audio output not currently supported by this snapshot \u2014 text-only response.",
+          "supportsGenerationTypes": [
+            "text-to-audio"
+          ],
           "defaultGenerationType": "text-to-audio",
-          "imageInputs": { "max": 0, "requiredForTypes": [] },
+          "imageInputs": {
+            "max": 0,
+            "requiredForTypes": []
+          },
           "parameters": [
             {
               "key": "voice",
@@ -285,12 +418,30 @@
               "group": "quality",
               "defaultValue": "alloy",
               "options": [
-                { "value": "alloy", "label": "Alloy" },
-                { "value": "echo", "label": "Echo" },
-                { "value": "fable", "label": "Fable" },
-                { "value": "onyx", "label": "Onyx" },
-                { "value": "nova", "label": "Nova" },
-                { "value": "shimmer", "label": "Shimmer" }
+                {
+                  "value": "alloy",
+                  "label": "Alloy"
+                },
+                {
+                  "value": "echo",
+                  "label": "Echo"
+                },
+                {
+                  "value": "fable",
+                  "label": "Fable"
+                },
+                {
+                  "value": "onyx",
+                  "label": "Onyx"
+                },
+                {
+                  "value": "nova",
+                  "label": "Nova"
+                },
+                {
+                  "value": "shimmer",
+                  "label": "Shimmer"
+                }
               ],
               "description": "Voice persona (when synthesis is enabled)."
             },
@@ -301,11 +452,26 @@
               "group": "quality",
               "defaultValue": "mp3",
               "options": [
-                { "value": "mp3", "label": "MP3" },
-                { "value": "wav", "label": "WAV" },
-                { "value": "flac", "label": "FLAC" },
-                { "value": "opus", "label": "Opus" },
-                { "value": "pcm16", "label": "PCM16" }
+                {
+                  "value": "mp3",
+                  "label": "MP3"
+                },
+                {
+                  "value": "wav",
+                  "label": "WAV"
+                },
+                {
+                  "value": "flac",
+                  "label": "FLAC"
+                },
+                {
+                  "value": "opus",
+                  "label": "Opus"
+                },
+                {
+                  "value": "pcm16",
+                  "label": "PCM16"
+                }
               ],
               "description": "Output audio container/codec."
             },
@@ -332,6 +498,683 @@
               "description": "Output token budget."
             }
           ]
+        }
+      ]
+    },
+    {
+      "id": "fal",
+      "label": "fal.ai",
+      "description": "fal.ai native text-to-audio models (music & sound effects). Calls go through fal_client.subscribe with the model endpoint id.",
+      "apiKey": {
+        "label": "fal API Key",
+        "envKey": "VITE_FAL_KEY",
+        "storageKey": "character-creation.api-key.fal",
+        "docsUrl": "https://fal.ai/dashboard/keys"
+      },
+      "models": [
+        {
+          "id": "fal-ai/lyria2",
+          "label": "Lyria 2 (Music)",
+          "description": "Google Lyria 2 generates 30s 48kHz WAV music from descriptive prompts. Supports negative prompts and seed-based reproducibility.",
+          "supportsGenerationTypes": [
+            "text-to-audio"
+          ],
+          "defaultGenerationType": "text-to-audio",
+          "parameters": [
+            {
+              "key": "negativePrompt",
+              "label": "Negative Prompt",
+              "type": "text",
+              "group": "additional",
+              "defaultValue": "low quality",
+              "multiline": true,
+              "rows": 2,
+              "description": "Elements to exclude from the generated audio."
+            },
+            {
+              "key": "seed",
+              "label": "Seed",
+              "type": "number",
+              "group": "additional",
+              "defaultValue": null,
+              "description": "Deterministic seed."
+            }
+          ],
+          "imageInputs": {
+            "max": 0,
+            "requiredForTypes": []
+          }
+        },
+        {
+          "id": "fal-ai/elevenlabs/music",
+          "label": "ElevenLabs Music",
+          "description": "ElevenLabs Music produces full songs from a prompt or composition plan, up to 600 seconds.",
+          "supportsGenerationTypes": [
+            "text-to-audio"
+          ],
+          "defaultGenerationType": "text-to-audio",
+          "parameters": [
+            {
+              "key": "musicLengthMs",
+              "label": "Length (ms)",
+              "type": "number",
+              "group": "quality",
+              "defaultValue": 30000,
+              "min": 3000,
+              "max": 600000,
+              "step": 1000,
+              "description": "Length of the song in milliseconds (3000\u2013600000)."
+            },
+            {
+              "key": "forceInstrumental",
+              "label": "Force Instrumental",
+              "type": "select",
+              "group": "additional",
+              "defaultValue": "false",
+              "options": [
+                {
+                  "value": "false",
+                  "label": "Allow Vocals"
+                },
+                {
+                  "value": "true",
+                  "label": "Instrumental Only"
+                }
+              ],
+              "description": "Guarantee a vocal-free track."
+            },
+            {
+              "key": "outputFormat",
+              "label": "Output Format",
+              "type": "select",
+              "group": "quality",
+              "defaultValue": "mp3_44100_128",
+              "options": [
+                {
+                  "value": "mp3_22050_32",
+                  "label": "MP3 22kHz / 32kbps"
+                },
+                {
+                  "value": "mp3_44100_64",
+                  "label": "MP3 44.1kHz / 64kbps"
+                },
+                {
+                  "value": "mp3_44100_96",
+                  "label": "MP3 44.1kHz / 96kbps"
+                },
+                {
+                  "value": "mp3_44100_128",
+                  "label": "MP3 44.1kHz / 128kbps"
+                },
+                {
+                  "value": "mp3_44100_192",
+                  "label": "MP3 44.1kHz / 192kbps"
+                },
+                {
+                  "value": "pcm_16000",
+                  "label": "PCM 16kHz"
+                },
+                {
+                  "value": "pcm_22050",
+                  "label": "PCM 22kHz"
+                },
+                {
+                  "value": "pcm_24000",
+                  "label": "PCM 24kHz"
+                },
+                {
+                  "value": "pcm_44100",
+                  "label": "PCM 44.1kHz"
+                },
+                {
+                  "value": "opus_48000_128",
+                  "label": "Opus 48kHz / 128kbps"
+                }
+              ],
+              "description": "Codec, sample rate and bitrate of the output."
+            }
+          ],
+          "imageInputs": {
+            "max": 0,
+            "requiredForTypes": []
+          }
+        },
+        {
+          "id": "fal-ai/elevenlabs/sound-effects/v2",
+          "label": "ElevenLabs Sound Effects v2",
+          "description": "Generate sound effects from a text description (0.5\u201322s). Supports loopable output.",
+          "supportsGenerationTypes": [
+            "text-to-audio"
+          ],
+          "defaultGenerationType": "text-to-audio",
+          "parameters": [
+            {
+              "key": "durationSeconds",
+              "label": "Duration (s)",
+              "type": "number",
+              "group": "quality",
+              "defaultValue": null,
+              "min": 0.5,
+              "max": 22,
+              "step": 0.5,
+              "description": "Effect duration in seconds (0.5\u201322). Leave blank for auto."
+            },
+            {
+              "key": "promptInfluence",
+              "label": "Prompt Influence",
+              "type": "number",
+              "group": "additional",
+              "defaultValue": 0.3,
+              "min": 0,
+              "max": 1,
+              "step": 0.05,
+              "description": "Higher values follow the prompt more strictly."
+            },
+            {
+              "key": "loop",
+              "label": "Loopable",
+              "type": "select",
+              "group": "additional",
+              "defaultValue": "false",
+              "options": [
+                {
+                  "value": "false",
+                  "label": "No"
+                },
+                {
+                  "value": "true",
+                  "label": "Yes"
+                }
+              ],
+              "description": "Create a sound effect that loops smoothly."
+            },
+            {
+              "key": "outputFormat",
+              "label": "Output Format",
+              "type": "select",
+              "group": "quality",
+              "defaultValue": "mp3_44100_128",
+              "options": [
+                {
+                  "value": "mp3_44100_64",
+                  "label": "MP3 44.1kHz / 64kbps"
+                },
+                {
+                  "value": "mp3_44100_128",
+                  "label": "MP3 44.1kHz / 128kbps"
+                },
+                {
+                  "value": "mp3_44100_192",
+                  "label": "MP3 44.1kHz / 192kbps"
+                },
+                {
+                  "value": "pcm_24000",
+                  "label": "PCM 24kHz"
+                },
+                {
+                  "value": "pcm_44100",
+                  "label": "PCM 44.1kHz"
+                },
+                {
+                  "value": "opus_48000_128",
+                  "label": "Opus 48kHz / 128kbps"
+                }
+              ],
+              "description": "Output codec, sample rate and bitrate."
+            }
+          ],
+          "imageInputs": {
+            "max": 0,
+            "requiredForTypes": []
+          }
+        },
+        {
+          "id": "fal-ai/minimax-music/v2.6",
+          "label": "MiniMax Music 2.6",
+          "description": "MiniMax Music 2.6 produces full tracks with vocals, backing music, and arrangement from a style prompt and lyrics.",
+          "supportsGenerationTypes": [
+            "text-to-audio"
+          ],
+          "defaultGenerationType": "text-to-audio",
+          "parameters": [
+            {
+              "key": "lyrics",
+              "label": "Lyrics",
+              "type": "text",
+              "group": "additional",
+              "defaultValue": "",
+              "multiline": true,
+              "rows": 6,
+              "description": "Song lyrics with [verse], [chorus], etc. Required when not instrumental."
+            },
+            {
+              "key": "isInstrumental",
+              "label": "Instrumental",
+              "type": "select",
+              "group": "additional",
+              "defaultValue": "false",
+              "options": [
+                {
+                  "value": "false",
+                  "label": "With Vocals"
+                },
+                {
+                  "value": "true",
+                  "label": "Instrumental"
+                }
+              ],
+              "description": "Generate a vocal-free instrumental track."
+            },
+            {
+              "key": "lyricsOptimizer",
+              "label": "Auto-generate Lyrics",
+              "type": "select",
+              "group": "additional",
+              "defaultValue": "false",
+              "options": [
+                {
+                  "value": "false",
+                  "label": "Off"
+                },
+                {
+                  "value": "true",
+                  "label": "On"
+                }
+              ],
+              "description": "Automatically generate lyrics from the prompt when lyrics are empty."
+            },
+            {
+              "key": "sampleRate",
+              "label": "Sample Rate",
+              "type": "select",
+              "group": "quality",
+              "defaultValue": "44100",
+              "options": [
+                {
+                  "value": "16000",
+                  "label": "16 kHz"
+                },
+                {
+                  "value": "24000",
+                  "label": "24 kHz"
+                },
+                {
+                  "value": "32000",
+                  "label": "32 kHz"
+                },
+                {
+                  "value": "44100",
+                  "label": "44.1 kHz"
+                }
+              ],
+              "description": "Audio sample rate."
+            },
+            {
+              "key": "bitrate",
+              "label": "Bitrate",
+              "type": "select",
+              "group": "quality",
+              "defaultValue": "256000",
+              "options": [
+                {
+                  "value": "32000",
+                  "label": "32 kbps"
+                },
+                {
+                  "value": "64000",
+                  "label": "64 kbps"
+                },
+                {
+                  "value": "128000",
+                  "label": "128 kbps"
+                },
+                {
+                  "value": "256000",
+                  "label": "256 kbps"
+                }
+              ],
+              "description": "Audio bitrate."
+            },
+            {
+              "key": "audioFormat",
+              "label": "Audio Format",
+              "type": "select",
+              "group": "quality",
+              "defaultValue": "mp3",
+              "options": [
+                {
+                  "value": "mp3",
+                  "label": "MP3"
+                },
+                {
+                  "value": "wav",
+                  "label": "WAV"
+                },
+                {
+                  "value": "pcm",
+                  "label": "PCM"
+                }
+              ],
+              "description": "Output audio container."
+            }
+          ],
+          "imageInputs": {
+            "max": 0,
+            "requiredForTypes": []
+          }
+        },
+        {
+          "id": "fal-ai/stable-audio-25/text-to-audio",
+          "label": "Stable Audio 2.5",
+          "description": "StabilityAI Stable Audio 2.5 generates music and sound effects up to 190 seconds long.",
+          "supportsGenerationTypes": [
+            "text-to-audio"
+          ],
+          "defaultGenerationType": "text-to-audio",
+          "parameters": [
+            {
+              "key": "secondsTotal",
+              "label": "Duration (s)",
+              "type": "number",
+              "group": "quality",
+              "defaultValue": 30,
+              "min": 1,
+              "max": 190,
+              "step": 1,
+              "description": "Length of the generated clip in seconds."
+            },
+            {
+              "key": "numInferenceSteps",
+              "label": "Inference Steps",
+              "type": "number",
+              "group": "quality",
+              "defaultValue": 8,
+              "min": 1,
+              "max": 50,
+              "step": 1,
+              "description": "Diffusion denoising steps."
+            },
+            {
+              "key": "guidanceScale",
+              "label": "Guidance Scale",
+              "type": "number",
+              "group": "additional",
+              "defaultValue": 1,
+              "min": 0,
+              "max": 20,
+              "step": 0.1,
+              "description": "How strictly to follow the prompt."
+            },
+            {
+              "key": "seed",
+              "label": "Seed",
+              "type": "number",
+              "group": "additional",
+              "defaultValue": null,
+              "description": "Deterministic seed."
+            }
+          ],
+          "imageInputs": {
+            "max": 0,
+            "requiredForTypes": []
+          }
+        },
+        {
+          "id": "fal-ai/ace-step",
+          "label": "ACE-Step",
+          "description": "ACE-Step generates music with optional lyrics from genre tags. Highly tunable diffusion sampler.",
+          "supportsGenerationTypes": [
+            "text-to-audio"
+          ],
+          "defaultGenerationType": "text-to-audio",
+          "parameters": [
+            {
+              "key": "lyrics",
+              "label": "Lyrics",
+              "type": "text",
+              "group": "additional",
+              "defaultValue": "",
+              "multiline": true,
+              "rows": 6,
+              "description": "Lyrics with [verse]/[chorus]/[bridge]. Use [inst] for instrumental."
+            },
+            {
+              "key": "duration",
+              "label": "Duration (s)",
+              "type": "number",
+              "group": "quality",
+              "defaultValue": 60,
+              "min": 5,
+              "max": 240,
+              "step": 1,
+              "description": "Length of generated audio."
+            },
+            {
+              "key": "numberOfSteps",
+              "label": "Steps",
+              "type": "number",
+              "group": "quality",
+              "defaultValue": 27,
+              "min": 1,
+              "max": 100,
+              "step": 1,
+              "description": "Number of diffusion steps."
+            },
+            {
+              "key": "scheduler",
+              "label": "Scheduler",
+              "type": "select",
+              "group": "additional",
+              "defaultValue": "euler",
+              "options": [
+                {
+                  "value": "euler",
+                  "label": "Euler"
+                },
+                {
+                  "value": "heun",
+                  "label": "Heun"
+                }
+              ],
+              "description": "Sampler scheduler."
+            },
+            {
+              "key": "guidanceType",
+              "label": "Guidance Type",
+              "type": "select",
+              "group": "additional",
+              "defaultValue": "apg",
+              "options": [
+                {
+                  "value": "cfg",
+                  "label": "CFG"
+                },
+                {
+                  "value": "apg",
+                  "label": "APG"
+                },
+                {
+                  "value": "cfg_star",
+                  "label": "CFG*"
+                }
+              ],
+              "description": "CFG variant."
+            },
+            {
+              "key": "guidanceScale",
+              "label": "Guidance Scale",
+              "type": "number",
+              "group": "additional",
+              "defaultValue": 15,
+              "min": 0,
+              "max": 30,
+              "step": 0.5,
+              "description": "Overall guidance strength."
+            },
+            {
+              "key": "tagGuidanceScale",
+              "label": "Tag Guidance",
+              "type": "number",
+              "group": "additional",
+              "defaultValue": 5,
+              "min": 0,
+              "max": 30,
+              "step": 0.5,
+              "description": "Guidance scale for genre tags."
+            },
+            {
+              "key": "lyricGuidanceScale",
+              "label": "Lyric Guidance",
+              "type": "number",
+              "group": "additional",
+              "defaultValue": 1.5,
+              "min": 0,
+              "max": 30,
+              "step": 0.5,
+              "description": "Guidance scale for lyrics."
+            },
+            {
+              "key": "granularityScale",
+              "label": "Granularity",
+              "type": "number",
+              "group": "additional",
+              "defaultValue": 10,
+              "min": 1,
+              "max": 50,
+              "step": 1,
+              "description": "Higher values reduce artifacts."
+            },
+            {
+              "key": "seed",
+              "label": "Seed",
+              "type": "number",
+              "group": "additional",
+              "defaultValue": null,
+              "description": "Deterministic seed."
+            }
+          ],
+          "imageInputs": {
+            "max": 0,
+            "requiredForTypes": []
+          }
+        },
+        {
+          "id": "fal-ai/mmaudio-v2/text-to-audio",
+          "label": "MMAudio v2",
+          "description": "MMAudio v2 generates audio (sound design / SFX) synchronized to a text prompt.",
+          "supportsGenerationTypes": [
+            "text-to-audio"
+          ],
+          "defaultGenerationType": "text-to-audio",
+          "parameters": [
+            {
+              "key": "negativePrompt",
+              "label": "Negative Prompt",
+              "type": "text",
+              "group": "additional",
+              "defaultValue": "",
+              "multiline": true,
+              "rows": 2,
+              "description": "Elements to discourage in the audio."
+            },
+            {
+              "key": "duration",
+              "label": "Duration (s)",
+              "type": "number",
+              "group": "quality",
+              "defaultValue": 8,
+              "min": 1,
+              "max": 30,
+              "step": 1,
+              "description": "Audio length in seconds."
+            },
+            {
+              "key": "numSteps",
+              "label": "Steps",
+              "type": "number",
+              "group": "quality",
+              "defaultValue": 25,
+              "min": 1,
+              "max": 100,
+              "step": 1,
+              "description": "Diffusion steps."
+            },
+            {
+              "key": "cfgStrength",
+              "label": "CFG Strength",
+              "type": "number",
+              "group": "additional",
+              "defaultValue": 4.5,
+              "min": 0,
+              "max": 20,
+              "step": 0.1,
+              "description": "Classifier-free guidance strength."
+            },
+            {
+              "key": "seed",
+              "label": "Seed",
+              "type": "number",
+              "group": "additional",
+              "defaultValue": null,
+              "description": "Deterministic seed."
+            }
+          ],
+          "imageInputs": {
+            "max": 0,
+            "requiredForTypes": []
+          }
+        },
+        {
+          "id": "cassetteai/music-generator",
+          "label": "Cassette Music Generator",
+          "description": "CassetteAI 44.1kHz stereo music generator (up to 3 minutes).",
+          "supportsGenerationTypes": [
+            "text-to-audio"
+          ],
+          "defaultGenerationType": "text-to-audio",
+          "parameters": [
+            {
+              "key": "duration",
+              "label": "Duration (s)",
+              "type": "number",
+              "group": "quality",
+              "defaultValue": 50,
+              "min": 1,
+              "max": 180,
+              "step": 1,
+              "description": "Track length in seconds (max 180)."
+            }
+          ],
+          "imageInputs": {
+            "max": 0,
+            "requiredForTypes": []
+          }
+        },
+        {
+          "id": "cassetteai/sound-effects-generator",
+          "label": "Cassette Sound Effects",
+          "description": "CassetteAI realistic sound effects up to 30 seconds long.",
+          "supportsGenerationTypes": [
+            "text-to-audio"
+          ],
+          "defaultGenerationType": "text-to-audio",
+          "parameters": [
+            {
+              "key": "duration",
+              "label": "Duration (s)",
+              "type": "number",
+              "group": "quality",
+              "defaultValue": 10,
+              "min": 1,
+              "max": 30,
+              "step": 1,
+              "description": "Effect length in seconds (max 30)."
+            }
+          ],
+          "imageInputs": {
+            "max": 0,
+            "requiredForTypes": []
+          }
         }
       ]
     }

@@ -15,7 +15,9 @@ import httpx
 from ..clients.base import GenerationRequestCtx, GenerationResult
 from ..clients.fal import falClient
 from ..clients.gemini import geminiClient
+from ..clients.gemini_tts import geminiTtsClient
 from ..clients.openai_images import openaiImageClient
+from ..clients.openai_tts import openaiTtsClient
 from ..clients.openrouter_audio import openrouterAudioClient
 from ..config import get_settings
 from ..db.mongo import get_db
@@ -53,9 +55,19 @@ def _catalog_for(service: str) -> dict[str, Any]:
 
 
 def _select_client(provider_id: str, service: str):
+    # Audio + speech now support multiple native providers.
     if service in ("audio", "speech"):
-        # All audio/speech catalog providers route through OpenRouter today.
-        return openrouterAudioClient
+        if provider_id == "fal":
+            return falClient
+        if provider_id == "gemini":
+            return geminiTtsClient
+        if provider_id == "openai":
+            return openaiTtsClient
+        if provider_id == "openrouter":
+            return openrouterAudioClient
+        raise ProviderError(
+            f"No {service} client registered for provider '{provider_id}'"
+        )
     if provider_id == "fal":
         return falClient
     if provider_id == "gemini":

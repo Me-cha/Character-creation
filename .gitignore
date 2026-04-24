@@ -7,7 +7,9 @@ coverage/
 .env*
 !.env.example
 _temp
+tmp/
 output/
 datasets/
+lora_jobs/
 
 logs/

@@ -104,7 +104,7 @@ async def confirm_chat(
     background: BackgroundTasks,
 ) -> PostCreatorChatSessionResponse:
     try:
-        session = await start_chat_workflow(session_id)
+        session = await start_chat_workflow(session_id, payload.llmModelId)
         background.add_task(run_chat_workflow, session_id)
         return session
     except PostCreatorError as exc:

@@ -80,7 +80,7 @@ class PostCreatorChatMessageRequest(BaseModel):
 
 
 class PostCreatorChatConfirmRequest(BaseModel):
-    pass
+    llmModelId: str | None = None
 
 
 class PostCreatorChatDraft(BaseModel):

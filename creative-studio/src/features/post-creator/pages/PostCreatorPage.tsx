@@ -24,12 +24,63 @@ import type {
 } from "../../../api/postCreator.ts";
 import { postCreatorService } from "../services/postCreatorService.ts";
 import { AgentRunPanel } from "../components/AgentRunPanel.tsx";
+import llmProviders from "../../../config/providers/llmProviders.json";
 
 function formatDeliverable(value: string): string {
   return value
     .split("-")
     .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
     .join(" ");
+}
+
+function LlmModelSelect({
+  value,
+  models,
+  disabled,
+  onChange,
+}: {
+  value: string;
+  models: { id: string; label: string }[];
+  disabled: boolean;
+  onChange: (value: string) => void;
+}) {
+  return (
+    <label className="inline-flex min-w-0 items-center gap-2 rounded-full border border-white/10 bg-white/5 px-3 py-1.5 text-xs text-neutral-300">
+      <span className="whitespace-nowrap text-neutral-500">Model</span>
+      <select
+        value={value}
+        onChange={(event) => onChange(event.target.value)}
+        disabled={disabled}
+        className="min-w-0 bg-transparent pr-5 text-xs text-neutral-100 outline-none"
+      >
+        {models.map((m) => (
+          <option key={m.id} value={m.id}>
+            {m.label}
+          </option>
+        ))}
+      </select>
+    </label>
+  );
+}
+
+function agentModels(): { id: string; label: string; defaultForUseCases?: string[]; supportsTools?: boolean; supportsUseCases?: string[] }[] {
+  const provider = (llmProviders.providers ?? []).find(
+    (p) => p.id === "openrouter",
+  );
+  const models = (provider?.models ?? []) as any[];
+  return models.filter(
+    (m) =>
+      m.supportsTools &&
+      (m.supportsUseCases ?? []).includes("post-creator-agent"),
+  );
+}
+
+function defaultAgentModel(): string {
+  const models = agentModels();
+  const preferred = models.find((m) =>
+    (m.defaultForUseCases ?? []).includes("post-creator-agent"),
+  );
+  return preferred?.id ?? models[0]?.id ?? "google/gemini-2.5-pro";
 }
 
 function CharacterComposerSelect({
@@ -355,6 +406,8 @@ function ConfirmationCard({
 export function PostCreatorPage() {
   const [characters, setCharacters] = useState<CharacterRecord[]>([]);
   const [selectedCharacterId, setSelectedCharacterId] = useState("");
+  const [llmModelId, setLlmModelId] = useState<string>(() => defaultAgentModel());
+  const models = useMemo(() => agentModels(), []);
   const [session, setSession] = useState<PostCreatorChatSessionResponse | null>(
     null,
   );
@@ -486,7 +539,9 @@ export function PostCreatorPage() {
     setConfirming(true);
     setError(null);
     try {
-      const nextSession = await postCreatorService.confirmSession(session.id);
+      const nextSession = await postCreatorService.confirmSession(session.id, {
+        llmModelId,
+      });
       setSession(nextSession);
     } catch (cause) {
       setConfirming(false);
@@ -563,6 +618,15 @@ export function PostCreatorPage() {
                     session?.status === "running"
                   }
                   onChange={setSelectedCharacterId}
+                />
+                <LlmModelSelect
+                  value={llmModelId}
+                  models={models}
+                  disabled={
+                    loadingSession ||
+                    session?.status === "running"
+                  }
+                  onChange={setLlmModelId}
                 />
                 <div className="text-xs text-neutral-500">
                   {selectedCharacter

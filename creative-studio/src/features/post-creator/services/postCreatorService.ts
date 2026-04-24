@@ -69,8 +69,9 @@ class PostCreatorService {
 
   async confirmSession(
     sessionId: string,
+    payload: { llmModelId?: string } = {},
   ): Promise<PostCreatorChatSessionResponse> {
-    return postCreatorApi.confirmChatSession(sessionId, {});
+    return postCreatorApi.confirmChatSession(sessionId, payload);
   }
 
   streamUrl(sessionId: string): string {

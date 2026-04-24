@@ -44,7 +44,9 @@ export interface PostCreatorChatMessageRequest {
   content: string;
 }
 
-export type PostCreatorChatConfirmRequest = Record<string, never>;
+export interface PostCreatorChatConfirmRequest {
+  llmModelId?: string;
+}
 
 export interface PostCreatorChatDraft {
   task: string;

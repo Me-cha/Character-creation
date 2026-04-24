@@ -779,7 +779,7 @@ async def submit_chat_message(
     return await get_chat_session(session_id)
 
 
-async def start_chat_workflow(session_id: str) -> PostCreatorChatSessionResponse:
+async def start_chat_workflow(session_id: str, llm_model_id: str | None = None) -> PostCreatorChatSessionResponse:
     db = get_db()
     if db is None:
         raise PostCreatorError("MongoDB is required for chat-based post creation.")
@@ -793,6 +793,13 @@ async def start_chat_workflow(session_id: str) -> PostCreatorChatSessionResponse
     if not session_doc.get("draft"):
         raise PostCreatorError(
             "Send a request first so the agent has something to confirm."
+        )
+
+    if llm_model_id and "draft" in session_doc:
+        session_doc["draft"]["llmModelId"] = llm_model_id
+        await db.post_creator_chat_sessions.update_one(
+            {"_id": session_oid},
+            {"$set": {"draft": session_doc["draft"]}}
         )
 
     await db.post_creator_chat_sessions.update_one(

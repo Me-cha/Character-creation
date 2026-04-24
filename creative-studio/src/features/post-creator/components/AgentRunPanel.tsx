@@ -5,7 +5,7 @@ import {
   useRef,
   useState,
 } from "react";
-import { Bot, Loader2, Square, AlertTriangle } from "lucide-react";
+import { Bot, Loader2, Square } from "lucide-react";
 import {
   type PostAgentEvent,
   type PostAgentRunResponse,
@@ -36,10 +36,63 @@ function StatusPill({ status }: { status: string | null | undefined }) {
     palette[status ?? ""] ?? "bg-white/5 text-neutral-300 border-white/10";
   return (
     <span
-      className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-[10px] uppercase tracking-[0.18em] ${tone}`}
+      className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-[11px] uppercase tracking-[0.18em] ${tone}`}
     >
       {status ?? "idle"}
     </span>
+  );
+}
+
+function StepRow({ state }: { state: PostAgentStepState }) {
+  const statusColor: Record<string, string> = {
+    pending: "text-neutral-500",
+    running: "text-cyan-300",
+    awaiting_user: "text-violet-300",
+    succeeded: "text-emerald-300",
+    failed: "text-rose-300",
+    skipped: "text-neutral-500",
+  };
+  return (
+    <div className="rounded-xl border border-white/10 bg-white/2 p-3 text-sm">
+      <div className="flex items-center justify-between gap-2">
+        <div className="flex items-center gap-2 font-mono text-[13px] text-neutral-100">
+          <span className="text-neutral-500">{state.id}</span>
+          <span>·</span>
+          <span>{state.tool}</span>
+        </div>
+        <span
+          className={`text-[11px] uppercase tracking-wide ${statusColor[state.status] ?? ""}`}
+        >
+          {state.status}
+        </span>
+      </div>
+      {state.errorMessage ? (
+        <div className="mt-2 rounded bg-rose-500/10 px-2 py-1 text-[12px] text-rose-200">
+          {state.errorMessage}
+        </div>
+      ) : null}
+      {state.artifacts && state.artifacts.length > 0 ? (
+        <div className="mt-2 flex flex-wrap gap-2">
+          {state.artifacts.map((artifact, idx) => (
+            <a
+              key={`${artifact.url}-${idx}`}
+              href={artifact.url}
+              target="_blank"
+              rel="noreferrer"
+              className="inline-flex items-center gap-1 rounded-md border border-white/10 bg-white/5 px-2 py-1 text-[12px] text-neutral-200 hover:bg-white/10"
+            >
+              {artifact.kind}
+            </a>
+          ))}
+        </div>
+      ) : null}
+      {state.durationMs != null ? (
+        <div className="mt-1 text-[11px] text-neutral-500">
+          {state.durationMs} ms
+          {state.costUsd != null ? ` · $${state.costUsd.toFixed(4)}` : ""}
+        </div>
+      ) : null}
+    </div>
   );
 }
 
@@ -70,7 +123,7 @@ export const AgentRunPanel = forwardRef<
     unsubRef.current?.();
     unsubRef.current = postCreatorService.subscribeToAgentRun(runId, {
       onEvent: (event) => {
-        setEvents((prev) => [...prev, event]);
+        setEvents((prev) => [...prev, event].slice(-80));
         if (
           event.type === "status" ||
           event.type === "final" ||
@@ -81,7 +134,7 @@ export const AgentRunPanel = forwardRef<
         ) {
           void postCreatorService
             .getAgentRun(runId)
-            .then((r) => setRun((prev) => ({ ...prev, ...r })))
+            .then(setRun)
             .catch(() => null);
         }
       },
@@ -128,61 +181,81 @@ export const AgentRunPanel = forwardRef<
     }
   };
 
+  const stepStates = run?.stepStates ?? [];
   const status = run?.status;
-  const isRunning = isActiveStatus(status);
-  const isFinished = status === "completed" || status === "failed" || status === "canceled";
 
-  if (!run && !error && !events.length) {
+  if (!run && !error) {
     return null;
   }
 
   return (
-    <div className="flex max-w-3xl gap-3">
-      <div className="mt-1 flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-white/10 bg-white/5 text-neutral-300 shadow-sm">
-        {isRunning ? (
-          <Loader2 className="h-4 w-4 animate-spin text-cyan-300" />
-        ) : (
-          <Bot className="h-4 w-4" />
-        )}
-      </div>
-      <div className="min-w-0 flex-1 pt-0.5">
-        <div className="mb-2 flex flex-wrap items-center justify-between gap-3 text-[11px] uppercase tracking-[0.28em] text-neutral-500">
-          <div>Agent Run</div>
-          <div className="flex items-center gap-2">
-            <StatusPill status={status} />
-            {isRunning ? (
-              <button
-                type="button"
-                onClick={() => void cancel()}
-                className="inline-flex items-center gap-1 rounded-full border border-white/10 bg-white/5 px-2 py-0.5 text-[10px] uppercase text-neutral-300 hover:bg-rose-500/10 hover:text-rose-200"
-              >
-                <Square className="h-2.5 w-2.5" /> Stop
-              </button>
-            ) : null}
+    <section className="rounded-[32px] border border-white/10 bg-[#0f141c]/92 p-5 shadow-[0_24px_70px_rgba(0,0,0,0.28)] backdrop-blur-xl sm:p-6">
+      <header className="mb-4 flex items-center justify-between gap-3">
+        <div className="flex items-center gap-2">
+          <Bot className="h-4 w-4 text-cyan-300" />
+          <div className="text-sm uppercase tracking-[0.28em] text-cyan-200">
+            Agent Run
           </div>
         </div>
+        <div className="flex items-center gap-2">
+          <StatusPill status={status} />
+          {isActiveStatus(status) ? (
+            <button
+              type="button"
+              onClick={() => void cancel()}
+              className="inline-flex items-center gap-1 rounded-full border border-rose-400/30 bg-rose-500/10 px-3 py-1 text-xs text-rose-200"
+            >
+              <Square className="h-3 w-3" /> Cancel
+            </button>
+          ) : null}
+          {run ? (
+            <span className="text-xs text-neutral-500">
+              run {run.runId.slice(-6)} · ${run.costUsdTotal.toFixed(4)}
+            </span>
+          ) : null}
+        </div>
+      </header>
 
-        {error ? (
-          <div className="mb-3 rounded-2xl border border-rose-400/20 bg-rose-500/10 p-3 text-sm text-rose-200">
-            {error}
+      {error ? (
+        <div className="mb-4 rounded-2xl border border-rose-400/30 bg-rose-500/10 p-3 text-sm text-rose-200">
+          {error}
+        </div>
+      ) : null}
+
+      {!events.length && isActiveStatus(status) ? (
+        <div className="mb-4 rounded-2xl border border-white/10 bg-white/5 px-4 py-3 text-sm text-neutral-300">
+          <div className="flex items-center gap-2 text-neutral-100">
+            <Loader2 className="h-4 w-4 animate-spin text-cyan-300" />
+            Listening for agent events…
           </div>
-        ) : null}
-
-        <AgentEventTimeline events={events} isFinished={isFinished} />
-        
-        {!run?.result && isRunning && (
-            <div className="mt-2 text-sm text-cyan-100/70 animate-pulse">
-                Working on generation package...
-            </div>
-        )}
-
-        {run?.result ? (
-          <div className="mt-4">
-            <PostPackageCard postPackage={run.result} />
+          <div className="mt-1 text-xs text-neutral-500">
+            The run is active. Thinking, tool calls, and results will stream
+            here.
           </div>
-        ) : null}
-      </div>
-    </div>
+        </div>
+      ) : null}
+
+      {events.length > 0 ? <AgentEventTimeline events={events} /> : null}
+
+      {stepStates.length > 0 ? (
+        <details className="mt-4 rounded-2xl border border-white/10 bg-black/20 p-4">
+          <summary className="cursor-pointer text-[11px] uppercase tracking-[0.28em] text-neutral-500">
+            Step States ({stepStates.length})
+          </summary>
+          <div className="mt-3 grid" style={{ gap: "0.5rem" }}>
+            {stepStates.map((state) => (
+              <StepRow key={state.id} state={state} />
+            ))}
+          </div>
+        </details>
+      ) : null}
+
+      {run?.result ? (
+        <div className="mt-4">
+          <PostPackageCard postPackage={run.result} />
+        </div>
+      ) : null}
+    </section>
   );
 });
 
@@ -219,4 +292,5 @@ export function extractUrls(text: string): string[] {
   return Array.from(text.matchAll(/https?:\/\/\S+/gi)).map((m) =>
     m[0].replace(/[),.;]+$/, ""),
   );
+}
 }

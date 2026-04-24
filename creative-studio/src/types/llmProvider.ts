@@ -7,7 +7,6 @@ export type LlmUseCase =
 
 export interface LlmProviderApiKeyDefinition {
   label: string;
-  envKey: string;
   storageKey: string;
   docsUrl?: string;
 }

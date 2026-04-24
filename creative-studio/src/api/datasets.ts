@@ -18,6 +18,7 @@ export interface DatasetRecord {
   triggerWord: string;
   loraKind: "image" | "video";
   folderPath: string;
+  characterSheetUrl?: string | null;
   zipPath?: string | null;
   zipParts: string[];
   zipSizeBytes?: number | null;

@@ -6,7 +6,6 @@
       "description": "OpenRouter text-to-speech models. Routed via the unified chat-completions API with modalities=[\"audio\"], or provider-native TTS endpoints where required.",
       "apiKey": {
         "label": "OpenRouter API Key",
-        "envKey": "OPENROUTER_API_KEY",
         "storageKey": "character-creation.api-key.openrouter",
         "docsUrl": "https://openrouter.ai/keys"
       },
@@ -15,9 +14,7 @@
           "id": "google/gemini-3.1-flash-tts-preview",
           "label": "Gemini 3.1 Flash TTS",
           "description": "Google Gemini 3.1 Flash TTS. 70+ languages, 200+ inline audio tags ([whispers], [laughs], [excited]) for emotion/pacing control. Supports up to 2 speakers with independent voice config. PCM 24kHz 16-bit mono. SynthID watermarked.",
-          "supportsGenerationTypes": [
-            "text-to-speech"
-          ],
+          "supportsGenerationTypes": ["text-to-speech"],
           "defaultGenerationType": "text-to-speech",
           "imageInputs": {
             "max": 0,
@@ -213,9 +210,7 @@
           "id": "openai/gpt-4o-mini-tts-2025-12-15",
           "label": "OpenAI GPT-4o Mini TTS",
           "description": "OpenAI's cost-efficient TTS. Wide voice variety, instruction-steerable delivery. $0.60 per 1M characters.",
-          "supportsGenerationTypes": [
-            "text-to-speech"
-          ],
+          "supportsGenerationTypes": ["text-to-speech"],
           "defaultGenerationType": "text-to-speech",
           "imageInputs": {
             "max": 0,
@@ -338,9 +333,7 @@
           "id": "mistralai/voxtral-mini-tts-2603",
           "label": "Mistral Voxtral Mini TTS",
           "description": "Mistral's multilingual TTS with zero-shot voice cloning from a reference audio sample. $16 per 1M characters.",
-          "supportsGenerationTypes": [
-            "text-to-speech"
-          ],
+          "supportsGenerationTypes": ["text-to-speech"],
           "defaultGenerationType": "text-to-speech",
           "imageInputs": {
             "max": 0,
@@ -443,9 +436,7 @@
           "id": "hexgrad/kokoro-82m",
           "label": "Kokoro 82M",
           "description": "Lightweight 82M open-weight TTS. 8 languages (en-US, en-GB, es, fr, hi, it, ja, pt, zh) and 54 preset voices organised by language and gender. $0.62 per 1M characters.",
-          "supportsGenerationTypes": [
-            "text-to-speech"
-          ],
+          "supportsGenerationTypes": ["text-to-speech"],
           "defaultGenerationType": "text-to-speech",
           "imageInputs": {
             "max": 0,
@@ -585,9 +576,7 @@
           "id": "canopylabs/orpheus-3b-0.1-ft",
           "label": "Orpheus 3B",
           "description": "English TTS fine-tuned for natural prosody and expressive delivery. 7 preset voices. $7 per 1M characters.",
-          "supportsGenerationTypes": [
-            "text-to-speech"
-          ],
+          "supportsGenerationTypes": ["text-to-speech"],
           "defaultGenerationType": "text-to-speech",
           "imageInputs": {
             "max": 0,
@@ -667,9 +656,7 @@
           "id": "sesame/csm-1b",
           "label": "Sesame CSM 1B",
           "description": "Sesame conversational speech model (1B). Voice options span conversational and read-speech styles. Best for dialogue agents. $7 per 1M characters.",
-          "supportsGenerationTypes": [
-            "text-to-speech"
-          ],
+          "supportsGenerationTypes": ["text-to-speech"],
           "defaultGenerationType": "text-to-speech",
           "imageInputs": {
             "max": 0,
@@ -726,9 +713,7 @@
           "id": "zyphra/zonos-v0.1-transformer",
           "label": "Zonos v0.1 Transformer",
           "description": "Zyphra Zonos v0.1 (transformer architecture). American + British English voices, male and female. $7 per 1M characters.",
-          "supportsGenerationTypes": [
-            "text-to-speech"
-          ],
+          "supportsGenerationTypes": ["text-to-speech"],
           "defaultGenerationType": "text-to-speech",
           "imageInputs": {
             "max": 0,
@@ -796,9 +781,7 @@
           "id": "zyphra/zonos-v0.1-hybrid",
           "label": "Zonos v0.1 Hybrid",
           "description": "Zyphra Zonos v0.1 (hybrid architecture). English-only with American + British accents and male/female voices. $7 per 1M characters.",
-          "supportsGenerationTypes": [
-            "text-to-speech"
-          ],
+          "supportsGenerationTypes": ["text-to-speech"],
           "defaultGenerationType": "text-to-speech",
           "imageInputs": {
             "max": 0,
@@ -859,7 +842,6 @@
       "description": "Google Gemini 2.5 native TTS via the Generative Language API. Supports 30 prebuilt voices and natural-language style instructions.",
       "apiKey": {
         "label": "Google AI Studio API Key",
-        "envKey": "GEMINI_API_KEY",
         "storageKey": "character-creation.api-key.gemini",
         "docsUrl": "https://aistudio.google.com/app/apikey"
       },
@@ -868,9 +850,7 @@
           "id": "gemini-2.5-flash-preview-tts",
           "label": "Gemini 2.5 Flash TTS",
           "description": "Low-latency Gemini 2.5 Flash text-to-speech with single- or dual-speaker output and prompt-driven style control.",
-          "supportsGenerationTypes": [
-            "text-to-speech"
-          ],
+          "supportsGenerationTypes": ["text-to-speech"],
           "defaultGenerationType": "text-to-speech",
           "parameters": [
             {
@@ -1115,9 +1095,7 @@
           "id": "gemini-2.5-pro-preview-tts",
           "label": "Gemini 2.5 Pro TTS",
           "description": "Higher-fidelity Gemini 2.5 Pro text-to-speech with the same 30 voices and richer prosody.",
-          "supportsGenerationTypes": [
-            "text-to-speech"
-          ],
+          "supportsGenerationTypes": ["text-to-speech"],
           "defaultGenerationType": "text-to-speech",
           "parameters": [
             {
@@ -1362,7 +1340,6 @@
       "description": "OpenAI native text-to-speech via /v1/audio/speech.",
       "apiKey": {
         "label": "OpenAI API Key",
-        "envKey": "OPENAI_API_KEY",
         "storageKey": "character-creation.api-key.openai",
         "docsUrl": "https://platform.openai.com/api-keys"
       },
@@ -1371,9 +1348,7 @@
           "id": "gpt-4o-mini-tts",
           "label": "GPT-4o mini TTS",
           "description": "OpenAI's expressive TTS model with prompt-controllable delivery and 11 voices.",
-          "supportsGenerationTypes": [
-            "text-to-speech"
-          ],
+          "supportsGenerationTypes": ["text-to-speech"],
           "defaultGenerationType": "text-to-speech",
           "parameters": [
             {
@@ -1495,9 +1470,7 @@
           "id": "tts-1",
           "label": "TTS-1",
           "description": "OpenAI low-latency TTS-1 model.",
-          "supportsGenerationTypes": [
-            "text-to-speech"
-          ],
+          "supportsGenerationTypes": ["text-to-speech"],
           "defaultGenerationType": "text-to-speech",
           "parameters": [
             {
@@ -1609,9 +1582,7 @@
           "id": "tts-1-hd",
           "label": "TTS-1 HD",
           "description": "OpenAI high-fidelity TTS-1 HD model.",
-          "supportsGenerationTypes": [
-            "text-to-speech"
-          ],
+          "supportsGenerationTypes": ["text-to-speech"],
           "defaultGenerationType": "text-to-speech",
           "parameters": [
             {
@@ -1727,7 +1698,6 @@
       "description": "fal.ai native TTS endpoints (ElevenLabs, Kokoro, Gemini TTS, F5-TTS, Zonos voice cloning).",
       "apiKey": {
         "label": "fal API Key",
-        "envKey": "FAL_KEY",
         "storageKey": "character-creation.api-key.fal",
         "docsUrl": "https://fal.ai/dashboard/keys"
       },
@@ -1736,9 +1706,7 @@
           "id": "fal-ai/elevenlabs/tts/multilingual-v2",
           "label": "ElevenLabs Multilingual v2",
           "description": "ElevenLabs multilingual v2 TTS \u2014 29 languages, fine-grained voice control.",
-          "supportsGenerationTypes": [
-            "text-to-speech"
-          ],
+          "supportsGenerationTypes": ["text-to-speech"],
           "defaultGenerationType": "text-to-speech",
           "parameters": [
             {
@@ -1872,9 +1840,7 @@
           "id": "fal-ai/elevenlabs/tts/eleven-v3",
           "label": "ElevenLabs v3 (Alpha)",
           "description": "ElevenLabs v3 alpha TTS \u2014 most expressive model.",
-          "supportsGenerationTypes": [
-            "text-to-speech"
-          ],
+          "supportsGenerationTypes": ["text-to-speech"],
           "defaultGenerationType": "text-to-speech",
           "parameters": [
             {
@@ -1955,9 +1921,7 @@
           "id": "fal-ai/elevenlabs/text-to-dialogue/eleven-v3",
           "label": "ElevenLabs v3 Dialogue",
           "description": "Multi-speaker dialogue generation. Use the prompt as a JSON list of {speaker, text} or supply via 'inputs'.",
-          "supportsGenerationTypes": [
-            "text-to-speech"
-          ],
+          "supportsGenerationTypes": ["text-to-speech"],
           "defaultGenerationType": "text-to-speech",
           "parameters": [
             {
@@ -2027,9 +1991,7 @@
           "id": "fal-ai/kokoro/american-english",
           "label": "Kokoro (American English)",
           "description": "Kokoro 82M open-weights TTS \u2014 American English voices.",
-          "supportsGenerationTypes": [
-            "text-to-speech"
-          ],
+          "supportsGenerationTypes": ["text-to-speech"],
           "defaultGenerationType": "text-to-speech",
           "parameters": [
             {
@@ -2143,9 +2105,7 @@
           "id": "fal-ai/kokoro/british-english",
           "label": "Kokoro (British English)",
           "description": "Kokoro 82M open-weights TTS \u2014 British English voices.",
-          "supportsGenerationTypes": [
-            "text-to-speech"
-          ],
+          "supportsGenerationTypes": ["text-to-speech"],
           "defaultGenerationType": "text-to-speech",
           "parameters": [
             {
@@ -2211,9 +2171,7 @@
           "id": "fal-ai/kokoro/spanish",
           "label": "Kokoro (Spanish)",
           "description": "Kokoro 82M open-weights TTS \u2014 Spanish voices.",
-          "supportsGenerationTypes": [
-            "text-to-speech"
-          ],
+          "supportsGenerationTypes": ["text-to-speech"],
           "defaultGenerationType": "text-to-speech",
           "parameters": [
             {
@@ -2259,9 +2217,7 @@
           "id": "fal-ai/gemini-tts",
           "label": "Gemini TTS (via fal)",
           "description": "Gemini 2.5 TTS hosted on fal.ai. 30 prebuilt voices, multi-speaker support.",
-          "supportsGenerationTypes": [
-            "text-to-speech"
-          ],
+          "supportsGenerationTypes": ["text-to-speech"],
           "defaultGenerationType": "text-to-speech",
           "parameters": [
             {
@@ -2474,9 +2430,7 @@
           "id": "fal-ai/f5-tts",
           "label": "F5-TTS (Voice Cloning)",
           "description": "F5-TTS / E2-TTS zero-shot voice cloning. Provide a reference audio URL and optional reference transcript.",
-          "supportsGenerationTypes": [
-            "text-to-speech"
-          ],
+          "supportsGenerationTypes": ["text-to-speech"],
           "defaultGenerationType": "text-to-speech",
           "parameters": [
             {
@@ -2544,9 +2498,7 @@
           "id": "fal-ai/zonos",
           "label": "Zonos (Voice Cloning)",
           "description": "Zonos zero-shot voice cloning. Provide a reference audio URL.",
-          "supportsGenerationTypes": [
-            "text-to-speech"
-          ],
+          "supportsGenerationTypes": ["text-to-speech"],
           "defaultGenerationType": "text-to-speech",
           "parameters": [
             {

@@ -38,6 +38,7 @@ from app.services.dataset_builder import (  # noqa: E402
     build_training_plan,
     sanitize_folder_name,
     sanitize_trigger_word,
+    zip_path_for,
 )
 from app.models.character import CharacterInput  # noqa: E402
 
@@ -88,6 +89,7 @@ MYRA_CHARACTER = CharacterInput(
         "'Myra' in captions and prompts."
     ),
 )
+
 
 def _parse_caption(text: str) -> tuple[str, str]:
     """Return (label, prompt) from a markdown-style caption file."""
@@ -194,7 +196,9 @@ def _scan_lora_runs(
         )
         config_source_url = _read_link(run_dir / "config" / "link")
         result_source_url = _read_link(run_dir / "diffuser" / "link")
-        result_url = _dataset_asset_url(weights_path, datasets_root) or result_source_url
+        result_url = (
+            _dataset_asset_url(weights_path, datasets_root) or result_source_url
+        )
         if not result_url:
             log.warning("Skipping LoRA run without weights: %s", run_dir)
             continue
@@ -228,11 +232,7 @@ async def _seed_myra() -> None:
         / f"{sanitize_trigger_word(MYRA_CHARACTER.triggerWord)}_dataset"
     )
     lora_folder = char_dir / "Lora"
-    zip_path = (
-        char_dir
-        / "Dataset"
-        / f"{sanitize_trigger_word(MYRA_CHARACTER.triggerWord)}_dataset.zip"
-    )
+    zip_path = zip_path_for(MYRA_CHARACTER)
 
     if not dataset_folder.exists():
         log.warning(

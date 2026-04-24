@@ -25,7 +25,6 @@ _PATH_DEFAULTS: dict[str, Path] = {
     "workspace_root": _WORKSPACE_ROOT,
     "output_dir": _WORKSPACE_ROOT / "output",
     "datasets_dir": _WORKSPACE_ROOT / "datasets",
-    "lora_jobs_dir": _WORKSPACE_ROOT / "lora_jobs",
     "logs_dir": _SERVER_ROOT / "logs",
     "providers_dir": _WORKSPACE_ROOT
     / "creative-studio"
@@ -45,7 +44,6 @@ class Settings(BaseSettings):
     workspace_root: Path = Field(default=_PATH_DEFAULTS["workspace_root"])
     output_dir: Path = Field(default=_PATH_DEFAULTS["output_dir"])
     datasets_dir: Path = Field(default=_PATH_DEFAULTS["datasets_dir"])
-    lora_jobs_dir: Path = Field(default=_PATH_DEFAULTS["lora_jobs_dir"])
     logs_dir: Path = Field(default=_PATH_DEFAULTS["logs_dir"])
     providers_dir: Path = Field(default=_PATH_DEFAULTS["providers_dir"])
 
@@ -53,7 +51,6 @@ class Settings(BaseSettings):
         "workspace_root",
         "output_dir",
         "datasets_dir",
-        "lora_jobs_dir",
         "logs_dir",
         "providers_dir",
         mode="before",
@@ -114,7 +111,6 @@ def get_settings() -> Settings:
     s = Settings()
     s.output_dir.mkdir(parents=True, exist_ok=True)
     s.datasets_dir.mkdir(parents=True, exist_ok=True)
-    s.lora_jobs_dir.mkdir(parents=True, exist_ok=True)
     s.logs_dir.mkdir(parents=True, exist_ok=True)
     (s.logs_dir / "debug.log").touch(exist_ok=True)
     return s

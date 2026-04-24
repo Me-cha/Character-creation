@@ -1,0 +1,31 @@
+# AI Persona Studio Frontend
+
+> React 19 + Vite 6 + TypeScript client under `creative-studio/`. It renders the studio UI, datasets UI, and provider-driven controls, while delegating persistence and secrets to the backend.
+
+Use this file before broad frontend exploration. It routes to the main commands, source-of-truth files, and cross-stack seams.
+
+## Runbook
+
+- [../README.md](../README.md): Workspace setup and shared storage conventions.
+- [AGENTS.md](./AGENTS.md): Frontend-specific agent rules.
+- [CLAUDE.md](./CLAUDE.md): Claude-compatible frontend entrypoint.
+- [package.json](./package.json): Frontend commands (`dev`, `build`, `lint`).
+
+## Key Code Paths
+
+- [src/config/providers/index.ts](./src/config/providers/index.ts): Shared provider catalog entrypoint used by the studio UI.
+- [src/features/studio/services/providerCatalogRegistry.ts](./src/features/studio/services/providerCatalogRegistry.ts): Provider/model lookup and generation-type routing.
+- [src/features/datasets/pages/DatasetDetailPage.tsx](./src/features/datasets/pages/DatasetDetailPage.tsx): Dataset UI, character-sheet preview, and archive download.
+- [src/api/datasets.ts](./src/api/datasets.ts): Dataset payload types and archive helpers.
+- [src/api/client.ts](./src/api/client.ts): Shared API client base used across features.
+
+## AI Workflows
+
+- [frontend.instructions.md](../.github/instructions/frontend.instructions.md): VS Code path-scoped frontend rules.
+- [frontend.md](../.claude/rules/frontend.md): Claude path-scoped frontend rules.
+- [provider-catalog-changes skill](../.claude/skills/provider-catalog-changes/SKILL.md): Use when model/catalog updates cross frontend and backend.
+- [full-stack-validation skill](../.claude/skills/full-stack-validation/SKILL.md): Use when UI changes need backend or shared-data verification.
+
+## Optional
+
+- [ui-ux-pro-max.prompt.md](../.github/prompts/ui-ux-pro-max.prompt.md): VS Code slash prompt wrapper for the existing UI/UX workflow bundle.

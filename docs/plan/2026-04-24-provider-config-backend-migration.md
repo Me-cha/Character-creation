@@ -18,7 +18,7 @@ The frontend must fetch all catalog data (providers, models, task types, paramet
 ### Backend
 
 - [server/app/providers/catalog.py](server/app/providers/catalog.py) loads JSON from `providers_dir`, which currently points to `creative-studio/src/config/providers/`.
-- [server/app/routers/providers.py](server/app/routers/providers.py) exposes `GET /providers/{domain}` for `image | video | audio | speech | llm | media`, with `apiKey.envKey` redaction.
+- [server/app/routers/providers.py](server/app/routers/providers.py) exposes `GET /providers/{domain}` for `image | video | audio | speech | llm | media`, returning the shared catalog directly.
 - [server/app/services/generation_runtime.py](server/app/services/generation_runtime.py) contains an ad-hoc `_select_client(provider_id, service)` switch and a `_catalog_for(service)` switch.
 - Clients under [server/app/clients/](server/app/clients/) implement the `GenerationClient` protocol ad-hoc, one module per provider, exported as module-level singletons (`falClient`, `geminiClient`, etc.).
 - Feature services (`prompt_enhancer`, `lora_trainer`, `dataset_builder`, `generation_jobs`) each import their own clients directly.
@@ -29,7 +29,7 @@ The frontend must fetch all catalog data (providers, models, task types, paramet
 - [creative-studio/src/features/studio/services/providerCatalogRegistry.ts](creative-studio/src/features/studio/services/providerCatalogRegistry.ts) constructs `ProviderCatalogRegistry` singletons at module load.
 - [creative-studio/src/features/studio/store/studioStores.ts](creative-studio/src/features/studio/store/studioStores.ts) builds Zustand stores from those registries synchronously at module load.
 - [creative-studio/src/features/settings/pages/SettingsPage.tsx](creative-studio/src/features/settings/pages/SettingsPage.tsx) iterates `mediaProviderCatalog` + `llmProviderCatalog` directly.
-- [creative-studio/src/api/providers.ts](creative-studio/src/api/providers.ts) has `fetchProviderCatalog` but is unused.
+- No frontend provider-catalog API client is in use yet; the studio still reads the shared JSON catalogs directly.
 
 ### Gaps vs. goal
 
@@ -61,7 +61,7 @@ All endpoints under the existing FastAPI router. Responses are JSON, `Cache-Cont
 | GET    | `/providers/{domain}/{providerId}/{modelId}` | Individual model record (used by history/debug UIs).                                                                                 |
 | GET    | `/providers/health`                          | Per-provider liveness: `{ providerId, service, hasApiKey, reachable, latencyMs }`. Guarded, only callable by authenticated sessions. |
 
-All responses are sanitized: `apiKey.envKey` removed; `apiKey.managedServerSide: true` added where a server-side key exists.
+The catalog schema no longer carries browser env-key metadata; provider API key configuration is expressed only via labels, storage keys, and docs URLs.
 
 ### 3.3 Backend: provider client factory
 
@@ -124,7 +124,7 @@ Key changes:
   1. Convert stores into `useStudioStoreFor(mode)` hooks that internally call `useContext(ProviderCatalogContext)`, create/cache a `useRef` store once catalog is ready.
   2. Keep Zustand stores but initialise them lazily on first access, reading the global `providerCatalog` from a module-level setter the provider updates after fetch. (Chosen — smaller blast radius.)
 - `SettingsPage`, any LLM-using feature (`prompt-enhancement`, `character-creation`), and `providerCatalogRegistry` consumers read from context/hook instead of JSON imports.
-- `fetchProviderCatalog` in `src/api/providers.ts` returns strongly-typed `CatalogBundle`. ETag stored in Zustand persist slice; subsequent loads send `If-None-Match`.
+- A typed provider-catalog client returns strongly-typed `CatalogBundle`. ETag stored in Zustand persist slice; subsequent loads send `If-None-Match`.
 
 ### 3.5 Contract parity
 
@@ -210,7 +210,7 @@ Key changes:
 
 ### Backend
 
-- Unit: Pydantic validation over every catalog file; registry registration idempotency; factory selects correct client per `(provider_id, service)`; redaction of `envKey`.
+- Unit: Pydantic validation over every catalog file; registry registration idempotency; factory selects correct client per `(provider_id, service)`; catalog schema excludes browser env-key metadata.
 - Integration (pytest + `httpx.AsyncClient`): `/providers/catalog` 200/304/ETag; `/providers/task-types`; `/providers/{domain}/{providerId}/{modelId}` 200/404.
 - Contract: golden-file snapshot of sanitized catalog response; CI diff alerts on accidental shape changes.
 - Regression: existing generation-runtime tests re-run untouched.

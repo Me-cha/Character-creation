@@ -1,0 +1,30 @@
+# AI Persona Studio Backend
+
+> FastAPI + Motor backend under `server/`. It owns provider keys, Mongo persistence, generation orchestration, datasets, jobs, and LoRA training state.
+
+Use this file before broad backend exploration. It points to the smallest set of docs and code paths that explain how backend changes should flow.
+
+## Runbook
+
+- [README.md](./README.md): Backend setup, environment variables, and service responsibilities.
+- [AGENTS.md](./AGENTS.md): Backend-specific agent rules.
+- [CLAUDE.md](./CLAUDE.md): Claude-compatible backend entrypoint.
+
+## Key Code Paths
+
+- [app/config.py](./app/config.py): Repo-root storage defaults, env loading, and provider directory wiring.
+- [app/services/generation_runtime.py](./app/services/generation_runtime.py): Provider selection, generation orchestration, and output persistence.
+- [app/routers/datasets.py](./app/routers/datasets.py): Dataset record shaping, disk backfill, archive download, and character-sheet URLs.
+- [app/services/lora_trainer.py](./app/services/lora_trainer.py): fal LoRA upload, submit, and polling.
+- [scripts/seed_local.py](./scripts/seed_local.py): Myra seed, local LoRA scan, and history backfill.
+
+## AI Workflows
+
+- [backend.instructions.md](../.github/instructions/backend.instructions.md): VS Code path-scoped backend rules.
+- [backend.md](../.claude/rules/backend.md): Claude path-scoped backend rules.
+- [provider-catalog-changes skill](../.claude/skills/provider-catalog-changes/SKILL.md): Use when backend provider/runtime changes must stay aligned with the shared catalog.
+- [dataset-lora-ops skill](../.claude/skills/dataset-lora-ops/SKILL.md): Use when dataset, archive, or LoRA behavior changes.
+
+## Optional
+
+- [2026-04-24 provider catalog migration plan](../docs/plan/2026-04-24-provider-config-backend-migration.md): Historical migration notes; useful for context, not a live source of truth.

@@ -6,7 +6,6 @@
       "description": "Google native image generation and editing.",
       "apiKey": {
         "label": "Gemini API Key",
-        "envKey": "GEMINI_API_KEY",
         "storageKey": "character-creation.api-key.gemini",
         "docsUrl": "https://ai.google.dev/gemini-api/docs/api-key"
       },
@@ -15,16 +14,11 @@
           "id": "gemini-3.1-flash-image-preview",
           "label": "Gemini 3.1 Flash Image Preview",
           "description": "Fast image generation and editing with 512 to 4K output.",
-          "supportsGenerationTypes": [
-            "text-to-image",
-            "image-to-image"
-          ],
+          "supportsGenerationTypes": ["text-to-image", "image-to-image"],
           "defaultGenerationType": "text-to-image",
           "imageInputs": {
             "max": 4,
-            "requiredForTypes": [
-              "image-to-image"
-            ]
+            "requiredForTypes": ["image-to-image"]
           },
           "parameters": [
             {
@@ -154,16 +148,11 @@
           "id": "gemini-3-pro-image-preview",
           "label": "Gemini 3 Pro Image Preview",
           "description": "Higher fidelity Gemini image model for heavier prompts.",
-          "supportsGenerationTypes": [
-            "text-to-image",
-            "image-to-image"
-          ],
+          "supportsGenerationTypes": ["text-to-image", "image-to-image"],
           "defaultGenerationType": "text-to-image",
           "imageInputs": {
             "max": 4,
-            "requiredForTypes": [
-              "image-to-image"
-            ]
+            "requiredForTypes": ["image-to-image"]
           },
           "parameters": [
             {
@@ -255,16 +244,11 @@
           "id": "gemini-2.5-flash-image",
           "label": "Gemini 2.5 Flash Image",
           "description": "Lower-latency Gemini image model.",
-          "supportsGenerationTypes": [
-            "text-to-image",
-            "image-to-image"
-          ],
+          "supportsGenerationTypes": ["text-to-image", "image-to-image"],
           "defaultGenerationType": "text-to-image",
           "imageInputs": {
             "max": 3,
-            "requiredForTypes": [
-              "image-to-image"
-            ]
+            "requiredForTypes": ["image-to-image"]
           },
           "parameters": [
             {
@@ -324,7 +308,6 @@
       "description": "GPT Image generation and editing through the Images API.",
       "apiKey": {
         "label": "OpenAI API Key",
-        "envKey": "OPENAI_API_KEY",
         "storageKey": "character-creation.api-key.openai",
         "docsUrl": "https://platform.openai.com/api-keys"
       },
@@ -333,16 +316,11 @@
           "id": "gpt-image-1.5",
           "label": "GPT Image 1.5",
           "description": "Highest fidelity GPT image model.",
-          "supportsGenerationTypes": [
-            "text-to-image",
-            "image-to-image"
-          ],
+          "supportsGenerationTypes": ["text-to-image", "image-to-image"],
           "defaultGenerationType": "text-to-image",
           "imageInputs": {
             "max": 4,
-            "requiredForTypes": [
-              "image-to-image"
-            ]
+            "requiredForTypes": ["image-to-image"]
           },
           "parameters": [
             {
@@ -472,9 +450,7 @@
               "type": "select",
               "group": "additional",
               "defaultValue": "high",
-              "appliesTo": [
-                "image-to-image"
-              ],
+              "appliesTo": ["image-to-image"],
               "options": [
                 {
                   "value": "low",
@@ -492,16 +468,11 @@
           "id": "gpt-image-1",
           "label": "GPT Image 1",
           "description": "Balanced quality and cost.",
-          "supportsGenerationTypes": [
-            "text-to-image",
-            "image-to-image"
-          ],
+          "supportsGenerationTypes": ["text-to-image", "image-to-image"],
           "defaultGenerationType": "text-to-image",
           "imageInputs": {
             "max": 4,
-            "requiredForTypes": [
-              "image-to-image"
-            ]
+            "requiredForTypes": ["image-to-image"]
           },
           "parameters": [
             {
@@ -630,9 +601,7 @@
               "type": "select",
               "group": "additional",
               "defaultValue": "high",
-              "appliesTo": [
-                "image-to-image"
-              ],
+              "appliesTo": ["image-to-image"],
               "options": [
                 {
                   "value": "low",
@@ -650,16 +619,11 @@
           "id": "gpt-image-1-mini",
           "label": "GPT Image 1 Mini",
           "description": "Lower-cost GPT image model.",
-          "supportsGenerationTypes": [
-            "text-to-image",
-            "image-to-image"
-          ],
+          "supportsGenerationTypes": ["text-to-image", "image-to-image"],
           "defaultGenerationType": "text-to-image",
           "imageInputs": {
             "max": 4,
-            "requiredForTypes": [
-              "image-to-image"
-            ]
+            "requiredForTypes": ["image-to-image"]
           },
           "parameters": [
             {
@@ -788,9 +752,7 @@
               "type": "select",
               "group": "additional",
               "defaultValue": "high",
-              "appliesTo": [
-                "image-to-image"
-              ],
+              "appliesTo": ["image-to-image"],
               "options": [
                 {
                   "value": "low",
@@ -812,7 +774,6 @@
       "description": "xAI image generation through the current Grok Imagine models.",
       "apiKey": {
         "label": "xAI API Key",
-        "envKey": "XAI_API_KEY",
         "storageKey": "character-creation.api-key.grok",
         "docsUrl": "https://console.x.ai/"
       },
@@ -821,16 +782,11 @@
           "id": "grok-imagine-image",
           "label": "Grok Imagine Image",
           "description": "xAI's standard Grok Imagine image model with image generation and edit support.",
-          "supportsGenerationTypes": [
-            "text-to-image",
-            "image-to-image"
-          ],
+          "supportsGenerationTypes": ["text-to-image", "image-to-image"],
           "defaultGenerationType": "text-to-image",
           "imageInputs": {
             "max": 5,
-            "requiredForTypes": [
-              "image-to-image"
-            ]
+            "requiredForTypes": ["image-to-image"]
           },
           "parameters": [
             {
@@ -924,9 +880,7 @@
               "group": "additional",
               "description": "Generate multiple variations from the same prompt in one request.",
               "defaultValue": 1,
-              "appliesTo": [
-                "text-to-image"
-              ],
+              "appliesTo": ["text-to-image"],
               "min": 1,
               "max": 10,
               "step": 1
@@ -954,16 +908,11 @@
           "id": "grok-imagine-image-pro",
           "label": "Grok Imagine Image Pro",
           "description": "Higher-cost Grok Imagine variant with lower RPM limits and the same documented image API controls.",
-          "supportsGenerationTypes": [
-            "text-to-image",
-            "image-to-image"
-          ],
+          "supportsGenerationTypes": ["text-to-image", "image-to-image"],
           "defaultGenerationType": "text-to-image",
           "imageInputs": {
             "max": 5,
-            "requiredForTypes": [
-              "image-to-image"
-            ]
+            "requiredForTypes": ["image-to-image"]
           },
           "parameters": [
             {
@@ -1057,9 +1006,7 @@
               "group": "additional",
               "description": "Generate multiple variations from the same prompt in one request.",
               "defaultValue": 1,
-              "appliesTo": [
-                "text-to-image"
-              ],
+              "appliesTo": ["text-to-image"],
               "min": 1,
               "max": 10,
               "step": 1
@@ -1091,7 +1038,6 @@
       "description": "fal model endpoints for Flux image generation, editing, and hosted video generation.",
       "apiKey": {
         "label": "fal API Key",
-        "envKey": "FAL_KEY",
         "storageKey": "character-creation.api-key.fal",
         "docsUrl": "https://fal.ai/dashboard/keys"
       },
@@ -1100,9 +1046,7 @@
           "id": "fal-ai/flux/dev",
           "label": "FLUX Dev",
           "description": "Higher quality Flux model on fal.",
-          "supportsGenerationTypes": [
-            "text-to-image"
-          ],
+          "supportsGenerationTypes": ["text-to-image"],
           "defaultGenerationType": "text-to-image",
           "imageInputs": {
             "max": 0,
@@ -1234,9 +1178,7 @@
           "id": "rundiffusion-fal/juggernaut-flux-lora",
           "label": "Juggernaut Flux LoRA",
           "description": "RunDiffusion Juggernaut Flux with enhanced realism and LoRA support.",
-          "supportsGenerationTypes": [
-            "text-to-image"
-          ],
+          "supportsGenerationTypes": ["text-to-image"],
           "defaultGenerationType": "text-to-image",
           "imageInputs": {
             "max": 0,
@@ -1358,15 +1300,11 @@
           "id": "fal-ai/flux/dev/image-to-image",
           "label": "FLUX Dev Image-to-Image",
           "description": "fal FLUX Dev endpoint for transforming an uploaded source image.",
-          "supportsGenerationTypes": [
-            "image-to-image"
-          ],
+          "supportsGenerationTypes": ["image-to-image"],
           "defaultGenerationType": "image-to-image",
           "imageInputs": {
             "max": 1,
-            "requiredForTypes": [
-              "image-to-image"
-            ]
+            "requiredForTypes": ["image-to-image"]
           },
           "parameters": [
             {
@@ -1471,15 +1409,11 @@
           "id": "fal-ai/flux-kontext-lora",
           "label": "FLUX Kontext LoRA",
           "description": "Black Forest Labs Kontext image editing with stronger identity preservation and LoRA support.",
-          "supportsGenerationTypes": [
-            "image-to-image"
-          ],
+          "supportsGenerationTypes": ["image-to-image"],
           "defaultGenerationType": "image-to-image",
           "imageInputs": {
             "max": 1,
-            "requiredForTypes": [
-              "image-to-image"
-            ]
+            "requiredForTypes": ["image-to-image"]
           },
           "parameters": [
             {
@@ -1646,9 +1580,7 @@
           "id": "fal-ai/flux/schnell",
           "label": "FLUX Schnell",
           "description": "Fast Flux model on fal.",
-          "supportsGenerationTypes": [
-            "text-to-image"
-          ],
+          "supportsGenerationTypes": ["text-to-image"],
           "defaultGenerationType": "text-to-image",
           "imageInputs": {
             "max": 0,

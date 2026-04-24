@@ -4,7 +4,7 @@ FastAPI + Motor service that powers the studio frontend.
 
 ## What it does
 
-- Serves provider catalogs (`/api/providers/{image|video|llm}`)
+- Serves provider catalogs (`/api/providers/{image|video|audio|speech|llm|media}`)
 - Runs media generations (`/api/generate`) by proxying to fal / Gemini / OpenAI / Grok. API keys stay server-side.
 - Enhances prompts via OpenRouter (`/api/prompts/enhance`).
 - Manages characters, dataset builds, dataset zip packaging, and LoRA training jobs against fal.

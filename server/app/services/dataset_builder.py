@@ -3,8 +3,9 @@
 Writes images + captions to:
   datasets/<CharacterName>/Dataset/<triggerWord>_dataset/
 and zips to:
-  datasets/<CharacterName>/Dataset/<triggerWord>_dataset.zip
+    datasets/<CharacterName>/zip/<triggerWord>_dataset.zip
 """
+
 from __future__ import annotations
 
 import re
@@ -21,42 +22,90 @@ from ..models.character import (
 
 
 DATASET_SHOT_BLUEPRINTS: list[dict[str, str]] = [
-    {"id": "hero-front", "category": "hero", "label": "Hero Front",
-     "framing": "clean front-facing half-body hero frame",
-     "intent": "establish the signature identity, styling, and proportions"},
-    {"id": "portrait-soft", "category": "portrait", "label": "Portrait Soft Light",
-     "framing": "tight portrait with flattering soft light",
-     "intent": "capture facial structure, skin detail, and eye shape"},
-    {"id": "portrait-profile", "category": "portrait", "label": "Three-Quarter Profile",
-     "framing": "three-quarter profile portrait",
-     "intent": "capture profile silhouette and nose, jaw, and hairline continuity"},
-    {"id": "waist-up-neutral", "category": "waist-up", "label": "Waist-Up Neutral",
-     "framing": "waist-up editorial frame",
-     "intent": "lock in torso proportions, posture, and wardrobe fit"},
-    {"id": "full-body-front", "category": "full-body", "label": "Full Body Front",
-     "framing": "full-body standing frame",
-     "intent": "capture whole-body proportions and silhouette"},
-    {"id": "full-body-turn", "category": "full-body", "label": "Full Body Turn",
-     "framing": "full-body walking or turning frame",
-     "intent": "capture movement posture and garment behavior"},
-    {"id": "expression-smile", "category": "expression", "label": "Expression Smile",
-     "framing": "portrait with a natural smile",
-     "intent": "capture a positive expression without losing identity consistency"},
-    {"id": "expression-serious", "category": "expression", "label": "Expression Serious",
-     "framing": "portrait with composed serious energy",
-     "intent": "capture neutral or serious expression range for training variety"},
-    {"id": "motion-candid", "category": "motion", "label": "Candid Motion",
-     "framing": "mid-motion candid frame",
-     "intent": "capture believable motion blur boundaries and anatomy"},
-    {"id": "detail-hands", "category": "detail", "label": "Hands and Accessories",
-     "framing": "detail crop showing hands and accessories",
-     "intent": "teach accessory details and hand consistency"},
-    {"id": "detail-hair", "category": "detail", "label": "Hair Detail",
-     "framing": "close crop focused on hair texture and hairline",
-     "intent": "teach hair shape, texture, and signature styling"},
-    {"id": "environment-signature", "category": "environment", "label": "Signature Environment",
-     "framing": "hero frame in a signature environment",
-     "intent": "tie the character identity to a repeatable environment and mood"},
+    {
+        "id": "hero-front",
+        "category": "hero",
+        "label": "Hero Front",
+        "framing": "clean front-facing half-body hero frame",
+        "intent": "establish the signature identity, styling, and proportions",
+    },
+    {
+        "id": "portrait-soft",
+        "category": "portrait",
+        "label": "Portrait Soft Light",
+        "framing": "tight portrait with flattering soft light",
+        "intent": "capture facial structure, skin detail, and eye shape",
+    },
+    {
+        "id": "portrait-profile",
+        "category": "portrait",
+        "label": "Three-Quarter Profile",
+        "framing": "three-quarter profile portrait",
+        "intent": "capture profile silhouette and nose, jaw, and hairline continuity",
+    },
+    {
+        "id": "waist-up-neutral",
+        "category": "waist-up",
+        "label": "Waist-Up Neutral",
+        "framing": "waist-up editorial frame",
+        "intent": "lock in torso proportions, posture, and wardrobe fit",
+    },
+    {
+        "id": "full-body-front",
+        "category": "full-body",
+        "label": "Full Body Front",
+        "framing": "full-body standing frame",
+        "intent": "capture whole-body proportions and silhouette",
+    },
+    {
+        "id": "full-body-turn",
+        "category": "full-body",
+        "label": "Full Body Turn",
+        "framing": "full-body walking or turning frame",
+        "intent": "capture movement posture and garment behavior",
+    },
+    {
+        "id": "expression-smile",
+        "category": "expression",
+        "label": "Expression Smile",
+        "framing": "portrait with a natural smile",
+        "intent": "capture a positive expression without losing identity consistency",
+    },
+    {
+        "id": "expression-serious",
+        "category": "expression",
+        "label": "Expression Serious",
+        "framing": "portrait with composed serious energy",
+        "intent": "capture neutral or serious expression range for training variety",
+    },
+    {
+        "id": "motion-candid",
+        "category": "motion",
+        "label": "Candid Motion",
+        "framing": "mid-motion candid frame",
+        "intent": "capture believable motion blur boundaries and anatomy",
+    },
+    {
+        "id": "detail-hands",
+        "category": "detail",
+        "label": "Hands and Accessories",
+        "framing": "detail crop showing hands and accessories",
+        "intent": "teach accessory details and hand consistency",
+    },
+    {
+        "id": "detail-hair",
+        "category": "detail",
+        "label": "Hair Detail",
+        "framing": "close crop focused on hair texture and hairline",
+        "intent": "teach hair shape, texture, and signature styling",
+    },
+    {
+        "id": "environment-signature",
+        "category": "environment",
+        "label": "Signature Environment",
+        "framing": "hero frame in a signature environment",
+        "intent": "tie the character identity to a repeatable environment and mood",
+    },
 ]
 
 
@@ -156,6 +205,6 @@ def zip_path_for(char: CharacterInput) -> Path:
     return (
         settings.datasets_dir
         / sanitize_folder_name(char.name)
-        / "Dataset"
+        / "zip"
         / f"{trigger}_dataset.zip"
     )

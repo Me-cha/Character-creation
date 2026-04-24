@@ -39,6 +39,8 @@ def _serialize(doc: dict[str, Any]) -> dict[str, Any]:
         return doc
     out = dict(doc)
     out["id"] = str(out.pop("_id"))
+    folder = Path(out.get("folderPath") or "")
+    out["characterSheetUrl"] = _character_sheet_url(folder)
     return out
 
 
@@ -83,6 +85,36 @@ def _dataset_asset_url(path_value: str | Path | None) -> str | None:
     return f"/api/files/datasets/{quote(rel.as_posix())}"
 
 
+def _character_sheet_url(dataset_folder: Path) -> str | None:
+    if not dataset_folder:
+        return None
+    sheet_dir = dataset_folder.parent / "character_sheet"
+    if not sheet_dir.exists():
+        return None
+    preferred = sheet_dir / "CHARACTER_SHEET.png"
+    if preferred.exists():
+        return _dataset_asset_url(preferred)
+    for candidate in sorted(sheet_dir.iterdir()):
+        if candidate.is_file() and candidate.suffix.lower() in _IMAGE_EXTS:
+            return _dataset_asset_url(candidate)
+    return None
+
+
+def _find_dataset_zip(dataset_folder: Path) -> Path | None:
+    if not dataset_folder:
+        return None
+    char_dir = dataset_folder.parent.parent
+    trigger = dataset_folder.name
+    candidates = [
+        char_dir / "zip" / f"{trigger}.zip",
+        dataset_folder.with_suffix(".zip"),
+    ]
+    for candidate in candidates:
+        if candidate.exists():
+            return candidate
+    return None
+
+
 def _normalize_shots_for_serving(
     shots: list[dict[str, Any]],
 ) -> tuple[list[dict[str, Any]], bool]:
@@ -107,8 +139,7 @@ def _scan_dataset_shots(folder: Path) -> list[dict[str, Any]]:
     if not folder.exists():
         return []
     images = sorted(
-        p for p in folder.iterdir()
-        if p.is_file() and p.suffix.lower() in _IMAGE_EXTS
+        p for p in folder.iterdir() if p.is_file() and p.suffix.lower() in _IMAGE_EXTS
     )
     shots: list[dict[str, Any]] = []
     for img in images:
@@ -120,9 +151,7 @@ def _scan_dataset_shots(folder: Path) -> list[dict[str, Any]]:
         label, prompt = _parse_caption_file(caption_text)
         if not label:
             label = stem.replace("_", " ").title()
-        category = (
-            stem.split("_", 1)[1].rsplit("_", 1)[0] if "_" in stem else "shot"
-        )
+        category = stem.split("_", 1)[1].rsplit("_", 1)[0] if "_" in stem else "shot"
         shots.append(
             {
                 "id": _slug(stem),
@@ -156,8 +185,10 @@ async def _backfill_from_disk(db, doc: dict[str, Any]) -> dict[str, Any]:
         if shots:
             updates["shots"] = shots
 
-    zip_candidate = folder.with_suffix(".zip") if folder else None
-    if zip_candidate and zip_candidate.exists() and not doc.get("zipPath"):
+    zip_candidate = _find_dataset_zip(folder)
+    if zip_candidate and (
+        not doc.get("zipPath") or str(doc.get("zipPath")) != str(zip_candidate)
+    ):
         updates["zipPath"] = str(zip_candidate)
         updates["zipSizeBytes"] = zip_candidate.stat().st_size
         if doc.get("status") == "building":

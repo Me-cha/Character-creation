@@ -6,7 +6,6 @@
       "description": "fal model endpoints for Flux image generation, editing, and hosted video generation.",
       "apiKey": {
         "label": "fal API Key",
-        "envKey": "FAL_KEY",
         "storageKey": "character-creation.api-key.fal",
         "docsUrl": "https://fal.ai/dashboard/keys"
       },
@@ -1685,7 +1684,6 @@
       "description": "OpenRouter-hosted video generation models (Veo, Sora, Kling, Hailuo, Seedance, Wan).",
       "apiKey": {
         "label": "OpenRouter API Key",
-        "envKey": "OPENROUTER_API_KEY",
         "storageKey": "character-creation.api-key.openrouter",
         "docsUrl": "https://openrouter.ai/settings/keys"
       },

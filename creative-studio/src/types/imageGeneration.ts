@@ -50,7 +50,6 @@ export interface ModelParameterDefinition {
 
 export interface ProviderApiKeyDefinition {
   label: string;
-  envKey: string;
   storageKey: string;
   docsUrl?: string;
 }

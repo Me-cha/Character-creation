@@ -6,7 +6,6 @@
       "description": "OpenRouter audio output models (music + audio chat). Routed via the unified chat-completions API with modalities=[\"audio\"].",
       "apiKey": {
         "label": "OpenRouter API Key",
-        "envKey": "OPENROUTER_API_KEY",
         "storageKey": "character-creation.api-key.openrouter",
         "docsUrl": "https://openrouter.ai/keys"
       },
@@ -15,16 +14,11 @@
           "id": "google/lyria-3-pro-preview",
           "label": "Lyria 3 Pro (Music)",
           "description": "Google Lyria 3 Pro generates full-length, structurally coherent songs (verses, choruses, bridges) at 48kHz stereo from text prompts or images. Priced at ~$0.08 per song.",
-          "supportsGenerationTypes": [
-            "text-to-audio",
-            "image-to-audio"
-          ],
+          "supportsGenerationTypes": ["text-to-audio", "image-to-audio"],
           "defaultGenerationType": "text-to-audio",
           "imageInputs": {
             "max": 1,
-            "requiredForTypes": [
-              "image-to-audio"
-            ]
+            "requiredForTypes": ["image-to-audio"]
           },
           "parameters": [
             {
@@ -82,16 +76,11 @@
           "id": "google/lyria-3-clip-preview",
           "label": "Lyria 3 Clip (30s)",
           "description": "Google Lyria 3 Clip generates short 30-second clips, loops, or previews at 48kHz stereo. Priced at ~$0.04 per clip.",
-          "supportsGenerationTypes": [
-            "text-to-audio",
-            "image-to-audio"
-          ],
+          "supportsGenerationTypes": ["text-to-audio", "image-to-audio"],
           "defaultGenerationType": "text-to-audio",
           "imageInputs": {
             "max": 1,
-            "requiredForTypes": [
-              "image-to-audio"
-            ]
+            "requiredForTypes": ["image-to-audio"]
           },
           "parameters": [
             {
@@ -138,9 +127,7 @@
           "id": "openai/gpt-audio",
           "label": "OpenAI GPT Audio",
           "description": "OpenAI's flagship audio chat model. Produces natural-sounding voice output with consistent voice identity. $2.50/M input tokens, $10/M output tokens.",
-          "supportsGenerationTypes": [
-            "text-to-audio"
-          ],
+          "supportsGenerationTypes": ["text-to-audio"],
           "defaultGenerationType": "text-to-audio",
           "imageInputs": {
             "max": 0,
@@ -270,9 +257,7 @@
           "id": "openai/gpt-audio-mini",
           "label": "OpenAI GPT Audio Mini",
           "description": "Cost-efficient GPT Audio variant. $0.60/M input tokens, $2.40/M output tokens.",
-          "supportsGenerationTypes": [
-            "text-to-audio"
-          ],
+          "supportsGenerationTypes": ["text-to-audio"],
           "defaultGenerationType": "text-to-audio",
           "imageInputs": {
             "max": 0,
@@ -402,9 +387,7 @@
           "id": "openai/gpt-4o-audio-preview",
           "label": "GPT-4o Audio (Input)",
           "description": "GPT-4o audio preview accepts audio inputs as prompts; useful for analysis/transcription-style flows. Audio output not currently supported by this snapshot \u2014 text-only response.",
-          "supportsGenerationTypes": [
-            "text-to-audio"
-          ],
+          "supportsGenerationTypes": ["text-to-audio"],
           "defaultGenerationType": "text-to-audio",
           "imageInputs": {
             "max": 0,
@@ -507,7 +490,6 @@
       "description": "fal.ai native text-to-audio models (music & sound effects). Calls go through fal_client.subscribe with the model endpoint id.",
       "apiKey": {
         "label": "fal API Key",
-        "envKey": "FAL_KEY",
         "storageKey": "character-creation.api-key.fal",
         "docsUrl": "https://fal.ai/dashboard/keys"
       },
@@ -516,9 +498,7 @@
           "id": "fal-ai/lyria2",
           "label": "Lyria 2 (Music)",
           "description": "Google Lyria 2 generates 30s 48kHz WAV music from descriptive prompts. Supports negative prompts and seed-based reproducibility.",
-          "supportsGenerationTypes": [
-            "text-to-audio"
-          ],
+          "supportsGenerationTypes": ["text-to-audio"],
           "defaultGenerationType": "text-to-audio",
           "parameters": [
             {
@@ -549,9 +529,7 @@
           "id": "fal-ai/elevenlabs/music",
           "label": "ElevenLabs Music",
           "description": "ElevenLabs Music produces full songs from a prompt or composition plan, up to 600 seconds.",
-          "supportsGenerationTypes": [
-            "text-to-audio"
-          ],
+          "supportsGenerationTypes": ["text-to-audio"],
           "defaultGenerationType": "text-to-audio",
           "parameters": [
             {
@@ -643,9 +621,7 @@
           "id": "fal-ai/elevenlabs/sound-effects/v2",
           "label": "ElevenLabs Sound Effects v2",
           "description": "Generate sound effects from a text description (0.5\u201322s). Supports loopable output.",
-          "supportsGenerationTypes": [
-            "text-to-audio"
-          ],
+          "supportsGenerationTypes": ["text-to-audio"],
           "defaultGenerationType": "text-to-audio",
           "parameters": [
             {
@@ -732,9 +708,7 @@
           "id": "fal-ai/minimax-music/v2.6",
           "label": "MiniMax Music 2.6",
           "description": "MiniMax Music 2.6 produces full tracks with vocals, backing music, and arrangement from a style prompt and lyrics.",
-          "supportsGenerationTypes": [
-            "text-to-audio"
-          ],
+          "supportsGenerationTypes": ["text-to-audio"],
           "defaultGenerationType": "text-to-audio",
           "parameters": [
             {
@@ -867,9 +841,7 @@
           "id": "fal-ai/stable-audio-25/text-to-audio",
           "label": "Stable Audio 2.5",
           "description": "StabilityAI Stable Audio 2.5 generates music and sound effects up to 190 seconds long.",
-          "supportsGenerationTypes": [
-            "text-to-audio"
-          ],
+          "supportsGenerationTypes": ["text-to-audio"],
           "defaultGenerationType": "text-to-audio",
           "parameters": [
             {
@@ -923,9 +895,7 @@
           "id": "fal-ai/ace-step",
           "label": "ACE-Step",
           "description": "ACE-Step generates music with optional lyrics from genre tags. Highly tunable diffusion sampler.",
-          "supportsGenerationTypes": [
-            "text-to-audio"
-          ],
+          "supportsGenerationTypes": ["text-to-audio"],
           "defaultGenerationType": "text-to-audio",
           "parameters": [
             {
@@ -1062,9 +1032,7 @@
           "id": "fal-ai/mmaudio-v2/text-to-audio",
           "label": "MMAudio v2",
           "description": "MMAudio v2 generates audio (sound design / SFX) synchronized to a text prompt.",
-          "supportsGenerationTypes": [
-            "text-to-audio"
-          ],
+          "supportsGenerationTypes": ["text-to-audio"],
           "defaultGenerationType": "text-to-audio",
           "parameters": [
             {
@@ -1128,9 +1096,7 @@
           "id": "cassetteai/music-generator",
           "label": "Cassette Music Generator",
           "description": "CassetteAI 44.1kHz stereo music generator (up to 3 minutes).",
-          "supportsGenerationTypes": [
-            "text-to-audio"
-          ],
+          "supportsGenerationTypes": ["text-to-audio"],
           "defaultGenerationType": "text-to-audio",
           "parameters": [
             {
@@ -1154,9 +1120,7 @@
           "id": "cassetteai/sound-effects-generator",
           "label": "Cassette Sound Effects",
           "description": "CassetteAI realistic sound effects up to 30 seconds long.",
-          "supportsGenerationTypes": [
-            "text-to-audio"
-          ],
+          "supportsGenerationTypes": ["text-to-audio"],
           "defaultGenerationType": "text-to-audio",
           "parameters": [
             {

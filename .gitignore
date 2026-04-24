@@ -10,7 +10,8 @@ _temp
 tmp/
 output/
 datasets/
-lora_jobs/
 
 logs/
 .venv/
+CLAUDE.local.md
+.claude/settings.local.json

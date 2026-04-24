@@ -1,0 +1,29 @@
+# AI Persona Studio
+
+> Full-stack media studio with a React/Vite client in `creative-studio/`, a FastAPI backend in `server/`, and shared repo-root storage in `datasets/` and `output/`.
+
+Use this file as the shortest routing map for language models. Start with the core docs, then move to the relevant folder root.
+
+## Core
+
+- [README.md](./README.md): Human-facing project overview, setup steps, and shared storage conventions.
+- [AGENTS.md](./AGENTS.md): Repo-wide operating rules for coding agents.
+- [CLAUDE.md](./CLAUDE.md): Claude-compatible entrypoint that imports the shared agent guidance.
+
+## Folder Roots
+
+- [creative-studio/llms.txt](./creative-studio/llms.txt): Frontend commands, source-of-truth files, and UI/provider-catalog guidance.
+- [server/llms.txt](./server/llms.txt): Backend commands, runtime code paths, and dataset/LoRA conventions.
+
+## AI Customization
+
+- [ai-customizations.instructions.md](./.github/instructions/ai-customizations.instructions.md): Rules for editing AGENTS, CLAUDE, llms, prompts, instructions, and skills.
+- [refresh-ai-context.prompt.md](./.github/prompts/refresh-ai-context.prompt.md): Slash prompt for updating AI-facing docs when the repo changes.
+- [provider-catalog-changes skill](./.claude/skills/provider-catalog-changes/SKILL.md): Workflow for provider/model/schema updates across frontend and backend.
+- [dataset-lora-ops skill](./.claude/skills/dataset-lora-ops/SKILL.md): Workflow for dataset backfill, packaging, and LoRA job checks.
+- [full-stack-validation skill](./.claude/skills/full-stack-validation/SKILL.md): Validation checklist for frontend, backend, and shared-disk changes.
+
+## Optional
+
+- [ui-ux-pro-max.prompt.md](./.github/prompts/ui-ux-pro-max.prompt.md): VS Code prompt wrapper around the existing UI/UX workflow bundle.
+- [ui-ux-pro-max/PROMPT.md](./.github/prompts/ui-ux-pro-max/PROMPT.md): Original long-form UI workflow and bundled search scripts.

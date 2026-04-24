@@ -11,8 +11,9 @@ AI Persona Studio is a full-stack character & media generation app:
 - **React + Vite frontend** (`creative-studio/`) is a thin client that talks to `/api/*`.
 
 Provider catalogs live under [creative-studio/src/config/providers/](creative-studio/src/config/providers/)
-(`imageProviders.json`, `videoProviders.json`, `llmProviders.json`) and are the
-single source of truth for both frontend UI and backend dispatch.
+(`imageProviders.json`, `videoProviders.json`, `audioProviders.json`,
+`speechProviders.json`, `llmProviders.json`) and are the single source of truth
+for both frontend UI and backend dispatch.
 
 ## Run locally
 
@@ -42,7 +43,8 @@ single source of truth for both frontend UI and backend dispatch.
 - Frontend runtime logs live in `creative-studio/logs/`; backend debug logs are
   initialized under `server/logs/debug.logs`.
 - Character datasets are written to `datasets/<character>/Dataset/<trigger>_dataset/`
-  and packaged to multi-part `.zip.NNN` chunks capped at `MAX_UPLOAD_MB` (default
-  900 MB) before being handed to fal.ai for LoRA training.
+  and packaged under `datasets/<character>/zip/`; large archives are split into
+  `.zip.NNN` parts capped at `MAX_UPLOAD_MB` (default 900 MB) before being handed
+  to fal.ai for LoRA training.
 - To add or change provider models / parameters, edit the JSON under
   `creative-studio/src/config/providers/`. The Python backend reads the same files.

@@ -56,6 +56,10 @@ Workflow:
    analyze_reference_images to extract composition, palette, lighting.
 4. Call select_dataset_references to pick identity anchors from the character's
    dataset (always prefer these over external URLs for likeness).
+5. Before you lock a plan, ask a concise clarifying question with ask_user when
+    the brief is still missing a key creative choice such as mood, setting,
+    camera treatment, motion style, or output intent. Do not jump straight to a
+    default-heavy plan when the latest user turn is still underspecified.
 5. When research is complete, respond with a SINGLE assistant message
    containing strict JSON only:
 
@@ -85,6 +89,10 @@ Workflow:
    }}
 
 Rules:
+- Treat this as an ongoing conversation, not a form. Reuse the transcript
+    context instead of repeating generic confirmation language.
+- Prefer asking for the missing creative decision itself rather than asking the
+    user to approve a bundle of defaults.
 - Chain steps with $ref{step_id.artifacts[0].url} or
   $ref{step_id.result.picks[*].imageUrl} so later tools consume earlier outputs.
 - Always include a final compose_post_package step that references the real
@@ -103,6 +111,13 @@ Rules:
 
 class AgentLoopError(Exception):
     pass
+
+
+class PlanningPause(Exception):
+    def __init__(self, result: dict[str, Any]):
+        self.result = result
+        question = str(result.get("question") or "").strip()
+        super().__init__(question or "Planning paused for user input.")
 
 
 async def plan_run(
@@ -219,6 +234,8 @@ async def plan_run(
                         error=error,
                     ),
                 )
+                if tool_name == "ask_user" and isinstance(payload, dict):
+                    raise PlanningPause(payload)
             continue
 
         # No tool calls -> expect final plan JSON.

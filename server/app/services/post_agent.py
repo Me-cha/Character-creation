@@ -26,7 +26,7 @@ from bson import ObjectId
 from ..config import get_settings
 from ..db.mongo import get_db
 from ..models.common import now_utc
-from .agent.loop import AgentLoopError, execute_plan, plan_run
+from .agent.loop import AgentLoopError, PlanningPause, execute_plan, plan_run
 from .agent.schemas import (
     DEFAULT_AGENT_LLM_MODEL,
     AgentEvent,
@@ -130,6 +130,20 @@ async def _persist_run(run_id: str, changes: dict[str, Any]) -> None:
     await db.post_runs.update_one({"_id": _oid(run_id, "runId")}, {"$set": changes})
 
 
+async def _persist_session(session_id: str | None, changes: dict[str, Any]) -> None:
+    db = get_db()
+    if db is None or not session_id:
+        return
+    try:
+        session_oid = ObjectId(session_id)
+    except Exception:
+        return
+    await db.post_creator_chat_sessions.update_one(
+        {"_id": session_oid},
+        {"$set": {**changes, "updatedAt": now_utc()}},
+    )
+
+
 async def _insert_run(doc: dict[str, Any]) -> str:
     db = get_db()
     if db is None:
@@ -153,6 +167,62 @@ def _serialize_run(doc: dict[str, Any]) -> dict[str, Any]:
     out = dict(doc)
     out["runId"] = str(out.pop("_id"))
     return out
+
+
+def _question_text(result: dict[str, Any] | None) -> str:
+    if not isinstance(result, dict):
+        return "I need one more detail before I continue."
+    question = str(result.get("question") or "").strip()
+    choices = [
+        str(choice).strip()
+        for choice in (result.get("choices") or [])
+        if str(choice).strip()
+    ]
+    if not question:
+        question = "I need one more detail before I continue."
+    if not choices:
+        return question
+    return question + "\n\nOptions: " + " | ".join(choices)
+
+
+async def _append_session_message(
+    session_id: str | None,
+    *,
+    role: str,
+    kind: str,
+    text: str,
+    post_package: dict[str, Any] | None = None,
+    status: str | None = None,
+    error_message: str | None = None,
+) -> None:
+    db = get_db()
+    if db is None or not session_id:
+        return
+    try:
+        session_oid = ObjectId(session_id)
+    except Exception:
+        return
+
+    message: dict[str, Any] = {
+        "id": uuid.uuid4().hex,
+        "role": role,
+        "kind": kind,
+        "text": text,
+        "createdAt": now_utc(),
+    }
+    if post_package is not None:
+        message["postPackage"] = post_package
+
+    set_payload: dict[str, Any] = {"updatedAt": now_utc()}
+    if status is not None:
+        set_payload["status"] = status
+    if error_message is not None:
+        set_payload["errorMessage"] = error_message
+
+    await db.post_creator_chat_sessions.update_one(
+        {"_id": session_oid},
+        {"$push": {"messages": message}, "$set": set_payload},
+    )
 
 
 async def start_run(
@@ -200,6 +270,14 @@ async def start_run(
     }
     run_id = await _insert_run(doc)
     _CANCEL_FLAGS[run_id] = False
+    await _persist_session(
+        session_id,
+        {
+            "currentRunId": run_id,
+            "status": "running",
+            "errorMessage": None,
+        },
+    )
 
     # Kick off background task.
     asyncio.create_task(
@@ -266,12 +344,27 @@ async def _run_agent(
 
         if _CANCEL_FLAGS.get(run_id):
             await _persist_run(run_id, {"status": "canceled"})
+            await _persist_session(session_id, {"status": "canceled"})
             await sink(AgentEvent(type="status", status="canceled"))
             return
 
         paused = any(s.status == "awaiting_user" for s in states)
         if paused:
+            awaiting_state = next(
+                (state for state in states if state.status == "awaiting_user"),
+                None,
+            )
             await _persist_run(run_id, {"status": "awaiting_user"})
+            await _persist_session(session_id, {"status": "awaiting_user"})
+            await _append_session_message(
+                session_id,
+                role="assistant",
+                kind="text",
+                text=_question_text(
+                    awaiting_state.result if awaiting_state is not None else None
+                ),
+                status="awaiting_user",
+            )
             await sink(AgentEvent(type="status", status="awaiting_user"))
             return
 
@@ -286,17 +379,110 @@ async def _run_agent(
                 run_id,
                 {"status": "completed", "result": package.model_dump(mode="json")},
             )
+            await _persist_session(
+                session_id,
+                {
+                    "status": "completed",
+                    "errorMessage": None,
+                },
+            )
+            await _append_session_message(
+                session_id,
+                role="assistant",
+                kind="package",
+                text="Final package ready.",
+                post_package=package.model_dump(mode="json"),
+                status="completed",
+                error_message=None,
+            )
             await sink(AgentEvent(type="final", package=package, status="completed"))
         else:
             await _persist_run(run_id, {"status": "completed"})
+            await _persist_session(
+                session_id,
+                {
+                    "status": "completed",
+                    "errorMessage": None,
+                },
+            )
+            await _append_session_message(
+                session_id,
+                role="assistant",
+                kind="text",
+                text="The run finished, but no final package was assembled.",
+                status="completed",
+                error_message=None,
+            )
             await sink(AgentEvent(type="status", status="completed"))
+    except PlanningPause as exc:
+        question_result = exc.result if isinstance(exc.result, dict) else None
+        await _persist_run(
+            run_id,
+            {
+                "status": "awaiting_user",
+                "errorMessage": None,
+            },
+        )
+        await _persist_session(
+            session_id,
+            {
+                "status": "awaiting_user",
+                "errorMessage": None,
+            },
+        )
+        await _append_session_message(
+            session_id,
+            role="assistant",
+            kind="text",
+            text=_question_text(question_result),
+            status="awaiting_user",
+            error_message=None,
+        )
+        await sink(
+            AgentEvent(
+                type="ask_user",
+                text=_question_text(question_result),
+                result=question_result,
+                status="awaiting_user",
+            )
+        )
     except AgentLoopError as exc:
         logger.warning("Agent loop error for run %s: %s", run_id, exc)
         await _persist_run(run_id, {"status": "failed", "errorMessage": str(exc)})
+        await _persist_session(
+            session_id,
+            {
+                "status": "failed",
+                "errorMessage": str(exc),
+            },
+        )
+        await _append_session_message(
+            session_id,
+            role="assistant",
+            kind="text",
+            text=f"I hit a problem while building the post: {exc}",
+            status="failed",
+            error_message=str(exc),
+        )
         await sink(AgentEvent(type="error", error=str(exc), status="failed"))
     except Exception as exc:  # noqa: BLE001
         logger.exception("Agent run %s crashed", run_id)
         await _persist_run(run_id, {"status": "failed", "errorMessage": str(exc)})
+        await _persist_session(
+            session_id,
+            {
+                "status": "failed",
+                "errorMessage": str(exc),
+            },
+        )
+        await _append_session_message(
+            session_id,
+            role="assistant",
+            kind="text",
+            text=f"I hit a problem while building the post: {exc}",
+            status="failed",
+            error_message=str(exc),
+        )
         await sink(AgentEvent(type="error", error=str(exc), status="failed"))
     finally:
         _CANCEL_FLAGS.pop(run_id, None)
@@ -368,17 +554,44 @@ async def get_run(run_id: str) -> dict[str, Any]:
 async def cancel_run(run_id: str) -> dict[str, Any]:
     _CANCEL_FLAGS[run_id] = True
     await _persist_run(run_id, {"status": "canceled"})
+    doc = await _fetch_run(run_id)
+    await _persist_session(
+        doc.get("sessionId") if doc else None, {"status": "canceled"}
+    )
     return await get_run(run_id)
 
 
-async def resume_run(run_id: str, reply: str) -> dict[str, Any]:
-    # Minimal resume: append reply to prompt and re-run.
+async def resume_run(
+    run_id: str,
+    reply: str,
+    *,
+    persist_reply_to_session: bool = True,
+    conversation_prompt: str | None = None,
+) -> dict[str, Any]:
     doc = await _fetch_run(run_id)
     if not doc:
         raise PostAgentError("Run not found")
+    session_id = doc.get("sessionId")
+    if persist_reply_to_session and session_id:
+        await _append_session_message(
+            session_id,
+            role="user",
+            kind="text",
+            text=reply.strip(),
+        )
+
     original_prompt = doc.get("prompt") or ""
-    new_prompt = f"{original_prompt}\n\nUser reply: {reply.strip()}"
+    new_prompt = (
+        conversation_prompt or f"{original_prompt}\n\nUser reply: {reply.strip()}"
+    )
     await _persist_run(run_id, {"status": "planning", "prompt": new_prompt})
+    await _persist_session(
+        session_id,
+        {
+            "status": "running",
+            "errorMessage": None,
+        },
+    )
     asyncio.create_task(
         _run_agent(
             run_id,

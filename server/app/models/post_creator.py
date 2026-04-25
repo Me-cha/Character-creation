@@ -5,6 +5,8 @@ from typing import Literal
 
 from pydantic import BaseModel, Field
 
+from .common import Artifact
+
 
 class PostCreatorRequest(BaseModel):
     characterId: str | None = None
@@ -77,6 +79,7 @@ class PostCreatorChatSessionRequest(BaseModel):
 
 class PostCreatorChatMessageRequest(BaseModel):
     content: str
+    llmModelId: str | None = None
 
 
 class PostCreatorChatConfirmRequest(BaseModel):
@@ -106,25 +109,41 @@ class PostCreatorChatDraft(BaseModel):
     summary: str = ""
 
 
+class PostCreatorChatPackage(BaseModel):
+    deliverable: str
+    aspectRatio: str | None = None
+    media: list[Artifact] = Field(default_factory=list)
+    caption: str = ""
+    captionVariants: list[str] = Field(default_factory=list)
+    hashtags: list[str] = Field(default_factory=list)
+    altText: str | None = None
+    safeArea: str | None = None
+    voiceoverScript: str | None = None
+
+
 class PostCreatorChatMessage(BaseModel):
     id: str
     role: Literal["assistant", "user"]
-    kind: Literal["text", "status", "plan"] = "text"
+    kind: Literal["text", "status", "plan", "package"] = "text"
     text: str
     createdAt: datetime
     plan: PostCreationPlan | None = None
+    postPackage: PostCreatorChatPackage | None = None
 
 
 class PostCreatorChatSessionResponse(BaseModel):
     id: str
     characterId: str | None = None
+    currentRunId: str | None = None
     title: str = ""
     status: Literal[
         "idle",
         "awaiting_confirmation",
         "running",
+        "awaiting_user",
         "completed",
         "failed",
+        "canceled",
     ] = "idle"
     messages: list[PostCreatorChatMessage] = Field(default_factory=list)
     draft: PostCreatorChatDraft | None = None

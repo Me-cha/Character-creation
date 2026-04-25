@@ -42,6 +42,7 @@ export interface PostCreatorChatSessionRequest {
 
 export interface PostCreatorChatMessageRequest {
   content: string;
+  llmModelId?: string | null;
 }
 
 export interface PostCreatorChatConfirmRequest {
@@ -74,17 +75,26 @@ export interface PostCreatorChatDraft {
 export interface PostCreatorChatMessage {
   id: string;
   role: "assistant" | "user";
-  kind: "text" | "status" | "plan";
+  kind: "text" | "status" | "plan" | "package";
   text: string;
   createdAt: string;
   plan?: PostCreationPlan | null;
+  postPackage?: PostAgentPackage | null;
 }
 
 export interface PostCreatorChatSessionResponse {
   id: string;
   characterId?: string | null;
+  currentRunId?: string | null;
   title?: string | null;
-  status: "idle" | "awaiting_confirmation" | "running" | "completed" | "failed";
+  status:
+    | "idle"
+    | "awaiting_confirmation"
+    | "running"
+    | "awaiting_user"
+    | "completed"
+    | "failed"
+    | "canceled";
   messages: PostCreatorChatMessage[];
   draft?: PostCreatorChatDraft | null;
   errorMessage?: string | null;

@@ -5,7 +5,7 @@ import {
   useRef,
   useState,
 } from "react";
-import { Bot, Loader2, Square, AlertTriangle } from "lucide-react";
+import { Bot, Loader2, AlertTriangle } from "lucide-react";
 import {
   type PostAgentEvent,
   type PostAgentRunResponse,
@@ -50,16 +50,59 @@ export const AgentRunPanel = forwardRef<
   AgentRunPanelHandle,
   {
     sessionId: string | null;
+    currentRunId?: string | null;
     characterId: string | null;
     onActiveChange?: (active: boolean) => void;
   }
->(function AgentRunPanel({ sessionId, characterId, onActiveChange }, ref) {
+>(function AgentRunPanel(
+  { sessionId, currentRunId, characterId, onActiveChange },
+  ref,
+) {
   const [run, setRun] = useState<PostAgentRunResponse | null>(null);
   const [events, setEvents] = useState<PostAgentEvent[]>([]);
   const [error, setError] = useState<string | null>(null);
   const unsubRef = useRef<(() => void) | null>(null);
 
   useEffect(() => () => unsubRef.current?.(), []);
+
+  useEffect(() => {
+    unsubRef.current?.();
+    unsubRef.current = null;
+    setEvents([]);
+    setError(null);
+
+    if (!currentRunId) {
+      setRun(null);
+      return;
+    }
+
+    let cancelled = false;
+
+    void postCreatorService
+      .getAgentRun(currentRunId)
+      .then((response) => {
+        if (cancelled) {
+          return;
+        }
+        setRun(response);
+        if (isActiveStatus(response.status)) {
+          subscribe(response.runId);
+        }
+      })
+      .catch((cause) => {
+        if (cancelled) {
+          return;
+        }
+        setRun(null);
+        setError(cause instanceof Error ? cause.message : String(cause));
+      });
+
+    return () => {
+      cancelled = true;
+      unsubRef.current?.();
+      unsubRef.current = null;
+    };
+  }, [currentRunId]);
 
   useEffect(() => {
     onActiveChange?.(isActiveStatus(run?.status));
@@ -117,16 +160,6 @@ export const AgentRunPanel = forwardRef<
     [sessionId, characterId, run?.status],
   );
 
-  const cancel = async () => {
-    if (!run) return;
-    try {
-      const next = await postCreatorService.cancelAgentRun(run.runId);
-      setRun(next);
-    } catch (cause) {
-      setError(cause instanceof Error ? cause.message : String(cause));
-    }
-  };
-
   const status = run?.status;
   const isRunning = isActiveStatus(status);
   const isFinished =
@@ -148,18 +181,7 @@ export const AgentRunPanel = forwardRef<
       <div className="min-w-0 flex-1 pt-0.5">
         <div className="mb-2 flex flex-wrap items-center justify-between gap-3 text-[11px] uppercase tracking-[0.28em] text-neutral-500">
           <div>Agent Run</div>
-          <div className="flex items-center gap-2">
-            <StatusPill status={status} />
-            {isRunning ? (
-              <button
-                type="button"
-                onClick={() => void cancel()}
-                className="inline-flex items-center gap-1 rounded-full border border-white/10 bg-white/5 px-2 py-0.5 text-[10px] uppercase text-neutral-300 hover:bg-rose-500/10 hover:text-rose-200"
-              >
-                <Square className="h-2.5 w-2.5" /> Stop
-              </button>
-            ) : null}
-          </div>
+          <StatusPill status={status} />
         </div>
 
         {error ? (

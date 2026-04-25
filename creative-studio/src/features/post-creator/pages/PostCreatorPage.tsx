@@ -13,6 +13,7 @@ import {
   PanelLeft,
   Plus,
   SendHorizontal,
+  Square,
   Sparkles,
   Trash2,
   User2,
@@ -33,6 +34,7 @@ import {
   AgentRunPanel,
   type AgentRunPanelHandle,
 } from "../components/AgentRunPanel.tsx";
+import { PostPackageCard } from "../components/AgentEventTimeline.tsx";
 import llmProviders from "../../../config/providers/llmProviders.json";
 
 function formatDeliverable(value: string): string {
@@ -341,6 +343,22 @@ function MessageBubble({ message }: { message: PostCreatorChatMessage }) {
     return <PlanBubble message={message} plan={message.plan} />;
   }
 
+  if (message.kind === "package" && message.postPackage) {
+    return (
+      <div className="flex max-w-3xl gap-3">
+        <div className="mt-1 flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-white/10 bg-white/5 text-neutral-300">
+          <Bot className="h-4 w-4" />
+        </div>
+        <div className="min-w-0 flex-1 pt-0.5">
+          <div className="mb-2 flex items-center gap-2 text-[11px] uppercase tracking-[0.28em] text-neutral-500">
+            Agent
+          </div>
+          <PostPackageCard postPackage={message.postPackage} />
+        </div>
+      </div>
+    );
+  }
+
   if (message.role === "user") {
     return <UserMessage text={message.text} />;
   }
@@ -365,11 +383,7 @@ function ConfirmationCard({
   onConfirm: () => void;
   onRefine: () => void;
 }) {
-  if (
-    !session.draft ||
-    session.status === "running" ||
-    session.status === "completed"
-  ) {
+  if (!session.draft || session.status !== "awaiting_confirmation") {
     return null;
   }
 
@@ -447,6 +461,7 @@ export function PostCreatorPage({
   const [loadingSession, setLoadingSession] = useState(false);
   const [sending, setSending] = useState(false);
   const [confirming, setConfirming] = useState(false);
+  const [stopping, setStopping] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const streamRef = useRef<(() => void) | null>(null);
   const endRef = useRef<HTMLDivElement | null>(null);
@@ -661,6 +676,7 @@ export function PostCreatorPage({
       const nextSession = await postCreatorService.sendMessage(
         activeSession.id,
         content,
+        llmModelId,
       );
       setSession(nextSession);
       if (sessionId !== activeSession.id) {
@@ -700,11 +716,32 @@ export function PostCreatorPage({
         referenceUrls,
         modelId: llmModelId,
       });
+      const nextSession = await postCreatorService.getSession(session.id);
+      setSession(nextSession);
       setAgentActive(true);
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : String(cause));
     } finally {
       setConfirming(false);
+    }
+  };
+
+  const handleStop = async () => {
+    if (!session?.currentRunId) {
+      return;
+    }
+    setStopping(true);
+    setError(null);
+    try {
+      await postCreatorService.cancelAgentRun(session.currentRunId);
+      const nextSession = await postCreatorService.getSession(session.id);
+      setSession(nextSession);
+      setAgentActive(false);
+      void refreshHistory();
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : String(cause));
+    } finally {
+      setStopping(false);
     }
   };
 
@@ -864,14 +901,17 @@ export function PostCreatorPage({
                 />
               ) : null}
 
-              <div className="w-full">
-                <AgentRunPanel
-                  ref={agentPanelRef}
-                  sessionId={session?.id ?? null}
-                  characterId={selectedCharacterId || null}
-                  onActiveChange={setAgentActive}
-                />
-              </div>
+              {session?.status !== "completed" ? (
+                <div className="w-full">
+                  <AgentRunPanel
+                    ref={agentPanelRef}
+                    sessionId={session?.id ?? null}
+                    currentRunId={session?.currentRunId ?? null}
+                    characterId={selectedCharacterId || null}
+                    onActiveChange={setAgentActive}
+                  />
+                </div>
+              ) : null}
               <div ref={endRef} />
             </div>
           </div>
@@ -918,25 +958,42 @@ export function PostCreatorPage({
                         onChange={setLlmModelId}
                       />
                     </div>
-                    <button
-                      type="button"
-                      onClick={() => void handleSend()}
-                      disabled={
-                        !composer.trim() ||
-                        sending ||
-                        confirming ||
-                        loadingSession ||
-                        session?.status === "running"
-                      }
-                      className="inline-flex items-center gap-2 rounded-full bg-cyan-300 px-4 py-2 text-sm font-medium text-slate-950 disabled:cursor-not-allowed disabled:opacity-60"
-                    >
-                      {sending ? (
-                        <Loader2 className="h-4 w-4 animate-spin" />
-                      ) : (
-                        <SendHorizontal className="h-4 w-4" />
-                      )}
-                      Send
-                    </button>
+                    {session?.status === "running" ? (
+                      <button
+                        type="button"
+                        onClick={() => void handleStop()}
+                        disabled={stopping || loadingSession}
+                        className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-rose-400/25 bg-rose-500/10 text-rose-200 transition hover:bg-rose-500/20 disabled:cursor-not-allowed disabled:opacity-60"
+                        aria-label="Stop run"
+                        title="Stop run"
+                      >
+                        {stopping ? (
+                          <Loader2 className="h-4 w-4 animate-spin" />
+                        ) : (
+                          <Square className="h-4 w-4" />
+                        )}
+                      </button>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={() => void handleSend()}
+                        disabled={
+                          !composer.trim() ||
+                          sending ||
+                          confirming ||
+                          loadingSession
+                        }
+                        className="inline-flex h-11 w-11 items-center justify-center rounded-full bg-cyan-300 text-slate-950 transition hover:bg-cyan-200 disabled:cursor-not-allowed disabled:opacity-60"
+                        aria-label="Send message"
+                        title="Send message"
+                      >
+                        {sending ? (
+                          <Loader2 className="h-4 w-4 animate-spin" />
+                        ) : (
+                          <SendHorizontal className="h-4 w-4" />
+                        )}
+                      </button>
+                    )}
                   </div>
                 </div>
               </div>

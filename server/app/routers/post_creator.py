@@ -136,7 +136,11 @@ async def send_chat_message(
     payload: PostCreatorChatMessageRequest,
 ) -> PostCreatorChatSessionResponse:
     try:
-        return await submit_chat_message(session_id, payload.content)
+        return await submit_chat_message(
+            session_id,
+            payload.content,
+            payload.llmModelId,
+        )
     except PostCreatorError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
     except Exception as exc:  # noqa: BLE001

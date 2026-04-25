@@ -26,6 +26,7 @@ from ..providers.catalog import (
     load_speech_catalog,
     load_video_catalog,
 )
+from .post_agent import resume_run, start_run
 from .dataset_assets import character_sheet_url_from_doc
 from .llm_runtime import LlmRuntimeError, resolve_llm_api_key, resolve_llm_model
 
@@ -261,6 +262,7 @@ def _message(
     kind: str,
     text: str,
     plan: PostCreationPlan | None = None,
+    post_package: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
     payload: dict[str, Any] = {
         "id": uuid.uuid4().hex,
@@ -271,6 +273,8 @@ def _message(
     }
     if plan is not None:
         payload["plan"] = plan.model_dump()
+    if post_package is not None:
+        payload["postPackage"] = post_package
     return payload
 
 
@@ -285,6 +289,69 @@ def serialize_chat_session_doc(doc: dict[str, Any]) -> PostCreatorChatSessionRes
     payload = dict(doc)
     payload["id"] = str(payload.pop("_id"))
     return PostCreatorChatSessionResponse.model_validate(payload)
+
+
+def _session_status_from_run_status(run_status: str, has_draft: bool) -> str:
+    if run_status in {"planning", "executing"}:
+        return "running"
+    if run_status == "awaiting_user":
+        return "awaiting_user"
+    if run_status == "completed":
+        return "completed"
+    if run_status == "failed":
+        return "failed"
+    if run_status == "canceled":
+        return "awaiting_confirmation" if has_draft else "idle"
+    return "awaiting_confirmation" if has_draft else "idle"
+
+
+async def _apply_run_state_to_session_doc(
+    db: Any,
+    doc: dict[str, Any],
+) -> dict[str, Any]:
+    session_id = str(doc.get("_id"))
+    current_run_id = doc.get("currentRunId")
+    run_doc: dict[str, Any] | None = None
+
+    if current_run_id:
+        try:
+            run_doc = await db.post_runs.find_one({"_id": ObjectId(current_run_id)})
+        except Exception:
+            run_doc = None
+
+    if run_doc is None:
+        latest_run = await db.post_runs.find_one(
+            {"sessionId": session_id},
+            sort=[("updatedAt", -1)],
+        )
+        if latest_run is not None:
+            run_updated_at = latest_run.get("updatedAt")
+            session_updated_at = doc.get("updatedAt")
+            if session_updated_at is None or (
+                run_updated_at is not None and run_updated_at >= session_updated_at
+            ):
+                run_doc = latest_run
+
+    if run_doc is None:
+        return doc
+
+    payload = dict(doc)
+    payload["currentRunId"] = str(run_doc.get("_id"))
+    payload["status"] = _session_status_from_run_status(
+        str(run_doc.get("status") or ""),
+        bool(doc.get("draft")),
+    )
+
+    run_status = str(run_doc.get("status") or "")
+    if run_status == "completed":
+        payload["draft"] = None
+        payload["errorMessage"] = None
+    elif run_status == "failed":
+        payload["errorMessage"] = run_doc.get("errorMessage") or payload.get(
+            "errorMessage"
+        )
+
+    return payload
 
 
 def _extract_urls(text: str) -> list[str]:
@@ -517,7 +584,7 @@ def _welcome_text(
     return (
         f"Working on {character.name}. I loaded the latest character context. "
         f"{'. '.join(references)}. Describe the post you want in one message. "
-        "I will infer the workflow, ask for confirmation in chat, and then generate the final brief."
+        "I will use the conversation to refine the brief, ask follow-up questions when needed, and then generate the final package."
     )
 
 
@@ -624,6 +691,55 @@ def _confirmation_text(
     )
 
 
+def _message_to_prompt_line(message: dict[str, Any]) -> str | None:
+    role = "Assistant" if message.get("role") == "assistant" else "User"
+    kind = message.get("kind") or "text"
+
+    if kind == "status":
+        return None
+
+    if kind == "plan":
+        plan = message.get("plan") or {}
+        concept = str(plan.get("conceptTitle") or "").strip()
+        summary = str(message.get("text") or "").strip()
+        content = concept or summary
+        return f"{role}: {content}" if content else None
+
+    if kind == "package":
+        package = message.get("postPackage") or {}
+        deliverable = str(package.get("deliverable") or "post").strip()
+        caption = str(package.get("caption") or "").strip()
+        media = package.get("media") or []
+        summary = f"Completed {deliverable} package"
+        if media:
+            summary += f" with {len(media)} media item(s)"
+        if caption:
+            summary += f". Caption: {caption}"
+        return f"Assistant: {summary}"
+
+    text = str(message.get("text") or "").strip()
+    if not text:
+        return None
+    return f"{role}: {text}"
+
+
+def _build_conversation_prompt(messages: list[dict[str, Any]]) -> str:
+    lines = [
+        line
+        for line in (_message_to_prompt_line(message) for message in messages)
+        if line
+    ]
+    if not lines:
+        return ""
+    trimmed = lines[-12:]
+    return (
+        "Conversation transcript:\n"
+        + "\n".join(trimmed)
+        + "\n\nUse the existing conversation context when planning the next step. "
+        "Ask a clarifying question if the creative brief is still underspecified."
+    )
+
+
 async def create_post_plan(req: PostCreatorRequest) -> PostCreatorResponse:
     if not req.task.strip():
         raise PostCreatorError("Enter a task before creating a post plan.")
@@ -699,6 +815,7 @@ async def create_chat_session(
     timestamp = now_utc()
     doc = {
         "characterId": character_id,
+        "currentRunId": None,
         "title": "",
         "status": "idle",
         "messages": [
@@ -751,6 +868,7 @@ async def list_chat_sessions(
 
     summaries: list[PostCreatorChatSessionSummary] = []
     for doc in docs:
+        doc = await _apply_run_state_to_session_doc(db, doc)
         messages = doc.get("messages") or []
         stored_title = (doc.get("title") or "").strip()
         first_user = next(
@@ -798,6 +916,7 @@ async def get_chat_session(session_id: str) -> PostCreatorChatSessionResponse:
     )
     if not doc:
         raise PostCreatorError("Chat session not found.")
+    doc = await _apply_run_state_to_session_doc(db, doc)
     return serialize_chat_session_doc(doc)
 
 
@@ -826,6 +945,7 @@ async def delete_all_chat_sessions_except_latest() -> int:
 async def submit_chat_message(
     session_id: str,
     content: str,
+    llm_model_id: str | None = None,
 ) -> PostCreatorChatSessionResponse:
     if not content.strip():
         raise PostCreatorError("Enter a message before sending it to the agent.")
@@ -841,13 +961,9 @@ async def submit_chat_message(
     if session_doc.get("status") == "running":
         raise PostCreatorError("The agent is already working. Wait for it to finish.")
 
-    character, dataset_doc, lora_urls = await _load_character_context(
-        db, session_doc.get("characterId")
-    )
-    draft = _draft_from_message(content, character, dataset_doc, lora_urls)
+    message_payload = _message("user", "text", content.strip())
     set_fields: dict[str, Any] = {
-        "draft": draft.model_dump(),
-        "status": "awaiting_confirmation",
+        "draft": None,
         "errorMessage": None,
         "updatedAt": now_utc(),
     }
@@ -860,23 +976,39 @@ async def submit_chat_message(
     await db.post_creator_chat_sessions.update_one(
         {"_id": session_oid},
         {
-            "$push": {
-                "messages": {
-                    "$each": [
-                        _message("user", "text", content.strip()),
-                        _message(
-                            "assistant",
-                            "text",
-                            _confirmation_text(
-                                character.name if character else None, draft
-                            ),
-                        ),
-                    ]
-                }
-            },
+            "$push": {"messages": message_payload},
             "$set": set_fields,
         },
     )
+
+    updated_session = await db.post_creator_chat_sessions.find_one({"_id": session_oid})
+    if not updated_session:
+        raise PostCreatorError("Chat session not found.")
+
+    prompt = _build_conversation_prompt(updated_session.get("messages") or [])
+    if not prompt:
+        prompt = content.strip()
+
+    current_run_id = updated_session.get("currentRunId")
+    current_run = None
+    if current_run_id:
+        current_run = await db.post_runs.find_one({"_id": ObjectId(current_run_id)})
+
+    if current_run and current_run.get("status") == "awaiting_user":
+        await resume_run(
+            current_run_id,
+            content.strip(),
+            persist_reply_to_session=False,
+            conversation_prompt=prompt,
+        )
+    else:
+        await start_run(
+            session_id=session_id,
+            prompt=prompt,
+            character_id=updated_session.get("characterId"),
+            llm_model_id=llm_model_id,
+        )
+
     return await get_chat_session(session_id)
 
 

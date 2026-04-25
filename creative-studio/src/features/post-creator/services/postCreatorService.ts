@@ -83,8 +83,9 @@ class PostCreatorService {
   async sendMessage(
     sessionId: string,
     content: string,
+    llmModelId?: string,
   ): Promise<PostCreatorChatSessionResponse> {
-    return postCreatorApi.sendChatMessage(sessionId, { content });
+    return postCreatorApi.sendChatMessage(sessionId, { content, llmModelId });
   }
 
   async confirmSession(

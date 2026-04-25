@@ -14,7 +14,7 @@
         {
           "id": "deepseek/deepseek-v3.2-exp",
           "label": "DeepSeek V3.2",
-          "description": "Default tool-using reasoning model for the Post Creator agent. Strong tool-calling, low cost.",
+          "description": "Cost-efficient tool-using reasoning model for the Post Creator agent with strong tool-calling reliability.",
           "supportsUseCases": [
             "post-creator-agent",
             "post-creation-plan",
@@ -22,8 +22,25 @@
             "character-dataset-prompts"
           ],
           "supportsTools": true,
-          "defaultForUseCases": ["post-creator-agent"],
           "defaultTemperature": 0.3,
+          "maxCompletionTokens": 2048
+        },
+        {
+          "id": "google/gemini-3.1-pro-preview",
+          "label": "Gemini 3.1 Pro Preview",
+          "description": "Google's frontier reasoning model on OpenRouter with stronger agentic reliability, multimodal reasoning, and a 1M-token context window for long-running post workflows.",
+          "supportsUseCases": [
+            "prompt-enhancement",
+            "character-dataset-prompts",
+            "character-training-plan",
+            "post-creation-plan",
+            "post-creator-agent",
+            "post-creator-vision"
+          ],
+          "supportsTools": true,
+          "supportsVision": true,
+          "defaultForUseCases": ["post-creator-agent"],
+          "defaultTemperature": 0.35,
           "maxCompletionTokens": 2048
         },
         {

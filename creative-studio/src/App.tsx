@@ -114,10 +114,7 @@ export default function App() {
         <Route path="/image" element={<StudioPage serviceMode="image" />} />
         <Route path="/video" element={<StudioPage serviceMode="video" />} />
         <Route path="/audio" element={<StudioPage serviceMode="audio" />} />
-        <Route
-          path="/speech"
-          element={<StudioPage serviceMode="speech" />}
-        />
+        <Route path="/speech" element={<StudioPage serviceMode="speech" />} />
 
         <Route path="/characters" element={<CharactersRoute />} />
 

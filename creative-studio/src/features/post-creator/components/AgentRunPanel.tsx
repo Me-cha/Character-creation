@@ -129,7 +129,8 @@ export const AgentRunPanel = forwardRef<
 
   const status = run?.status;
   const isRunning = isActiveStatus(status);
-  const isFinished = status === "completed" || status === "failed" || status === "canceled";
+  const isFinished =
+    status === "completed" || status === "failed" || status === "canceled";
 
   if (!run && !error && !events.length) {
     return null;
@@ -168,11 +169,11 @@ export const AgentRunPanel = forwardRef<
         ) : null}
 
         <AgentEventTimeline events={events} isFinished={isFinished} />
-        
+
         {!run?.result && isRunning && (
-            <div className="mt-2 text-sm text-cyan-100/70 animate-pulse">
-                Working on generation package...
-            </div>
+          <div className="mt-2 text-sm text-cyan-100/70 animate-pulse">
+            Working on generation package...
+          </div>
         )}
 
         {run?.result ? (
@@ -211,7 +212,7 @@ export function defaultAgentModelId(models: AgentModelOption[]): string {
   const preferred = models.find((m) =>
     (m.defaultForUseCases ?? []).includes("post-creator-agent"),
   );
-  return preferred?.id ?? models[0]?.id ?? "deepseek/deepseek-v3.2-exp";
+  return preferred?.id ?? models[0]?.id ?? "google/gemini-3.1-pro-preview";
 }
 
 export function extractUrls(text: string): string[] {

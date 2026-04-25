@@ -71,7 +71,10 @@ export function LoraJobsPage({
       return;
     }
 
-    jobsApi.get(activeJobId).then(setSelected).catch(() => {});
+    jobsApi
+      .get(activeJobId)
+      .then(setSelected)
+      .catch(() => {});
   }, [activeJobId]);
 
   useEffect(() => {

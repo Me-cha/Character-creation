@@ -95,7 +95,7 @@ function defaultAgentModel(): string {
   const preferred = models.find((m) =>
     (m.defaultForUseCases ?? []).includes("post-creator-agent"),
   );
-  return preferred?.id ?? models[0]?.id ?? "google/gemini-2.5-pro";
+  return preferred?.id ?? models[0]?.id ?? "google/gemini-3.1-pro-preview";
 }
 
 function CharacterComposerSelect({
@@ -459,13 +459,6 @@ export function PostCreatorPage({
   >([]);
   const [loadingHistory, setLoadingHistory] = useState(false);
   const activeSessionId = session?.id ?? sessionId ?? null;
-
-  const selectedCharacter = useMemo(
-    () =>
-      characters.find((character) => character.id === selectedCharacterId) ??
-      null,
-    [characters, selectedCharacterId],
-  );
 
   useEffect(() => {
     const loadCharacters = async () => {
@@ -892,31 +885,7 @@ export function PostCreatorPage({
               ) : null}
 
               <div className="rounded-[30px] border border-white/10 bg-[#10151d]/92 backdrop-blur-xl">
-                <div className="flex flex-wrap items-center gap-2 px-3 pt-3">
-                  <CharacterComposerSelect
-                    value={selectedCharacterId}
-                    characters={characters}
-                    disabled={
-                      loadingCharacters ||
-                      loadingSession ||
-                      session?.status === "running"
-                    }
-                    onChange={handleCharacterChange}
-                  />
-                  <LlmModelSelect
-                    value={llmModelId}
-                    models={models}
-                    disabled={loadingSession || session?.status === "running"}
-                    onChange={setLlmModelId}
-                  />
-                  <div className="text-xs text-neutral-500">
-                    {selectedCharacter
-                      ? `${selectedCharacter.input.name} context will be applied.`
-                      : "No character selected. Prompt-only mode."}
-                  </div>
-                </div>
-
-                <div className="px-3 pb-3 pt-2">
+                <div className="px-3 pb-3 pt-3">
                   <textarea
                     ref={composerRef}
                     value={composer}
@@ -928,11 +897,26 @@ export function PostCreatorPage({
                     className="w-full resize-none bg-transparent px-2 py-2 text-[15px] leading-7 text-neutral-100 outline-none placeholder:text-neutral-500"
                   />
 
-                  <div className="mt-3 flex flex-wrap items-center justify-between gap-3 border-t border-white/5 px-2 pt-3">
-                    <div className="text-xs text-neutral-500">
-                      {session?.status === "running"
-                        ? "Agent is working through the current workflow."
-                        : "Describe the post naturally. The agent will infer the workflow in chat."}
+                  <div className="mt-3 flex flex-wrap items-end justify-between gap-3 border-t border-white/5 px-2 pt-3">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <CharacterComposerSelect
+                        value={selectedCharacterId}
+                        characters={characters}
+                        disabled={
+                          loadingCharacters ||
+                          loadingSession ||
+                          session?.status === "running"
+                        }
+                        onChange={handleCharacterChange}
+                      />
+                      <LlmModelSelect
+                        value={llmModelId}
+                        models={models}
+                        disabled={
+                          loadingSession || session?.status === "running"
+                        }
+                        onChange={setLlmModelId}
+                      />
                     </div>
                     <button
                       type="button"

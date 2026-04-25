@@ -26,7 +26,7 @@ from ..providers.catalog import (
     load_speech_catalog,
     load_video_catalog,
 )
-from .post_agent import resume_run, start_run
+from .post_agent import reconcile_run_liveness, resume_run, start_run
 from .dataset_assets import character_sheet_url_from_doc
 from .llm_runtime import LlmRuntimeError, resolve_llm_api_key, resolve_llm_model
 
@@ -314,10 +314,7 @@ async def _apply_run_state_to_session_doc(
     run_doc: dict[str, Any] | None = None
 
     if current_run_id:
-        try:
-            run_doc = await db.post_runs.find_one({"_id": ObjectId(current_run_id)})
-        except Exception:
-            run_doc = None
+        run_doc = await reconcile_run_liveness(current_run_id)
 
     if run_doc is None:
         latest_run = await db.post_runs.find_one(
@@ -325,6 +322,9 @@ async def _apply_run_state_to_session_doc(
             sort=[("updatedAt", -1)],
         )
         if latest_run is not None:
+            latest_run = (
+                await reconcile_run_liveness(str(latest_run.get("_id"))) or latest_run
+            )
             run_updated_at = latest_run.get("updatedAt")
             session_updated_at = doc.get("updatedAt")
             if session_updated_at is None or (
@@ -958,6 +958,7 @@ async def submit_chat_message(
     session_doc = await db.post_creator_chat_sessions.find_one({"_id": session_oid})
     if not session_doc:
         raise PostCreatorError("Chat session not found.")
+    session_doc = await _apply_run_state_to_session_doc(db, session_doc)
     if session_doc.get("status") == "running":
         raise PostCreatorError("The agent is already working. Wait for it to finish.")
 
@@ -992,7 +993,7 @@ async def submit_chat_message(
     current_run_id = updated_session.get("currentRunId")
     current_run = None
     if current_run_id:
-        current_run = await db.post_runs.find_one({"_id": ObjectId(current_run_id)})
+        current_run = await reconcile_run_liveness(current_run_id)
 
     if current_run and current_run.get("status") == "awaiting_user":
         await resume_run(
@@ -1023,6 +1024,7 @@ async def start_chat_workflow(
     session_doc = await db.post_creator_chat_sessions.find_one({"_id": session_oid})
     if not session_doc:
         raise PostCreatorError("Chat session not found.")
+    session_doc = await _apply_run_state_to_session_doc(db, session_doc)
     if session_doc.get("status") == "running":
         raise PostCreatorError("The agent is already working.")
     if not session_doc.get("draft"):

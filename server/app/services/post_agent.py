@@ -44,6 +44,11 @@ _EVENT_QUEUES: dict[str, list[asyncio.Queue]] = defaultdict(list)
 _CANCEL_FLAGS: dict[str, bool] = {}
 _RESUME_EVENTS: dict[str, asyncio.Event] = {}
 _USER_REPLIES: dict[str, str] = {}
+_RUN_TASKS: dict[str, asyncio.Task] = {}
+
+_ACTIVE_RUN_STATUSES = {"planning", "executing"}
+_TERMINAL_RUN_STATUSES = {"completed", "failed", "canceled", "awaiting_user"}
+_ABANDONED_RUN_ERROR = "The agent run was interrupted before completion. Send your message again to restart it."
 
 
 class PostAgentError(Exception):
@@ -163,6 +168,53 @@ async def _fetch_run(run_id: str) -> dict[str, Any] | None:
     return await db.post_runs.find_one({"_id": oid})
 
 
+def _track_run_task(run_id: str, task: asyncio.Task) -> None:
+    _RUN_TASKS[run_id] = task
+
+    def _cleanup(done_task: asyncio.Task) -> None:
+        tracked = _RUN_TASKS.get(run_id)
+        if tracked is done_task:
+            _RUN_TASKS.pop(run_id, None)
+
+    task.add_done_callback(_cleanup)
+
+
+def is_run_active(run_id: str) -> bool:
+    task = _RUN_TASKS.get(run_id)
+    return bool(task and not task.done())
+
+
+async def reconcile_run_liveness(run_id: str) -> dict[str, Any] | None:
+    doc = await _fetch_run(run_id)
+    if not doc:
+        return None
+
+    status = str(doc.get("status") or "")
+    if status not in _ACTIVE_RUN_STATUSES or is_run_active(run_id):
+        return doc
+
+    error_message = doc.get("errorMessage") or _ABANDONED_RUN_ERROR
+    await _persist_run(
+        run_id,
+        {
+            "status": "failed",
+            "errorMessage": error_message,
+        },
+    )
+    await _persist_session(
+        doc.get("sessionId"),
+        {
+            "status": "failed",
+            "errorMessage": error_message,
+        },
+    )
+
+    doc["status"] = "failed"
+    doc["errorMessage"] = error_message
+    doc["updatedAt"] = now_utc()
+    return doc
+
+
 def _serialize_run(doc: dict[str, Any]) -> dict[str, Any]:
     out = dict(doc)
     out["runId"] = str(out.pop("_id"))
@@ -170,19 +222,40 @@ def _serialize_run(doc: dict[str, Any]) -> dict[str, Any]:
 
 
 def _question_text(result: dict[str, Any] | None) -> str:
-    if not isinstance(result, dict):
+    payload = _ask_user_payload(result)
+    if payload is None:
         return "I need one more detail before I continue."
+    if not payload["choices"]:
+        return str(payload["question"])
+    return str(payload["question"]) + "\n\nOptions: " + " | ".join(payload["choices"])
+
+
+def _ask_user_payload(result: dict[str, Any] | None) -> dict[str, Any] | None:
+    if not isinstance(result, dict):
+        return None
+
     question = str(result.get("question") or "").strip()
     choices = [
         str(choice).strip()
         for choice in (result.get("choices") or [])
         if str(choice).strip()
     ]
+    context = result.get("context")
+    context_text = context.strip() if isinstance(context, str) else None
+    if context_text == "":
+        context_text = None
+
+    if not question and not choices and context_text is None:
+        return None
+
     if not question:
         question = "I need one more detail before I continue."
-    if not choices:
-        return question
-    return question + "\n\nOptions: " + " | ".join(choices)
+
+    return {
+        "question": question,
+        "choices": choices,
+        "context": context_text,
+    }
 
 
 async def _append_session_message(
@@ -192,6 +265,7 @@ async def _append_session_message(
     kind: str,
     text: str,
     post_package: dict[str, Any] | None = None,
+    ask_user: dict[str, Any] | None = None,
     status: str | None = None,
     error_message: str | None = None,
 ) -> None:
@@ -212,6 +286,8 @@ async def _append_session_message(
     }
     if post_package is not None:
         message["postPackage"] = post_package
+    if ask_user is not None:
+        message["askUser"] = ask_user
 
     set_payload: dict[str, Any] = {"updatedAt": now_utc()}
     if status is not None:
@@ -280,9 +356,10 @@ async def start_run(
     )
 
     # Kick off background task.
-    asyncio.create_task(
+    task = asyncio.create_task(
         _run_agent(run_id, full_prompt, character_id, session_id, resolved_model)
     )
+    _track_run_task(run_id, task)
 
     return {"runId": run_id, **doc}
 
@@ -354,15 +431,17 @@ async def _run_agent(
                 (state for state in states if state.status == "awaiting_user"),
                 None,
             )
+            question_payload = _ask_user_payload(
+                awaiting_state.result if awaiting_state is not None else None
+            )
             await _persist_run(run_id, {"status": "awaiting_user"})
             await _persist_session(session_id, {"status": "awaiting_user"})
             await _append_session_message(
                 session_id,
                 role="assistant",
-                kind="text",
-                text=_question_text(
-                    awaiting_state.result if awaiting_state is not None else None
-                ),
+                kind="ask_user",
+                text=_question_text(question_payload),
+                ask_user=question_payload,
                 status="awaiting_user",
             )
             await sink(AgentEvent(type="status", status="awaiting_user"))
@@ -416,6 +495,7 @@ async def _run_agent(
             await sink(AgentEvent(type="status", status="completed"))
     except PlanningPause as exc:
         question_result = exc.result if isinstance(exc.result, dict) else None
+        question_payload = _ask_user_payload(question_result)
         await _persist_run(
             run_id,
             {
@@ -433,8 +513,9 @@ async def _run_agent(
         await _append_session_message(
             session_id,
             role="assistant",
-            kind="text",
-            text=_question_text(question_result),
+            kind="ask_user",
+            text=_question_text(question_payload),
+            ask_user=question_payload,
             status="awaiting_user",
             error_message=None,
         )
@@ -545,7 +626,7 @@ async def _persist_package(
 
 
 async def get_run(run_id: str) -> dict[str, Any]:
-    doc = await _fetch_run(run_id)
+    doc = await reconcile_run_liveness(run_id)
     if not doc:
         raise PostAgentError("Run not found")
     return _serialize_run(doc)
@@ -592,7 +673,7 @@ async def resume_run(
             "errorMessage": None,
         },
     )
-    asyncio.create_task(
+    task = asyncio.create_task(
         _run_agent(
             run_id,
             new_prompt,
@@ -601,6 +682,7 @@ async def resume_run(
             doc.get("llmModelId"),
         )
     )
+    _track_run_task(run_id, task)
     return await get_run(run_id)
 
 
@@ -627,20 +709,20 @@ async def stream_events(run_id: str) -> AsyncIterator[AgentEvent]:
     q = _subscribe(run_id)
     try:
         # Emit a snapshot status first.
-        doc = await _fetch_run(run_id)
+        doc = await reconcile_run_liveness(run_id)
         if doc:
             yield AgentEvent(type="status", status=doc.get("status"))
-            if doc.get("status") in {"completed", "failed", "canceled"}:
+            if doc.get("status") in _TERMINAL_RUN_STATUSES:
                 return
         while True:
             try:
                 event = await asyncio.wait_for(q.get(), timeout=30.0)
             except asyncio.TimeoutError:
                 # Heartbeat; check run status.
-                doc = await _fetch_run(run_id)
+                doc = await reconcile_run_liveness(run_id)
                 if not doc:
                     return
-                if doc.get("status") in {"completed", "failed", "canceled"}:
+                if doc.get("status") in _TERMINAL_RUN_STATUSES:
                     yield AgentEvent(type="status", status=doc.get("status"))
                     return
                 continue
@@ -721,8 +803,10 @@ __all__ = [
     "PostAgentError",
     "cancel_run",
     "get_run",
+    "is_run_active",
     "list_packages",
     "regenerate_step",
+    "reconcile_run_liveness",
     "resume_run",
     "start_run",
     "stream_events",

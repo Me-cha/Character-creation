@@ -121,14 +121,21 @@ class PostCreatorChatPackage(BaseModel):
     voiceoverScript: str | None = None
 
 
+class PostCreatorAskUserPrompt(BaseModel):
+    question: str
+    choices: list[str] = Field(default_factory=list)
+    context: str | None = None
+
+
 class PostCreatorChatMessage(BaseModel):
     id: str
     role: Literal["assistant", "user"]
-    kind: Literal["text", "status", "plan", "package"] = "text"
+    kind: Literal["text", "status", "plan", "package", "ask_user"] = "text"
     text: str
     createdAt: datetime
     plan: PostCreationPlan | None = None
     postPackage: PostCreatorChatPackage | None = None
+    askUser: PostCreatorAskUserPrompt | None = None
 
 
 class PostCreatorChatSessionResponse(BaseModel):

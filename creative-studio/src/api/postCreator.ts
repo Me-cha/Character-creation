@@ -72,14 +72,21 @@ export interface PostCreatorChatDraft {
   summary: string;
 }
 
+export interface PostCreatorAskUserPrompt {
+  question: string;
+  choices: string[];
+  context?: string | null;
+}
+
 export interface PostCreatorChatMessage {
   id: string;
   role: "assistant" | "user";
-  kind: "text" | "status" | "plan" | "package";
+  kind: "text" | "status" | "plan" | "package" | "ask_user";
   text: string;
   createdAt: string;
   plan?: PostCreationPlan | null;
   postPackage?: PostAgentPackage | null;
+  askUser?: PostCreatorAskUserPrompt | null;
 }
 
 export interface PostCreatorChatSessionResponse {

@@ -118,6 +118,7 @@ class PostCreatorChatMessage(BaseModel):
 class PostCreatorChatSessionResponse(BaseModel):
     id: str
     characterId: str | None = None
+    title: str = ""
     status: Literal[
         "idle",
         "awaiting_confirmation",
@@ -128,6 +129,18 @@ class PostCreatorChatSessionResponse(BaseModel):
     messages: list[PostCreatorChatMessage] = Field(default_factory=list)
     draft: PostCreatorChatDraft | None = None
     errorMessage: str | None = None
+    createdAt: datetime
+    updatedAt: datetime
+
+
+class PostCreatorChatSessionSummary(BaseModel):
+    id: str
+    characterId: str | None = None
+    characterName: str | None = None
+    status: str = "idle"
+    title: str = ""
+    preview: str = ""
+    messageCount: int = 0
     createdAt: datetime
     updatedAt: datetime
 

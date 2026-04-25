@@ -9,9 +9,14 @@ import {
   Bot,
   CheckCheck,
   Loader2,
+  MessageSquare,
+  PanelLeft,
+  Plus,
   SendHorizontal,
   Sparkles,
+  Trash2,
   User2,
+  X,
 } from "lucide-react";
 import {
   charactersApi,
@@ -21,9 +26,13 @@ import type {
   PostCreationPlan,
   PostCreatorChatMessage,
   PostCreatorChatSessionResponse,
+  PostCreatorChatSessionSummary,
 } from "../../../api/postCreator.ts";
 import { postCreatorService } from "../services/postCreatorService.ts";
-import { AgentRunPanel } from "../components/AgentRunPanel.tsx";
+import {
+  AgentRunPanel,
+  type AgentRunPanelHandle,
+} from "../components/AgentRunPanel.tsx";
 import llmProviders from "../../../config/providers/llmProviders.json";
 
 function formatDeliverable(value: string): string {
@@ -63,7 +72,13 @@ function LlmModelSelect({
   );
 }
 
-function agentModels(): { id: string; label: string; defaultForUseCases?: string[]; supportsTools?: boolean; supportsUseCases?: string[] }[] {
+function agentModels(): {
+  id: string;
+  label: string;
+  defaultForUseCases?: string[];
+  supportsTools?: boolean;
+  supportsUseCases?: string[];
+}[] {
   const provider = (llmProviders.providers ?? []).find(
     (p) => p.id === "openrouter",
   );
@@ -350,63 +365,79 @@ function ConfirmationCard({
   onConfirm: () => void;
   onRefine: () => void;
 }) {
-  if (!session.draft || session.status === "running") {
+  if (
+    !session.draft ||
+    session.status === "running" ||
+    session.status === "completed"
+  ) {
     return null;
   }
 
   return (
-    <div className="ml-11 max-w-3xl rounded-3xl border border-cyan-400/20 bg-cyan-500/10 p-4 sm:p-5">
-      <div className="mb-2 flex items-center gap-2 text-[11px] uppercase tracking-[0.28em] text-cyan-200">
-        <CheckCheck className="h-3.5 w-3.5" />
-        Awaiting Confirmation
+    <div className="flex max-w-3xl gap-3">
+      <div className="mt-1 flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-cyan-400/25 bg-cyan-500/10 text-cyan-200">
+        <CheckCheck className="h-4 w-4" />
       </div>
-      <div className="text-sm leading-7 text-cyan-50">
-        {session.draft.summary}
-      </div>
-      <div className="mt-3 flex flex-wrap gap-2 text-xs text-cyan-100/85">
-        <span className="rounded-full border border-cyan-300/20 px-3 py-1">
-          {formatDeliverable(session.draft.deliverable)}
-        </span>
-        <span className="rounded-full border border-cyan-300/20 px-3 py-1">
-          {session.draft.speechEnabled ? "Speech on" : "Speech off"}
-        </span>
-        <span className="rounded-full border border-cyan-300/20 px-3 py-1">
-          {session.draft.referenceAssetUrls.length} auto refs
-        </span>
-        <span className="rounded-full border border-cyan-300/20 px-3 py-1">
-          {session.draft.loraUrls.length} LoRA refs
-        </span>
-      </div>
-      <div className="mt-4 flex flex-wrap gap-3">
-        <button
-          type="button"
-          onClick={onConfirm}
-          disabled={confirming}
-          className="inline-flex items-center gap-2 rounded-full bg-cyan-300 px-4 py-2 text-sm font-medium text-slate-950 disabled:cursor-not-allowed disabled:opacity-60"
-        >
-          {confirming ? (
-            <Loader2 className="h-4 w-4 animate-spin" />
-          ) : (
-            <CheckCheck className="h-4 w-4" />
-          )}
-          Confirm and generate
-        </button>
-        <button
-          type="button"
-          onClick={onRefine}
-          className="inline-flex items-center gap-2 rounded-full border border-cyan-300/25 px-4 py-2 text-sm text-cyan-50"
-        >
-          Keep editing in chat
-        </button>
+      <div className="min-w-0 flex-1 rounded-3xl border border-cyan-400/20 bg-cyan-500/10 p-4 sm:p-5">
+        <div className="mb-2 flex items-center gap-2 text-[11px] uppercase tracking-[0.28em] text-cyan-200">
+          Awaiting Confirmation
+        </div>
+        <div className="text-sm leading-7 text-cyan-50">
+          {session.draft.summary}
+        </div>
+        <div className="mt-3 flex flex-wrap gap-2 text-xs text-cyan-100/85">
+          <span className="rounded-full border border-cyan-300/20 px-3 py-1">
+            {formatDeliverable(session.draft.deliverable)}
+          </span>
+          <span className="rounded-full border border-cyan-300/20 px-3 py-1">
+            {session.draft.speechEnabled ? "Speech on" : "Speech off"}
+          </span>
+          <span className="rounded-full border border-cyan-300/20 px-3 py-1">
+            {session.draft.referenceAssetUrls.length} auto refs
+          </span>
+          <span className="rounded-full border border-cyan-300/20 px-3 py-1">
+            {session.draft.loraUrls.length} LoRA refs
+          </span>
+        </div>
+        <div className="mt-4 flex flex-wrap gap-3">
+          <button
+            type="button"
+            onClick={onConfirm}
+            disabled={confirming}
+            className="inline-flex items-center gap-2 rounded-full bg-cyan-300 px-4 py-2 text-sm font-medium text-slate-950 disabled:cursor-not-allowed disabled:opacity-60"
+          >
+            {confirming ? (
+              <Loader2 className="h-4 w-4 animate-spin" />
+            ) : (
+              <CheckCheck className="h-4 w-4" />
+            )}
+            Confirm and generate
+          </button>
+          <button
+            type="button"
+            onClick={onRefine}
+            className="inline-flex items-center gap-2 rounded-full border border-cyan-300/25 px-4 py-2 text-sm text-cyan-50"
+          >
+            Keep editing in chat
+          </button>
+        </div>
       </div>
     </div>
   );
 }
 
-export function PostCreatorPage() {
+export function PostCreatorPage({
+  sessionId = null,
+  onSelectSessionRoute,
+}: {
+  sessionId?: string | null;
+  onSelectSessionRoute: (sessionId: string | null) => void;
+}) {
   const [characters, setCharacters] = useState<CharacterRecord[]>([]);
   const [selectedCharacterId, setSelectedCharacterId] = useState("");
-  const [llmModelId, setLlmModelId] = useState<string>(() => defaultAgentModel());
+  const [llmModelId, setLlmModelId] = useState<string>(() =>
+    defaultAgentModel(),
+  );
   const models = useMemo(() => agentModels(), []);
   const [session, setSession] = useState<PostCreatorChatSessionResponse | null>(
     null,
@@ -420,6 +451,14 @@ export function PostCreatorPage() {
   const streamRef = useRef<(() => void) | null>(null);
   const endRef = useRef<HTMLDivElement | null>(null);
   const composerRef = useRef<HTMLTextAreaElement | null>(null);
+  const agentPanelRef = useRef<AgentRunPanelHandle | null>(null);
+  const [agentActive, setAgentActive] = useState(false);
+  const [drawerOpen, setDrawerOpen] = useState(true);
+  const [historySessions, setHistorySessions] = useState<
+    PostCreatorChatSessionSummary[]
+  >([]);
+  const [loadingHistory, setLoadingHistory] = useState(false);
+  const activeSessionId = session?.id ?? sessionId ?? null;
 
   const selectedCharacter = useMemo(
     () =>
@@ -448,32 +487,47 @@ export function PostCreatorPage() {
   useEffect(() => {
     streamRef.current?.();
     streamRef.current = null;
-    setSession(null);
+    setAgentActive(false);
     setConfirming(false);
+    setError(null);
 
-    const createSession = async () => {
-      setLoadingSession(true);
-      setError(null);
-      try {
-        const nextSession = await postCreatorService.createSession(
-          selectedCharacterId || undefined,
-        );
-        setSession(nextSession);
-      } catch (cause) {
+    if (!sessionId) {
+      setSession(null);
+      setLoadingSession(false);
+      return;
+    }
+
+    let cancelled = false;
+    setSession(null);
+    setComposer("");
+    setLoadingSession(true);
+
+    void postCreatorService
+      .getSession(sessionId)
+      .then((loaded) => {
+        if (cancelled) {
+          return;
+        }
+        setSession(loaded);
+        setSelectedCharacterId(loaded.characterId ?? "");
+      })
+      .catch((cause) => {
+        if (cancelled) {
+          return;
+        }
         setSession(null);
         setError(cause instanceof Error ? cause.message : String(cause));
-      } finally {
-        setLoadingSession(false);
-      }
-    };
-
-    void createSession();
+      })
+      .finally(() => {
+        if (!cancelled) {
+          setLoadingSession(false);
+        }
+      });
 
     return () => {
-      streamRef.current?.();
-      streamRef.current = null;
+      cancelled = true;
     };
-  }, [selectedCharacterId]);
+  }, [sessionId]);
 
   useEffect(() => {
     if (!session || session.status !== "running") {
@@ -511,20 +565,116 @@ export function PostCreatorPage() {
     endRef.current?.scrollIntoView({ behavior: "smooth", block: "end" });
   }, [session?.messages.length, session?.status]);
 
+  const refreshHistory = async () => {
+    setLoadingHistory(true);
+    try {
+      const list = await postCreatorService.listSessions();
+      setHistorySessions(list);
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : String(cause));
+    } finally {
+      setLoadingHistory(false);
+    }
+  };
+
+  useEffect(() => {
+    void refreshHistory();
+  }, []);
+
+  useEffect(() => {
+    if (session?.id) {
+      void refreshHistory();
+    }
+  }, [session?.id, session?.status, session?.messages.length]);
+
+  const handleSelectSession = (summary: PostCreatorChatSessionSummary) => {
+    if (activeSessionId === summary.id) return;
+    setError(null);
+    setLoadingSession(true);
+    setAgentActive(false);
+    onSelectSessionRoute(summary.id);
+  };
+
+  const handleNewChat = () => {
+    streamRef.current?.();
+    streamRef.current = null;
+    setError(null);
+    setAgentActive(false);
+    setSession(null);
+    setConfirming(false);
+    setComposer("");
+    setLoadingSession(false);
+    onSelectSessionRoute(null);
+    composerRef.current?.focus();
+  };
+
+  const handleCharacterChange = (nextCharacterId: string) => {
+    setSelectedCharacterId(nextCharacterId);
+
+    if (!activeSessionId) {
+      return;
+    }
+
+    if ((session?.characterId ?? "") === nextCharacterId) {
+      return;
+    }
+
+    streamRef.current?.();
+    streamRef.current = null;
+    setSession(null);
+    setConfirming(false);
+    setAgentActive(false);
+    setError(null);
+    setLoadingSession(false);
+    onSelectSessionRoute(null);
+  };
+
+  const handleDeleteSession = async (
+    summary: PostCreatorChatSessionSummary,
+  ) => {
+    try {
+      await postCreatorService.deleteSession(summary.id);
+      if (activeSessionId === summary.id) {
+        streamRef.current?.();
+        streamRef.current = null;
+        setSession(null);
+        setAgentActive(false);
+        setConfirming(false);
+        setLoadingSession(false);
+        onSelectSessionRoute(null);
+      }
+      await refreshHistory();
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : String(cause));
+    }
+  };
+
   const handleSend = async () => {
     const content = composer.trim();
-    if (!content || !session) {
+    if (!content) {
       return;
     }
     setSending(true);
     setError(null);
     try {
+      let activeSession = session;
+      if (!activeSession) {
+        activeSession = await postCreatorService.createSession(
+          selectedCharacterId || undefined,
+        );
+        setSession(activeSession);
+        onSelectSessionRoute(activeSession.id);
+      }
       const nextSession = await postCreatorService.sendMessage(
-        session.id,
+        activeSession.id,
         content,
       );
       setSession(nextSession);
+      if (sessionId !== activeSession.id) {
+        onSelectSessionRoute(activeSession.id);
+      }
       setComposer("");
+      void refreshHistory();
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : String(cause));
     } finally {
@@ -536,16 +686,32 @@ export function PostCreatorPage() {
     if (!session?.draft) {
       return;
     }
+    const lastUserMessage = [...(session.messages ?? [])]
+      .reverse()
+      .find((m) => m.role === "user");
+    const prompt =
+      lastUserMessage?.text?.trim() ||
+      session.draft.summary ||
+      session.draft.task ||
+      "Generate the confirmed post.";
+    const referenceUrls = [
+      ...(session.draft.referenceAssetUrls ?? []),
+      ...(session.draft.loraUrls ?? []),
+      ...(session.draft.referenceUrls ?? []),
+    ];
     setConfirming(true);
     setError(null);
     try {
-      const nextSession = await postCreatorService.confirmSession(session.id, {
-        llmModelId,
+      await agentPanelRef.current?.start({
+        prompt,
+        referenceUrls,
+        modelId: llmModelId,
       });
-      setSession(nextSession);
+      setAgentActive(true);
     } catch (cause) {
-      setConfirming(false);
       setError(cause instanceof Error ? cause.message : String(cause));
+    } finally {
+      setConfirming(false);
     }
   };
 
@@ -560,7 +726,7 @@ export function PostCreatorPage() {
   };
 
   return (
-    <div className="flex h-[100dvh] w-screen flex-col bg-[#090b10] text-neutral-100 overflow-hidden">
+    <div className="relative flex h-[100dvh] w-full bg-[#090b10] text-neutral-100 overflow-hidden">
       <div
         className="pointer-events-none absolute inset-x-0 top-0 h-72"
         style={{
@@ -568,112 +734,226 @@ export function PostCreatorPage() {
             "radial-gradient(circle at top, rgba(42, 77, 121, 0.22), transparent 60%)",
         }}
       />
-      <div className="relative mx-auto flex w-full max-w-4xl flex-1 flex-col overflow-hidden">
-        
-        <div className="flex-1 overflow-y-auto px-4 pt-8 pb-4 sm:px-6 sm:pt-10 scroll-smooth">
-          <div className="mx-auto flex w-full max-w-3xl flex-col gap-6 pb-8">
-            {loadingSession ? (
-              <AssistantMessage label="Workflow" text="Starting chat…" status />
-            ) : null}
 
-            {[...(session?.messages || [])].reverse().map((message) => (
-              <MessageBubble key={message.id} message={message} />
-            ))}
-
-            {session ? (
-              <ConfirmationCard
-                session={session}
-                confirming={confirming}
-                onConfirm={() => void handleConfirm()}
-                onRefine={() => composerRef.current?.focus()}
-              />
-            ) : null}
-
-            <div ref={endRef} />
-            <div className="w-full">
-              <AgentRunPanel
-                sessionId={session?.id ?? null}
-                characterId={selectedCharacterId || null}
-              />
+      {/* History drawer */}
+      <aside
+        className={[
+          "relative z-10 flex shrink-0 flex-col border-r border-white/5 bg-[#0b0f15]/80 backdrop-blur-xl transition-all duration-200 ease-out",
+          drawerOpen ? "w-72" : "w-0",
+        ].join(" ")}
+      >
+        <div
+          className={[
+            "flex h-full min-w-72 flex-col",
+            drawerOpen ? "opacity-100" : "pointer-events-none opacity-0",
+          ].join(" ")}
+        >
+          <div className="flex items-center justify-between gap-2 px-4 pt-4 pb-3">
+            <div className="text-[11px] uppercase tracking-[0.28em] text-neutral-500">
+              Chats
             </div>
+            <button
+              type="button"
+              onClick={() => setDrawerOpen(false)}
+              className="inline-flex h-7 w-7 items-center justify-center rounded-full text-neutral-500 hover:bg-white/5 hover:text-neutral-200"
+              aria-label="Close chat history"
+            >
+              <X className="h-4 w-4" />
+            </button>
+          </div>
+          <div className="px-3 pb-3">
+            <button
+              type="button"
+              onClick={() => void handleNewChat()}
+              disabled={loadingSession}
+              className="inline-flex w-full items-center justify-center gap-2 rounded-2xl border border-white/10 bg-white/5 px-3 py-2 text-sm text-neutral-100 hover:bg-white/10 disabled:cursor-not-allowed disabled:opacity-60"
+            >
+              <Plus className="h-4 w-4" /> New chat
+            </button>
+          </div>
+          <div className="min-h-0 flex-1 overflow-y-auto px-2 pb-4">
+            {loadingHistory && historySessions.length === 0 ? (
+              <div className="px-3 py-4 text-xs text-neutral-500">Loading…</div>
+            ) : historySessions.length === 0 ? (
+              <div className="px-3 py-4 text-xs text-neutral-500">
+                No previous chats yet.
+              </div>
+            ) : (
+              <ul className="space-y-1">
+                {historySessions.map((item) => {
+                  const active = item.id === activeSessionId;
+                  return (
+                    <li key={item.id} className="group/item relative">
+                      <button
+                        type="button"
+                        onClick={() => handleSelectSession(item)}
+                        className={[
+                          "group flex w-full items-start gap-2 rounded-xl px-3 py-2 pr-9 text-left transition-colors",
+                          active
+                            ? "bg-white/10 text-neutral-100"
+                            : "text-neutral-300 hover:bg-white/5",
+                        ].join(" ")}
+                      >
+                        <MessageSquare className="mt-0.5 h-3.5 w-3.5 shrink-0 text-neutral-500 group-hover:text-neutral-300" />
+                        <div className="min-w-0 flex-1">
+                          <div className="truncate text-sm leading-5">
+                            {item.title || "New chat"}
+                          </div>
+                          <div className="mt-0.5 flex items-center gap-2 text-[10px] uppercase tracking-[0.18em] text-neutral-500">
+                            {item.characterName ? (
+                              <span className="truncate">
+                                {item.characterName}
+                              </span>
+                            ) : null}
+                            <span>{item.status}</span>
+                          </div>
+                        </div>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={(event) => {
+                          event.stopPropagation();
+                          void handleDeleteSession(item);
+                        }}
+                        className="absolute right-2 top-1/2 -translate-y-1/2 inline-flex h-7 w-7 items-center justify-center rounded-full text-neutral-500 opacity-0 transition-opacity hover:bg-rose-500/10 hover:text-rose-200 group-hover/item:opacity-100 focus-visible:opacity-100"
+                        aria-label={`Delete chat ${item.title || "New chat"}`}
+                      >
+                        <Trash2 className="h-3.5 w-3.5" />
+                      </button>
+                    </li>
+                  );
+                })}
+              </ul>
+            )}
           </div>
         </div>
+      </aside>
 
-        <div className="shrink-0 px-4 pb-4 pt-2 sm:px-6 border-t border-white/5">
-          <div className="mx-auto w-full max-w-3xl">
-            {error ? (
-              <div className="mb-3 rounded-2xl border border-rose-400/20 bg-rose-500/10 px-4 py-3 text-sm text-rose-100">
-                {error}
+      {/* Main chat column */}
+      <div className="relative flex min-w-0 flex-1 flex-col overflow-hidden">
+        <header className="sticky top-0 z-10 flex items-center gap-3 border-b border-white/5 bg-[#090b10]/80 px-4 py-3 backdrop-blur-xl sm:px-6">
+          {!drawerOpen ? (
+            <button
+              type="button"
+              onClick={() => setDrawerOpen(true)}
+              className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-white/10 bg-white/5 text-neutral-300 hover:bg-white/10"
+              aria-label="Open chat history"
+            >
+              <PanelLeft className="h-4 w-4" />
+            </button>
+          ) : null}
+          <h1 className="truncate text-sm font-medium text-neutral-100">
+            {session?.title?.trim() ||
+              (loadingSession && sessionId ? "Loading chat…" : "New chat")}
+          </h1>
+        </header>
+        <div className="relative mx-auto flex w-full max-w-3xl flex-1 flex-col overflow-hidden">
+          <div className="flex-1 overflow-y-auto px-4 pt-8 pb-4 sm:px-6 sm:pt-10 scroll-smooth">
+            <div className="flex w-full flex-col gap-6 pb-8">
+              {loadingSession ? (
+                <AssistantMessage
+                  label="Workflow"
+                  text="Starting chat…"
+                  status
+                />
+              ) : null}
+
+              {(session?.messages ?? []).map((message) => (
+                <MessageBubble key={message.id} message={message} />
+              ))}
+
+              {session && !agentActive ? (
+                <ConfirmationCard
+                  session={session}
+                  confirming={confirming}
+                  onConfirm={() => void handleConfirm()}
+                  onRefine={() => composerRef.current?.focus()}
+                />
+              ) : null}
+
+              <div className="w-full">
+                <AgentRunPanel
+                  ref={agentPanelRef}
+                  sessionId={session?.id ?? null}
+                  characterId={selectedCharacterId || null}
+                  onActiveChange={setAgentActive}
+                />
               </div>
-            ) : null}
+              <div ref={endRef} />
+            </div>
+          </div>
 
-            <div className="rounded-[30px] border border-white/10 bg-[#10151d]/92 backdrop-blur-xl">
-              <div className="flex flex-wrap items-center gap-2 px-3 pt-3">
-                <CharacterComposerSelect
-                  value={selectedCharacterId}
-                  characters={characters}
-                  disabled={
-                    loadingCharacters ||
-                    loadingSession ||
-                    session?.status === "running"
-                  }
-                  onChange={setSelectedCharacterId}
-                />
-                <LlmModelSelect
-                  value={llmModelId}
-                  models={models}
-                  disabled={
-                    loadingSession ||
-                    session?.status === "running"
-                  }
-                  onChange={setLlmModelId}
-                />
-                <div className="text-xs text-neutral-500">
-                  {selectedCharacter
-                    ? `${selectedCharacter.input.name} context will be applied.`
-                    : "No character selected. Prompt-only mode."}
+          <div className="shrink-0 px-4 pb-4 pt-2 sm:px-6 border-t border-white/5">
+            <div className="w-full">
+              {error ? (
+                <div className="mb-3 rounded-2xl border border-rose-400/20 bg-rose-500/10 px-4 py-3 text-sm text-rose-100">
+                  {error}
                 </div>
-              </div>
+              ) : null}
 
-              <div className="px-3 pb-3 pt-2">
-                <textarea
-                  ref={composerRef}
-                  value={composer}
-                  onChange={(event) => setComposer(event.target.value)}
-                  onKeyDown={handleComposerKeyDown}
-                  rows={3}
-                  disabled={
-                    !session || loadingSession || session.status === "running"
-                  }
-                  placeholder="Send a message..."
-                  className="w-full resize-none bg-transparent px-2 py-2 text-[15px] leading-7 text-neutral-100 outline-none placeholder:text-neutral-500"
-                />
-
-                <div className="mt-3 flex flex-wrap items-center justify-between gap-3 border-t border-white/5 px-2 pt-3">
-                  <div className="text-xs text-neutral-500">
-                    {session?.status === "running"
-                      ? "Agent is working through the current workflow."
-                      : "Describe the post naturally. The agent will infer the workflow in chat."}
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => void handleSend()}
+              <div className="rounded-[30px] border border-white/10 bg-[#10151d]/92 backdrop-blur-xl">
+                <div className="flex flex-wrap items-center gap-2 px-3 pt-3">
+                  <CharacterComposerSelect
+                    value={selectedCharacterId}
+                    characters={characters}
                     disabled={
-                      !session ||
-                      !composer.trim() ||
-                      sending ||
-                      confirming ||
-                      session.status === "running"
+                      loadingCharacters ||
+                      loadingSession ||
+                      session?.status === "running"
                     }
-                    className="inline-flex items-center gap-2 rounded-full bg-cyan-300 px-4 py-2 text-sm font-medium text-slate-950 disabled:cursor-not-allowed disabled:opacity-60"
-                  >
-                    {sending ? (
-                      <Loader2 className="h-4 w-4 animate-spin" />
-                    ) : (
-                      <SendHorizontal className="h-4 w-4" />
-                    )}
-                    Send
-                  </button>
+                    onChange={handleCharacterChange}
+                  />
+                  <LlmModelSelect
+                    value={llmModelId}
+                    models={models}
+                    disabled={loadingSession || session?.status === "running"}
+                    onChange={setLlmModelId}
+                  />
+                  <div className="text-xs text-neutral-500">
+                    {selectedCharacter
+                      ? `${selectedCharacter.input.name} context will be applied.`
+                      : "No character selected. Prompt-only mode."}
+                  </div>
+                </div>
+
+                <div className="px-3 pb-3 pt-2">
+                  <textarea
+                    ref={composerRef}
+                    value={composer}
+                    onChange={(event) => setComposer(event.target.value)}
+                    onKeyDown={handleComposerKeyDown}
+                    rows={3}
+                    disabled={loadingSession || session?.status === "running"}
+                    placeholder="Send a message..."
+                    className="w-full resize-none bg-transparent px-2 py-2 text-[15px] leading-7 text-neutral-100 outline-none placeholder:text-neutral-500"
+                  />
+
+                  <div className="mt-3 flex flex-wrap items-center justify-between gap-3 border-t border-white/5 px-2 pt-3">
+                    <div className="text-xs text-neutral-500">
+                      {session?.status === "running"
+                        ? "Agent is working through the current workflow."
+                        : "Describe the post naturally. The agent will infer the workflow in chat."}
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => void handleSend()}
+                      disabled={
+                        !composer.trim() ||
+                        sending ||
+                        confirming ||
+                        loadingSession ||
+                        session?.status === "running"
+                      }
+                      className="inline-flex items-center gap-2 rounded-full bg-cyan-300 px-4 py-2 text-sm font-medium text-slate-950 disabled:cursor-not-allowed disabled:opacity-60"
+                    >
+                      {sending ? (
+                        <Loader2 className="h-4 w-4 animate-spin" />
+                      ) : (
+                        <SendHorizontal className="h-4 w-4" />
+                      )}
+                      Send
+                    </button>
+                  </div>
                 </div>
               </div>
             </div>

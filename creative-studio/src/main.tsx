@@ -1,5 +1,6 @@
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
+import { BrowserRouter } from "react-router-dom";
 import App from "./App.tsx";
 import { AppProviders } from "./app/AppProviders.tsx";
 import { installUiErrorLogging } from "./shared/logging/installUiErrorLogging.ts";
@@ -10,7 +11,9 @@ installUiErrorLogging();
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
     <AppProviders>
-      <App />
+      <BrowserRouter>
+        <App />
+      </BrowserRouter>
     </AppProviders>
   </StrictMode>,
 );

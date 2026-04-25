@@ -27,12 +27,19 @@ function statusColor(status: LoraJobRecord["status"]): string {
   }
 }
 
-export function LoraJobsPage({ activeJobId }: { activeJobId?: string | null }) {
+export function LoraJobsPage({
+  activeJobId,
+  onSelectJob,
+}: {
+  activeJobId?: string | null;
+  onSelectJob?: (jobId: string) => void;
+}) {
   const [list, setList] = useState<LoraJobRecord[]>([]);
   const [loading, setLoading] = useState(false);
   const [selected, setSelected] = useState<LoraJobRecord | null>(null);
   const [characters, setCharacters] = useState<CharacterRecord[]>([]);
   const streamRef = useRef<EventSource | null>(null);
+  const activeSelectedId = selected?.id ?? activeJobId ?? null;
 
   const characterNameById = useMemo(() => {
     const map = new Map<string, string>();
@@ -59,12 +66,12 @@ export function LoraJobsPage({ activeJobId }: { activeJobId?: string | null }) {
   }, []);
 
   useEffect(() => {
-    if (activeJobId) {
-      jobsApi
-        .get(activeJobId)
-        .then(setSelected)
-        .catch(() => {});
+    if (!activeJobId) {
+      setSelected(null);
+      return;
     }
+
+    jobsApi.get(activeJobId).then(setSelected).catch(() => {});
   }, [activeJobId]);
 
   useEffect(() => {
@@ -128,9 +135,12 @@ export function LoraJobsPage({ activeJobId }: { activeJobId?: string | null }) {
                 return (
                   <li key={job.id}>
                     <button
-                      onClick={() => setSelected(job)}
+                      onClick={() => {
+                        setSelected(job);
+                        onSelectJob?.(job.id);
+                      }}
                       className={`w-full rounded-xl border px-3 py-2 text-left ${
-                        selected?.id === job.id
+                        activeSelectedId === job.id
                           ? "border-white/20 bg-white/10"
                           : "border-white/5 bg-white/[0.02] hover:bg-white/5"
                       }`}

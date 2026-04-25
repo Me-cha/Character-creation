@@ -4,6 +4,7 @@ import {
   type PostAgentRunRequest,
   type PostAgentRunResponse,
   type PostCreatorChatSessionResponse,
+  type PostCreatorChatSessionSummary,
 } from "../../../api/postCreator.ts";
 
 type SessionStreamHandlers = {
@@ -58,6 +59,25 @@ class PostCreatorService {
     characterId?: string,
   ): Promise<PostCreatorChatSessionResponse> {
     return postCreatorApi.createChatSession({ characterId });
+  }
+
+  async listSessions(
+    characterId?: string,
+  ): Promise<PostCreatorChatSessionSummary[]> {
+    return postCreatorApi.listChatSessions(characterId);
+  }
+
+  async getSession(sessionId: string): Promise<PostCreatorChatSessionResponse> {
+    return postCreatorApi.getChatSession(sessionId);
+  }
+
+  async deleteSession(sessionId: string): Promise<void> {
+    await postCreatorApi.deleteChatSession(sessionId);
+  }
+
+  async deleteAllSessionsExceptLatest(): Promise<number> {
+    const res = await postCreatorApi.deleteAllChatSessionsExceptLatest();
+    return res.deleted;
   }
 
   async sendMessage(

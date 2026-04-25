@@ -17,6 +17,7 @@ from ..models.post_creator import (
     PostCreatorChatMessageRequest,
     PostCreatorChatSessionRequest,
     PostCreatorChatSessionResponse,
+    PostCreatorChatSessionSummary,
     PostCreatorRequest,
     PostCreatorResponse,
 )
@@ -34,7 +35,10 @@ from ..services.post_creator import (
     PostCreatorError,
     create_chat_session,
     create_post_plan,
+    delete_all_chat_sessions_except_latest,
+    delete_chat_session,
     get_chat_session,
+    list_chat_sessions,
     run_chat_workflow,
     serialize_chat_session_doc,
     start_chat_workflow,
@@ -67,6 +71,22 @@ async def create_chat(
 
 
 @router.get(
+    "/chat/sessions",
+    response_model=list[PostCreatorChatSessionSummary],
+)
+async def list_chats(
+    characterId: str | None = Query(default=None),
+    limit: int = Query(default=100, ge=1, le=200),
+) -> list[PostCreatorChatSessionSummary]:
+    try:
+        return await list_chat_sessions(character_id=characterId, limit=limit)
+    except PostCreatorError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+    except Exception as exc:  # noqa: BLE001
+        raise HTTPException(status_code=502, detail=str(exc)) from exc
+
+
+@router.get(
     "/chat/sessions/{session_id}", response_model=PostCreatorChatSessionResponse
 )
 async def get_chat(session_id: str) -> PostCreatorChatSessionResponse:
@@ -74,6 +94,35 @@ async def get_chat(session_id: str) -> PostCreatorChatSessionResponse:
         return await get_chat_session(session_id)
     except PostCreatorError as exc:
         raise HTTPException(status_code=404, detail=str(exc)) from exc
+    except Exception as exc:  # noqa: BLE001
+        raise HTTPException(status_code=502, detail=str(exc)) from exc
+
+
+@router.delete("/chat/sessions/{session_id}")
+async def delete_chat(session_id: str) -> dict[str, bool]:
+    try:
+        await delete_chat_session(session_id)
+        return {"ok": True}
+    except PostCreatorError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+    except Exception as exc:  # noqa: BLE001
+        raise HTTPException(status_code=502, detail=str(exc)) from exc
+
+
+@router.delete("/chat/sessions")
+async def delete_chats(
+    keepLatest: bool = Query(default=False),
+) -> dict[str, int]:
+    if not keepLatest:
+        raise HTTPException(
+            status_code=400,
+            detail="Bulk delete requires keepLatest=true for safety.",
+        )
+    try:
+        deleted = await delete_all_chat_sessions_except_latest()
+        return {"deleted": deleted}
+    except PostCreatorError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
     except Exception as exc:  # noqa: BLE001
         raise HTTPException(status_code=502, detail=str(exc)) from exc
 

@@ -16,6 +16,7 @@ from ..models.post_creator import (
     PostCreatorChatDraft,
     PostCreatorChatMessage,
     PostCreatorChatSessionResponse,
+    PostCreatorChatSessionSummary,
     PostCreatorRequest,
     PostCreatorResponse,
 )
@@ -698,6 +699,7 @@ async def create_chat_session(
     timestamp = now_utc()
     doc = {
         "characterId": character_id,
+        "title": "",
         "status": "idle",
         "messages": [
             _message(
@@ -716,6 +718,76 @@ async def create_chat_session(
     return serialize_chat_session_doc(doc)
 
 
+async def list_chat_sessions(
+    character_id: str | None = None,
+    limit: int = 100,
+) -> list[PostCreatorChatSessionSummary]:
+    db = get_db()
+    if db is None:
+        raise PostCreatorError("MongoDB is required for chat-based post creation.")
+
+    query: dict[str, Any] = {}
+    if character_id:
+        query["characterId"] = character_id
+
+    cursor = (
+        db.post_creator_chat_sessions.find(query)
+        .sort("updatedAt", -1)
+        .limit(max(1, min(limit, 200)))
+    )
+    docs = await cursor.to_list(length=max(1, min(limit, 200)))
+
+    character_names: dict[str, str] = {}
+    char_ids = {doc.get("characterId") for doc in docs if doc.get("characterId")}
+    for cid in char_ids:
+        try:
+            char_doc = await db.characters.find_one({"_id": ObjectId(cid)})
+        except Exception:
+            char_doc = None
+        if char_doc:
+            name = (char_doc.get("input") or {}).get("name") or ""
+            if name:
+                character_names[cid] = name
+
+    summaries: list[PostCreatorChatSessionSummary] = []
+    for doc in docs:
+        messages = doc.get("messages") or []
+        stored_title = (doc.get("title") or "").strip()
+        first_user = next(
+            (m for m in messages if m.get("role") == "user"),
+            None,
+        )
+        last = messages[-1] if messages else None
+        if stored_title:
+            title = stored_title
+        else:
+            source = (first_user or {}).get("text") or ""
+            title = source.strip().splitlines()[0] if source else ""
+        if not title:
+            title = "New chat"
+        if len(title) > 80:
+            title = title[:77].rstrip() + "\u2026"
+        preview = (last or {}).get("text") or ""
+        preview = preview.strip().replace("\n", " ")
+        if len(preview) > 140:
+            preview = preview[:137].rstrip() + "\u2026"
+        cid = doc.get("characterId")
+        summaries.append(
+            PostCreatorChatSessionSummary(
+                id=str(doc.get("_id")),
+                characterId=cid,
+                characterName=character_names.get(cid) if cid else None,
+                status=doc.get("status") or "idle",
+                title=title or "New chat",
+                preview=preview,
+                messageCount=len(messages),
+                createdAt=doc.get("createdAt"),
+                updatedAt=doc.get("updatedAt"),
+            )
+        )
+    return summaries
+
+
 async def get_chat_session(session_id: str) -> PostCreatorChatSessionResponse:
     db = get_db()
     if db is None:
@@ -727,6 +799,28 @@ async def get_chat_session(session_id: str) -> PostCreatorChatSessionResponse:
     if not doc:
         raise PostCreatorError("Chat session not found.")
     return serialize_chat_session_doc(doc)
+
+
+async def delete_chat_session(session_id: str) -> None:
+    db = get_db()
+    if db is None:
+        raise PostCreatorError("MongoDB is required for chat-based post creation.")
+    await db.post_creator_chat_sessions.delete_one(
+        {"_id": _parse_object_id(session_id, "session id")}
+    )
+
+
+async def delete_all_chat_sessions_except_latest() -> int:
+    db = get_db()
+    if db is None:
+        raise PostCreatorError("MongoDB is required for chat-based post creation.")
+    latest = await db.post_creator_chat_sessions.find_one({}, sort=[("updatedAt", -1)])
+    if not latest:
+        return 0
+    result = await db.post_creator_chat_sessions.delete_many(
+        {"_id": {"$ne": latest["_id"]}}
+    )
+    return int(result.deleted_count or 0)
 
 
 async def submit_chat_message(
@@ -751,6 +845,18 @@ async def submit_chat_message(
         db, session_doc.get("characterId")
     )
     draft = _draft_from_message(content, character, dataset_doc, lora_urls)
+    set_fields: dict[str, Any] = {
+        "draft": draft.model_dump(),
+        "status": "awaiting_confirmation",
+        "errorMessage": None,
+        "updatedAt": now_utc(),
+    }
+    if not session_doc.get("title"):
+        title = content.strip().splitlines()[0] if content.strip() else ""
+        if len(title) > 60:
+            title = title[:57].rstrip() + "\u2026"
+        if title:
+            set_fields["title"] = title
     await db.post_creator_chat_sessions.update_one(
         {"_id": session_oid},
         {
@@ -768,18 +874,15 @@ async def submit_chat_message(
                     ]
                 }
             },
-            "$set": {
-                "draft": draft.model_dump(),
-                "status": "awaiting_confirmation",
-                "errorMessage": None,
-                "updatedAt": now_utc(),
-            },
+            "$set": set_fields,
         },
     )
     return await get_chat_session(session_id)
 
 
-async def start_chat_workflow(session_id: str, llm_model_id: str | None = None) -> PostCreatorChatSessionResponse:
+async def start_chat_workflow(
+    session_id: str, llm_model_id: str | None = None
+) -> PostCreatorChatSessionResponse:
     db = get_db()
     if db is None:
         raise PostCreatorError("MongoDB is required for chat-based post creation.")
@@ -798,8 +901,7 @@ async def start_chat_workflow(session_id: str, llm_model_id: str | None = None) 
     if llm_model_id and "draft" in session_doc:
         session_doc["draft"]["llmModelId"] = llm_model_id
         await db.post_creator_chat_sessions.update_one(
-            {"_id": session_oid},
-            {"$set": {"draft": session_doc["draft"]}}
+            {"_id": session_oid}, {"$set": {"draft": session_doc["draft"]}}
         )
 
     await db.post_creator_chat_sessions.update_one(

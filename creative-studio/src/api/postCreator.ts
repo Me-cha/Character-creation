@@ -83,10 +83,23 @@ export interface PostCreatorChatMessage {
 export interface PostCreatorChatSessionResponse {
   id: string;
   characterId?: string | null;
+  title?: string | null;
   status: "idle" | "awaiting_confirmation" | "running" | "completed" | "failed";
   messages: PostCreatorChatMessage[];
   draft?: PostCreatorChatDraft | null;
   errorMessage?: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface PostCreatorChatSessionSummary {
+  id: string;
+  characterId?: string | null;
+  characterName?: string | null;
+  status: string;
+  title: string;
+  preview: string;
+  messageCount: number;
   createdAt: string;
   updatedAt: string;
 }
@@ -99,6 +112,30 @@ export const postCreatorApi = {
     api.post<PostCreatorChatSessionResponse>(
       "/post-creator/chat/sessions",
       payload,
+      signal,
+    ),
+  listChatSessions: (characterId?: string, signal?: AbortSignal) => {
+    const query = characterId
+      ? `?characterId=${encodeURIComponent(characterId)}`
+      : "";
+    return api.get<PostCreatorChatSessionSummary[]>(
+      `/post-creator/chat/sessions${query}`,
+      signal,
+    );
+  },
+  getChatSession: (sessionId: string, signal?: AbortSignal) =>
+    api.get<PostCreatorChatSessionResponse>(
+      `/post-creator/chat/sessions/${sessionId}`,
+      signal,
+    ),
+  deleteChatSession: (sessionId: string, signal?: AbortSignal) =>
+    api.del<{ ok: boolean }>(
+      `/post-creator/chat/sessions/${sessionId}`,
+      signal,
+    ),
+  deleteAllChatSessionsExceptLatest: (signal?: AbortSignal) =>
+    api.del<{ deleted: number }>(
+      `/post-creator/chat/sessions?keepLatest=true`,
       signal,
     ),
   sendChatMessage: (

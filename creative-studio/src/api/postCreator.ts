@@ -43,6 +43,10 @@ export interface PostCreatorChatSessionRequest {
 export interface PostCreatorChatMessageRequest {
   content: string;
   llmModelId?: string | null;
+  attachments?: Record<string, unknown>[];
+  artifactIds?: string[];
+  referenceIds?: string[];
+  metadata?: Record<string, unknown>;
 }
 
 export interface PostCreatorChatConfirmRequest {
@@ -92,12 +96,17 @@ export interface PostCreatorChatMessage {
   plan?: PostCreationPlan | null;
   postPackage?: PostAgentPackage | null;
   askUser?: PostCreatorAskUserPrompt | null;
+  attachments?: Record<string, unknown>[];
+  artifactIds?: string[];
+  referenceIds?: string[];
+  metadata?: Record<string, unknown>;
 }
 
 export interface PostCreatorChatSessionResponse {
   id: string;
   characterId?: string | null;
   currentRunId?: string | null;
+  openRouterSessionId?: string | null;
   title?: string | null;
   status:
     | "idle"
@@ -109,6 +118,7 @@ export interface PostCreatorChatSessionResponse {
     | "canceled";
   messages: PostCreatorChatMessage[];
   draft?: PostCreatorChatDraft | null;
+  workingBrief?: Record<string, unknown>;
   errorMessage?: string | null;
   createdAt: string;
   updatedAt: string;

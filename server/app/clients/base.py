@@ -1,4 +1,5 @@
 """Provider client interfaces."""
+
 from __future__ import annotations
 
 from dataclasses import dataclass, field
@@ -17,6 +18,7 @@ class GenerationRequestCtx:
     reference_images: list[str]
     parameters: dict[str, Any]
     api_key: str
+    session_id: str | None = None
 
 
 @dataclass

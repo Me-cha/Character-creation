@@ -19,6 +19,7 @@ from .routers import (
     post_creator,
     prompts,
     providers,
+    storage,
 )
 from .services.app_logging import configure_logging
 from .services.cost_calculator import prime_fx_cache
@@ -58,6 +59,7 @@ def create_app() -> FastAPI:
     app.include_router(jobs.router, prefix=prefix)
     app.include_router(logs.router, prefix=prefix)
     app.include_router(history.router, prefix=prefix)
+    app.include_router(storage.router, prefix=prefix)
 
     # Serve generated outputs and dataset folders so the UI can show them
     # via stable local URLs (e.g. /api/files/output/<stamp>/output_1.mp4).

@@ -104,6 +104,15 @@ class PostCreatorService {
     handlers: SessionStreamHandlers,
   ): () => void {
     const source = new EventSource(this.streamUrl(sessionId));
+    let closed = false;
+
+    const close = () => {
+      if (closed) {
+        return;
+      }
+      closed = true;
+      source.close();
+    };
 
     source.addEventListener("update", (event) => {
       const session = parseSessionEvent(event);
@@ -117,16 +126,19 @@ class PostCreatorService {
       if (session) {
         handlers.onDone(session);
       }
-      source.close();
+      close();
     });
 
     source.addEventListener("error", (event) => {
-      source.close();
+      if (closed) {
+        return;
+      }
+      close();
       handlers.onError(parseStreamError(event));
     });
 
     return () => {
-      source.close();
+      close();
     };
   }
 
@@ -170,13 +182,15 @@ class PostCreatorService {
     const source = new EventSource(postCreatorApi.agentRunStreamUrl(runId));
     let closed = false;
 
-    const close = () => {
+    const close = (notify = true) => {
       if (closed) {
         return;
       }
       closed = true;
       source.close();
-      handlers.onClose?.();
+      if (notify) {
+        handlers.onClose?.();
+      }
     };
 
     source.addEventListener("agent_event", (event) => {
@@ -203,7 +217,7 @@ class PostCreatorService {
       handlers.onClose?.();
     });
     return () => {
-      close();
+      close(false);
     };
   }
 }

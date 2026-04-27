@@ -87,6 +87,7 @@ async def _analyze_reference_images(
             tool_choice="none",
             temperature=0.2,
             max_tokens=1024,
+            session_id=f"post-session-{ctx.session_id}",
         )
     except Exception as exc:  # noqa: BLE001
         logger.exception("analyze_reference_images failed")

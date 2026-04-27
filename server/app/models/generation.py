@@ -19,6 +19,7 @@ class GenerateRequest(BaseModel):
     characterId: str | None = None
     shotId: str | None = None  # when generating a dataset shot
     apiKeyOverride: str | None = None  # optional browser BYOK override
+    sessionId: str | None = None
 
 
 class GenerateResponse(BaseModel):

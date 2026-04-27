@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import base64
 import logging
+import mimetypes
 import time
 import uuid
 from datetime import datetime
@@ -123,6 +124,7 @@ async def execute_generation(req: GenerateRequest) -> GenerateResponse:
         reference_images=req.referenceImages,
         parameters=req.parameters,
         api_key=api_key,
+        session_id=req.sessionId,
     )
 
     client = _select_client(provider["id"], req.service)
@@ -137,7 +139,8 @@ async def execute_generation(req: GenerateRequest) -> GenerateResponse:
     if not result.artifacts:
         raise ProviderError("Provider returned no output.")
 
-    output_dir = _persist_outputs(req, provider, model, result.artifacts)
+    output_dir = await _persist_outputs(req, provider, model, result.artifacts)
+    await _maybe_upload_outputs(output_dir, result.artifacts)
     duration_ms = int((time.perf_counter() - started) * 1000)
 
     # Cost estimate (USD + INR). Best-effort — None if pricing is not modeled.
@@ -173,7 +176,7 @@ async def execute_generation(req: GenerateRequest) -> GenerateResponse:
         "prompt": ctx.prompt,
         "negativePrompt": ctx.negative_prompt,
         "parameters": req.parameters,
-        "referenceImages": _summarise_refs(req.referenceImages),
+        "referenceImages": await _summarise_refs(req.referenceImages),
         "artifacts": [a.model_dump() for a in result.artifacts],
         "status": "succeeded",
         "durationMs": duration_ms,
@@ -186,6 +189,8 @@ async def execute_generation(req: GenerateRequest) -> GenerateResponse:
         "pricedBy": priced_by,
         "createdAt": now_utc(),
     }
+    if output_dir is None:
+        doc.pop("outputDir", None)
 
     doc_id = await _save_record(doc)
 
@@ -210,7 +215,7 @@ async def _save_record(doc: dict) -> str:
     return str(res.inserted_id)
 
 
-def _persist_outputs(
+async def _persist_outputs(
     req: GenerateRequest,
     provider: dict,
     model: dict,
@@ -218,9 +223,6 @@ def _persist_outputs(
 ) -> Path | None:
     settings = get_settings()
     stamp = datetime.utcnow().strftime("%Y-%m-%d_%H-%M-%S-%f")[:-3]
-    target = settings.output_dir / stamp
-    target.mkdir(parents=True, exist_ok=True)
-
     payload = {
         "prompt": req.prompt,
         "provider": provider["id"],
@@ -233,6 +235,13 @@ def _persist_outputs(
         "outputKinds": [a.kind for a in artifacts],
         "timestamp": datetime.utcnow().isoformat() + "Z",
     }
+
+    if settings.storage_backend.lower() == "s3":
+        await _persist_outputs_s3(stamp, payload, artifacts)
+        return None
+
+    target = settings.output_dir / stamp
+    target.mkdir(parents=True, exist_ok=True)
     (target / "payload.json").write_text(_json(payload), encoding="utf-8")
 
     # Best-effort: download remote URLs and write to disk; data URLs decoded.
@@ -248,6 +257,67 @@ def _persist_outputs(
         except Exception as exc:  # noqa: BLE001
             logger.warning("Failed to persist artifact %s: %s", artifact.url, exc)
     return target
+
+
+async def _persist_outputs_s3(
+    stamp: str,
+    payload: dict[str, Any],
+    artifacts: list[Artifact],
+) -> None:
+    from .storage import upload_bytes
+
+    await upload_bytes(
+        _json(payload).encode("utf-8"),
+        key=f"media/output/{stamp}/payload.json",
+        content_type="application/json",
+    )
+    for index, artifact in enumerate(artifacts, start=1):
+        suffix = _suffix_for(artifact)
+        body = await _artifact_bytes(artifact)
+        uploaded = await upload_bytes(
+            body,
+            key=f"media/output/{stamp}/output_{index}{suffix}",
+            content_type=artifact.mimeType,
+        )
+        artifact.url = uploaded.url
+        artifact.localPath = None
+        if artifact.kind == "image":
+            artifact.thumbnailUrl = uploaded.url
+
+
+async def _artifact_bytes(artifact: Artifact) -> bytes:
+    if artifact.url.startswith("data:"):
+        _header, body = artifact.url.split(",", 1)
+        return base64.b64decode(body)
+    async with httpx.AsyncClient(timeout=120) as client:
+        resp = await client.get(artifact.url)
+        resp.raise_for_status()
+        return resp.content
+
+
+async def _maybe_upload_outputs(
+    output_dir: Path | None, artifacts: list[Artifact]
+) -> None:
+    settings = get_settings()
+    if settings.storage_backend != "s3" or output_dir is None:
+        return
+    try:
+        from .storage import upload_file
+
+        for artifact in artifacts:
+            if not artifact.localPath:
+                continue
+            path = Path(artifact.localPath)
+            if not path.is_file():
+                continue
+            rel = path.relative_to(settings.output_dir).as_posix()
+            uploaded = await upload_file(path, key=f"media/output/{rel}")
+            artifact.url = uploaded.url
+            artifact.thumbnailUrl = (
+                uploaded.url if artifact.kind == "image" else artifact.thumbnailUrl
+            )
+    except Exception as exc:  # noqa: BLE001
+        logger.warning("S3 output upload failed; keeping local artifact URLs: %s", exc)
 
 
 def _suffix_for(artifact: Artifact) -> str:
@@ -288,16 +358,42 @@ def _download_sync(url: str, path: Path) -> None:
                     fh.write(chunk)
 
 
-def _summarise_refs(refs: list[str]) -> list[str]:
-    # Strip data URL bodies from stored record to keep docs small.
+async def _summarise_refs(refs: list[str]) -> list[str]:
+    settings = get_settings()
     out = []
-    for r in refs:
-        if r.startswith("data:"):
-            header = r.split(",", 1)[0]
+    for index, ref in enumerate(refs, start=1):
+        if ref.startswith("data:") and settings.storage_backend.lower() == "s3":
+            uploaded = await _upload_reference_data_url(ref, index)
+            if uploaded:
+                out.append(uploaded)
+        elif ref.startswith("data:"):
+            header = ref.split(",", 1)[0]
             out.append(f"{header},<stripped>")
         else:
-            out.append(r)
+            out.append(ref)
     return out
+
+
+async def _upload_reference_data_url(data_url: str, index: int) -> str | None:
+    if "," not in data_url:
+        return None
+    header, body = data_url.split(",", 1)
+    mime = header[5:].split(";")[0] or "application/octet-stream"
+    try:
+        raw = base64.b64decode(body)
+    except Exception as exc:  # noqa: BLE001
+        logger.warning("Failed to decode generation reference image %s: %s", index, exc)
+        return None
+    suffix = mimetypes.guess_extension(mime) or ".bin"
+    from .storage import upload_bytes
+
+    stamp = datetime.utcnow().strftime("%Y-%m-%d_%H-%M-%S-%f")[:-3]
+    uploaded = await upload_bytes(
+        raw,
+        key=f"media/references/{stamp}/reference_{index}{suffix}",
+        content_type=mime,
+    )
+    return uploaded.url
 
 
 def _json(payload: dict) -> str:

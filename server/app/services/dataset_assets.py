@@ -5,6 +5,7 @@ from typing import Any
 from urllib.parse import quote
 
 from ..config import get_settings
+from .storage import public_url_for_local_path, s3_enabled
 
 _IMAGE_EXTS = {".png", ".jpg", ".jpeg", ".webp"}
 
@@ -21,6 +22,10 @@ def dataset_asset_url(path_value: str | Path | None) -> str | None:
         rel = path.resolve().relative_to(datasets_root)
     except Exception:
         return None
+    if s3_enabled():
+        s3_url = public_url_for_local_path(path, source="datasets")
+        if s3_url:
+            return s3_url
     return f"/api/files/datasets/{quote(rel.as_posix())}"
 
 

@@ -49,7 +49,11 @@ def _clean_urls(value: Any) -> list[str]:
     if isinstance(value, list):
         return [str(item).strip() for item in value if str(item).strip()]
     if isinstance(value, str):
-        return [chunk.strip() for chunk in value.replace("\n", ",").split(",") if chunk.strip()]
+        return [
+            chunk.strip()
+            for chunk in value.replace("\n", ",").split(",")
+            if chunk.strip()
+        ]
     return []
 
 
@@ -107,6 +111,8 @@ def _build_payload(ctx: GenerationRequestCtx) -> dict[str, Any]:
         "model": ctx.model["id"],
         "prompt": ctx.prompt,
     }
+    if ctx.session_id:
+        payload["session_id"] = ctx.session_id
 
     for source_key, target_key in _TOP_LEVEL_PARAM_MAP.items():
         value = params.get(source_key)
@@ -127,7 +133,9 @@ def _build_payload(ctx: GenerationRequestCtx) -> dict[str, Any]:
             payload["frame_images"] = frame_images
     elif ctx.generation_type == "reference-to-video" and ctx.reference_images:
         payload["input_references"] = [
-            _image_part(url) for url in ctx.reference_images if isinstance(url, str) and url
+            _image_part(url)
+            for url in ctx.reference_images
+            if isinstance(url, str) and url
         ]
 
     provider_options: dict[str, Any] = {}
@@ -173,7 +181,9 @@ class OpenRouterVideoClient:
         payload = _build_payload(ctx)
 
         async with httpx.AsyncClient(timeout=300) as client:
-            submit = await client.post(f"{BASE_URL}/videos", headers=headers, json=payload)
+            submit = await client.post(
+                f"{BASE_URL}/videos", headers=headers, json=payload
+            )
             if submit.status_code >= 400:
                 body_text = submit.text[:500]
                 raise RuntimeError(
@@ -181,7 +191,9 @@ class OpenRouterVideoClient:
                 )
 
             job = submit.json()
-            poll_url = _absolute_url(str(job.get("polling_url") or f"/videos/{job.get('id')}"))
+            poll_url = _absolute_url(
+                str(job.get("polling_url") or f"/videos/{job.get('id')}")
+            )
 
             for _ in range(120):
                 poll = await client.get(poll_url, headers=headers)
@@ -208,7 +220,9 @@ class OpenRouterVideoClient:
                         meta={"job": status_payload},
                     )
                 if status in {"failed", "cancelled", "canceled", "expired"}:
-                    error = status_payload.get("error") or "Unknown video generation error."
+                    error = (
+                        status_payload.get("error") or "Unknown video generation error."
+                    )
                     raise RuntimeError(str(error))
 
                 await asyncio.sleep(5)

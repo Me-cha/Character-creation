@@ -37,40 +37,49 @@ async def start_training(job_id: str) -> None:
         return
 
     dataset = await db.datasets.find_one({"_id": ObjectId(job["datasetId"])})
-    if not dataset or not dataset.get("zipPath"):
+    if not dataset or not (dataset.get("zipUrl") or dataset.get("zipPath")):
         await _fail(db, job_id, "Dataset archive missing.")
         return
 
     endpoint = job.get("trainingEndpoint") or DEFAULT_ENDPOINTS[job["kind"]]
-    zip_path = Path(dataset["zipPath"])
-    if not zip_path.exists():
-        await _fail(db, job_id, f"Zip archive missing on disk: {zip_path}")
-        return
-
-    zip_bytes = zip_path.stat().st_size
-    # fal single-URL upload currently accepts up to ~2 GiB. Hard-stop above that.
-    FAL_SINGLE_FILE_LIMIT = int(1.9 * 1024 * 1024 * 1024)
-    if zip_bytes > FAL_SINGLE_FILE_LIMIT:
-        await _fail(
+    url = str(dataset.get("zipUrl") or "").strip()
+    if url:
+        await _set(
             db,
             job_id,
-            f"Archive is {zip_bytes / 1024 / 1024:.0f} MB which exceeds fal's "
-            "single-file upload limit. Split into smaller datasets or upload "
-            "the pre-split .NNN parts to an external host and re-run.",
+            status="uploading",
+            logs=["using hosted dataset archive"],
         )
-        return
+    else:
+        zip_path = Path(dataset["zipPath"])
+        if not zip_path.exists():
+            await _fail(db, job_id, f"Zip archive missing on disk: {zip_path}")
+            return
 
-    await _set(
-        db,
-        job_id,
-        status="uploading",
-        logs=[f"uploading {zip_path.name} ({zip_bytes / 1024 / 1024:.1f} MB)"],
-    )
-    try:
-        url = await fal_upload_file(str(zip_path), api_key)
-    except Exception as exc:  # noqa: BLE001
-        await _fail(db, job_id, f"Upload failed: {exc}")
-        return
+        zip_bytes = zip_path.stat().st_size
+        # fal single-URL upload currently accepts up to ~2 GiB. Hard-stop above that.
+        FAL_SINGLE_FILE_LIMIT = int(1.9 * 1024 * 1024 * 1024)
+        if zip_bytes > FAL_SINGLE_FILE_LIMIT:
+            await _fail(
+                db,
+                job_id,
+                f"Archive is {zip_bytes / 1024 / 1024:.0f} MB which exceeds fal's "
+                "single-file upload limit. Split into smaller datasets or upload "
+                "the pre-split .NNN parts to an external host and re-run.",
+            )
+            return
+
+        await _set(
+            db,
+            job_id,
+            status="uploading",
+            logs=[f"uploading {zip_path.name} ({zip_bytes / 1024 / 1024:.1f} MB)"],
+        )
+        try:
+            url = await fal_upload_file(str(zip_path), api_key)
+        except Exception as exc:  # noqa: BLE001
+            await _fail(db, job_id, f"Upload failed: {exc}")
+            return
 
     arguments: dict[str, Any] = {
         "images_data_url": url,

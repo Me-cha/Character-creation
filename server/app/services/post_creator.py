@@ -3,11 +3,13 @@ from __future__ import annotations
 import json
 import re
 import uuid
+from pathlib import Path
 from typing import Any
 
 from bson import ObjectId
 
 from ..clients.openrouter import openrouterClient
+from ..config import get_settings
 from ..db.mongo import get_db
 from ..models.character import CharacterInput, CharacterPostDefaults
 from ..models.common import now_utc
@@ -268,6 +270,10 @@ def _message(
     text: str,
     plan: PostCreationPlan | None = None,
     post_package: dict[str, Any] | None = None,
+    attachments: list[dict[str, Any]] | None = None,
+    artifact_ids: list[str] | None = None,
+    reference_ids: list[str] | None = None,
+    metadata: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
     payload: dict[str, Any] = {
         "id": uuid.uuid4().hex,
@@ -280,6 +286,14 @@ def _message(
         payload["plan"] = plan.model_dump()
     if post_package is not None:
         payload["postPackage"] = post_package
+    if attachments:
+        payload["attachments"] = attachments
+    if artifact_ids:
+        payload["artifactIds"] = artifact_ids
+    if reference_ids:
+        payload["referenceIds"] = reference_ids
+    if metadata:
+        payload["metadata"] = metadata
     return payload
 
 
@@ -293,6 +307,7 @@ def _parse_object_id(value: str, label: str) -> ObjectId:
 def serialize_chat_session_doc(doc: dict[str, Any]) -> PostCreatorChatSessionResponse:
     payload = dict(doc)
     payload["id"] = str(payload.pop("_id"))
+    payload.setdefault("workingBrief", {})
     return PostCreatorChatSessionResponse.model_validate(payload)
 
 
@@ -376,6 +391,305 @@ def _infer_deliverable(text: str, fallback: str = "instagram-reel") -> str:
     if any(term in normalized for term in ["image", "poster", "still"]):
         return "instagram-post"
     return fallback
+
+
+def _explicit_deliverable_from_text(
+    text: str,
+    fallback: str | None = None,
+) -> str | None:
+    normalized = text.lower()
+    if "carousel" in normalized:
+        return "instagram-carousel"
+    if "story" in normalized:
+        return "instagram-story"
+    if "campaign" in normalized or "teaser" in normalized:
+        return "teaser-campaign"
+    if any(term in normalized for term in ["reel", "video", "motion"]):
+        return "instagram-reel"
+    if any(term in normalized for term in ["image", "poster", "still"]):
+        return "instagram-post"
+    return fallback
+
+
+def _mentions_followup_reference(text: str) -> bool:
+    normalized = text.lower()
+    return any(
+        phrase in normalized
+        for phrase in [
+            "same image",
+            "same one",
+            "this image",
+            "that image",
+            "generated image",
+            "use this",
+            "use that",
+            "turn this",
+            "turn it",
+            "make it",
+        ]
+    )
+
+
+def _media_url(media: dict[str, Any]) -> str:
+    for key in ("url", "thumbnailUrl", "localPath"):
+        value = media.get(key)
+        if isinstance(value, str) and value.strip():
+            return value.strip()
+    return ""
+
+
+def _local_output_file_url(path_value: Any) -> str:
+    if not isinstance(path_value, str) or not path_value.strip():
+        return ""
+    try:
+        settings = get_settings()
+        path = Path(path_value).expanduser().resolve()
+        output_root = settings.output_dir.expanduser().resolve()
+        relative = path.relative_to(output_root)
+    except Exception:
+        return ""
+    return "/api/files/output/" + "/".join(relative.parts)
+
+
+def _artifact_url_for_context(artifact: dict[str, Any]) -> str:
+    url = str(artifact.get("url") or artifact.get("thumbnailUrl") or "").strip()
+    if url and not url.startswith("data:"):
+        return url
+    local_url = _local_output_file_url(artifact.get("localPath"))
+    if local_url:
+        return local_url
+    return ""
+
+
+def _media_kind(media: dict[str, Any]) -> str:
+    kind = media.get("kind")
+    if isinstance(kind, str) and kind:
+        return kind
+    mime = str(media.get("mimeType") or "").lower()
+    if mime.startswith("video/"):
+        return "video"
+    if mime.startswith("audio/"):
+        return "audio"
+    return "image"
+
+
+def _artifact_line(artifact: dict[str, Any], index: int) -> str | None:
+    url = _artifact_url_for_context(artifact)
+    if not url:
+        return None
+    artifact_id = str(
+        artifact.get("artifactId") or artifact.get("id") or f"artifact-{index}"
+    )
+    kind = str(artifact.get("kind") or "media")
+    source = str(artifact.get("source") or "unknown")
+    flags: list[str] = []
+    if artifact.get("selected") or artifact.get("active"):
+        flags.append("selected")
+    caption = str(artifact.get("caption") or artifact.get("label") or "").strip()
+    suffix = f" caption={caption}" if caption else ""
+    flag_text = f" {'/'.join(flags)}" if flags else ""
+    return f"- {artifact_id}: kind={kind} source={source}{flag_text} url={url}{suffix}"
+
+
+def _message_media_artifacts(message: dict[str, Any]) -> list[dict[str, Any]]:
+    records: list[dict[str, Any]] = []
+    message_id = str(message.get("id") or "")
+    created_at = message.get("createdAt")
+
+    for idx, raw in enumerate(message.get("attachments") or []):
+        if not isinstance(raw, dict):
+            continue
+        url = _artifact_url_for_context(raw)
+        if not url:
+            continue
+        records.append(
+            {
+                "artifactId": str(
+                    raw.get("artifactId")
+                    or raw.get("id")
+                    or f"attachment-{message_id}-{idx}"
+                ),
+                "kind": _media_kind(raw),
+                "source": "message_attachment",
+                "originMessageId": message_id,
+                "url": url,
+                "thumbnailUrl": raw.get("thumbnailUrl"),
+                "mimeType": raw.get("mimeType"),
+                "createdAt": created_at,
+                "selected": True,
+                "label": raw.get("label") or raw.get("name"),
+            }
+        )
+
+    package = message.get("postPackage") or {}
+    if isinstance(package, dict):
+        deliverable = str(package.get("deliverable") or "post")
+        caption = str(package.get("caption") or "")
+        for idx, raw in enumerate(package.get("media") or []):
+            if not isinstance(raw, dict):
+                continue
+            url = _artifact_url_for_context(raw) or _media_url(raw)
+            if not url:
+                continue
+            records.append(
+                {
+                    "artifactId": f"package-{message_id}-{idx}",
+                    "kind": _media_kind(raw),
+                    "source": "package_media",
+                    "originMessageId": message_id,
+                    "url": url,
+                    "thumbnailUrl": raw.get("thumbnailUrl"),
+                    "mimeType": raw.get("mimeType"),
+                    "createdAt": created_at,
+                    "deliverable": deliverable,
+                    "caption": caption,
+                    "selected": False,
+                }
+            )
+
+    metadata = message.get("metadata") or {}
+    if isinstance(metadata, dict):
+        for idx, raw in enumerate(metadata.get("artifacts") or []):
+            if not isinstance(raw, dict):
+                continue
+            url = _artifact_url_for_context(raw) or _media_url(raw)
+            if not url:
+                continue
+            records.append(
+                {
+                    "artifactId": str(
+                        raw.get("artifactId")
+                        or raw.get("id")
+                        or f"metadata-{message_id}-{idx}"
+                    ),
+                    "kind": _media_kind(raw),
+                    "source": str(raw.get("source") or "message_metadata"),
+                    "originMessageId": message_id,
+                    "url": url,
+                    "thumbnailUrl": raw.get("thumbnailUrl"),
+                    "mimeType": raw.get("mimeType"),
+                    "createdAt": created_at,
+                    "selected": bool(raw.get("selected") or raw.get("active")),
+                    "label": raw.get("label"),
+                }
+            )
+
+    return records
+
+
+def _collect_message_artifacts(messages: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    artifacts: list[dict[str, Any]] = []
+    seen: set[str] = set()
+    for message in messages:
+        for artifact in _message_media_artifacts(message):
+            key = str(artifact.get("url") or artifact.get("artifactId") or "")
+            if not key or key in seen:
+                continue
+            seen.add(key)
+            artifacts.append(artifact)
+    return artifacts
+
+
+async def _recent_generation_artifacts(
+    db: Any,
+    character_id: str | None,
+    limit: int = 8,
+) -> list[dict[str, Any]]:
+    query: dict[str, Any] = {"status": "succeeded"}
+    if character_id:
+        query["characterId"] = character_id
+
+    cursor = db.generations.find(query).sort("createdAt", -1).limit(max(1, limit))
+    records: list[dict[str, Any]] = []
+    seen: set[str] = set()
+    async for generation in cursor:
+        generation_id = str(generation.get("_id") or "")
+        generation_type = str(generation.get("generationType") or "")
+        service = str(generation.get("service") or "")
+        prompt = str(generation.get("prompt") or "").strip()
+        created_at = generation.get("createdAt")
+        for index, raw in enumerate(generation.get("artifacts") or []):
+            if not isinstance(raw, dict):
+                continue
+            url = _artifact_url_for_context(raw)
+            if not url or url in seen:
+                continue
+            seen.add(url)
+            kind = _media_kind(raw)
+            records.append(
+                {
+                    "artifactId": f"history-{generation_id}-{index}",
+                    "kind": kind,
+                    "source": "generation_history",
+                    "generationId": generation_id,
+                    "url": url,
+                    "thumbnailUrl": raw.get("thumbnailUrl"),
+                    "mimeType": raw.get("mimeType"),
+                    "createdAt": created_at,
+                    "generationType": generation_type,
+                    "service": service,
+                    "label": prompt[:140] if prompt else generation_type or service,
+                    "selected": False,
+                }
+            )
+    return records
+
+
+def _resolve_active_artifacts(
+    messages: list[dict[str, Any]],
+    latest_text: str,
+    history_artifacts: list[dict[str, Any]] | None = None,
+) -> list[dict[str, Any]]:
+    message_artifacts = _collect_message_artifacts(messages)
+    history_artifacts = history_artifacts or []
+    artifacts = [*message_artifacts, *history_artifacts]
+    if not artifacts:
+        return []
+    selected = [artifact for artifact in message_artifacts if artifact.get("selected")]
+    if selected:
+        return selected[-4:]
+    if _mentions_followup_reference(latest_text):
+        images = [artifact for artifact in message_artifacts if artifact.get("kind") == "image"]
+        if images:
+            return images[-2:]
+        history_images = [
+            artifact for artifact in history_artifacts if artifact.get("kind") == "image"
+        ]
+        if history_images:
+            return history_images[:2]
+    return artifacts[-3:]
+
+
+def _updated_working_brief(
+    existing: dict[str, Any] | None,
+    messages: list[dict[str, Any]],
+    latest_text: str,
+) -> dict[str, Any]:
+    brief = dict(existing or {})
+    user_messages = [
+        str(message.get("text") or "").strip()
+        for message in messages
+        if message.get("role") == "user" and str(message.get("text") or "").strip()
+    ]
+    if latest_text.strip() and (
+        not brief.get("currentGoal") or not _mentions_followup_reference(latest_text)
+    ):
+        brief["currentGoal"] = latest_text.strip()
+    elif not brief.get("currentGoal") and user_messages:
+        brief["currentGoal"] = user_messages[0]
+
+    deliverable = _explicit_deliverable_from_text(latest_text)
+    if deliverable:
+        brief["currentDeliverable"] = deliverable
+    elif not brief.get("currentDeliverable"):
+        for text in reversed(user_messages):
+            deliverable = _explicit_deliverable_from_text(text)
+            if deliverable:
+                brief["currentDeliverable"] = deliverable
+                break
+    brief.setdefault("currentDeliverable", "instagram-reel")
+    brief["updatedAt"] = now_utc()
+    return brief
 
 
 def _infer_speech_enabled(text: str, fallback: bool = True) -> bool:
@@ -597,38 +911,6 @@ async def _load_character_context(
     return character, dataset_doc, lora_urls
 
 
-def _welcome_text(
-    character: CharacterInput | None,
-    dataset_doc: dict[str, Any] | None,
-    lora_urls: list[str],
-) -> str:
-    if character is None:
-        return (
-            "No character selected. Describe the post you want in one message and I will "
-            "infer the workflow from the prompt alone. You can optionally choose a character "
-            "from the composer before sending if you want saved persona and LoRA context applied."
-        )
-    approved_shots = 0
-    if dataset_doc:
-        approved_shots = sum(
-            1 for shot in dataset_doc.get("shots", []) if shot.get("approved")
-        )
-    references = [
-        f"{approved_shots} approved dataset shots",
-        (
-            "character sheet linked"
-            if dataset_doc and dataset_doc.get("characterSheetUrl")
-            else "no character sheet linked"
-        ),
-        f"{len(lora_urls)} LoRA source(s) ready",
-    ]
-    return (
-        f"Working on {character.name}. I loaded the latest character context. "
-        f"{'. '.join(references)}. Describe the post you want in one message. "
-        "I will use the conversation to refine the brief, ask follow-up questions when needed, and then generate the final package."
-    )
-
-
 def _draft_from_message(
     content: str,
     character: CharacterInput | None,
@@ -761,9 +1043,19 @@ def _message_to_prompt_line(message: dict[str, Any]) -> str | None:
         summary = f"Completed {deliverable} package"
         if media:
             summary += f" with {len(media)} media item(s)"
+            media_lines: list[str] = []
+            for index, item in enumerate(media[:6], start=1):
+                if not isinstance(item, dict):
+                    continue
+                url = _media_url(item)
+                kind_label = _media_kind(item)
+                if url:
+                    media_lines.append(f"media {index}: {kind_label} {url}")
+            if media_lines:
+                summary += ". " + "; ".join(media_lines)
         if caption:
             summary += f". Caption: {caption}"
-        return f"Assistant: {summary}"
+        return f"Assistant: {summary.strip()}"
 
     text = str(message.get("text") or "").strip()
     if not text:
@@ -786,6 +1078,81 @@ def _build_conversation_prompt(messages: list[dict[str, Any]]) -> str:
         + "\n\nUse the existing conversation context when planning the next step. "
         "Ask a clarifying question if the creative brief is still underspecified."
     )
+
+
+def _build_session_context_pack(
+    session_doc: dict[str, Any],
+    latest_text: str,
+    history_artifacts: list[dict[str, Any]] | None = None,
+) -> tuple[str, dict[str, Any]]:
+    messages = session_doc.get("messages") or []
+    history_artifacts = history_artifacts or []
+    working_brief = _updated_working_brief(
+        session_doc.get("workingBrief"),
+        messages,
+        latest_text,
+    )
+    transcript = [
+        line
+        for line in (_message_to_prompt_line(message) for message in messages)
+        if line
+    ][-16:]
+    message_artifacts = _collect_message_artifacts(messages)
+    artifacts = [*message_artifacts, *history_artifacts]
+    active_artifacts = _resolve_active_artifacts(
+        messages,
+        latest_text,
+        history_artifacts,
+    )
+
+    artifact_lines = [
+        line
+        for line in (
+            _artifact_line(artifact, index)
+            for index, artifact in enumerate(artifacts[-12:], start=1)
+        )
+        if line
+    ]
+    active_lines = [
+        line
+        for line in (
+            _artifact_line(artifact, index)
+            for index, artifact in enumerate(active_artifacts, start=1)
+        )
+        if line
+    ]
+
+    reference_instruction = (
+        "The latest user message appears to reference prior media. Resolve it using "
+        "active/selected artifacts first, then recent generation history image artifacts. "
+        "If no suitable artifact is listed, ask a clarifying question."
+        if _mentions_followup_reference(latest_text)
+        else "No implicit media reference was detected in the latest user message."
+    )
+
+    sections = [
+        "Session context pack:",
+        "Working brief:",
+        f"- currentGoal: {working_brief.get('currentGoal') or '(unknown)'}",
+        f"- currentDeliverable: {working_brief.get('currentDeliverable') or '(unknown)'}",
+        f"- openRouterSessionId: {session_doc.get('openRouterSessionId') or '(not set)'}",
+        "",
+        "Recent transcript:",
+        *(transcript or ["(none)"]),
+        "",
+        "Active/selected artifacts:",
+        *(active_lines or ["(none)"]),
+        "",
+        "All relevant artifacts:",
+        *(artifact_lines or ["(none)"]),
+        "",
+        "Reference resolution:",
+        reference_instruction,
+        "",
+        "Instruction:",
+        "Use the working brief, transcript, and artifact URLs/IDs when planning the next step. Preserve the user's original deliverable unless they clearly change it. If the user asks to turn an image into a reel/video and an image artifact is active or recent, propose an image-to-video or reference-to-video workflow instead of asking what reel means.",
+    ]
+    return "\n".join(sections), working_brief
 
 
 async def create_post_plan(req: PostCreatorRequest) -> PostCreatorResponse:
@@ -859,27 +1226,28 @@ async def create_chat_session(
     if db is None:
         raise PostCreatorError("MongoDB is required for chat-based post creation.")
 
-    character, dataset_doc, lora_urls = await _load_character_context(db, character_id)
+    await _load_character_context(db, character_id)
     timestamp = now_utc()
     doc = {
         "characterId": character_id,
         "currentRunId": None,
+        "openRouterSessionId": None,
         "title": "",
         "status": "idle",
-        "messages": [
-            _message(
-                "assistant",
-                "text",
-                _welcome_text(character, dataset_doc, lora_urls),
-            )
-        ],
+        "messages": [],
         "draft": None,
+        "workingBrief": {},
         "errorMessage": None,
         "createdAt": timestamp,
         "updatedAt": timestamp,
     }
     res = await db.post_creator_chat_sessions.insert_one(doc)
     doc["_id"] = res.inserted_id
+    doc["openRouterSessionId"] = f"post-session-{res.inserted_id}"
+    await db.post_creator_chat_sessions.update_one(
+        {"_id": res.inserted_id},
+        {"$set": {"openRouterSessionId": doc["openRouterSessionId"]}},
+    )
     return serialize_chat_session_doc(doc)
 
 
@@ -994,6 +1362,10 @@ async def submit_chat_message(
     session_id: str,
     content: str,
     llm_model_id: str | None = None,
+    attachments: list[dict[str, Any]] | None = None,
+    artifact_ids: list[str] | None = None,
+    reference_ids: list[str] | None = None,
+    metadata: dict[str, Any] | None = None,
 ) -> PostCreatorChatSessionResponse:
     if not content.strip():
         raise PostCreatorError("Enter a message before sending it to the agent.")
@@ -1010,12 +1382,28 @@ async def submit_chat_message(
     if session_doc.get("status") == "running":
         raise PostCreatorError("The agent is already working. Wait for it to finish.")
 
-    message_payload = _message("user", "text", content.strip())
+    message_payload = _message(
+        "user",
+        "text",
+        content.strip(),
+        attachments=attachments,
+        artifact_ids=artifact_ids,
+        reference_ids=reference_ids,
+        metadata=metadata,
+    )
+    working_brief = _updated_working_brief(
+        session_doc.get("workingBrief"),
+        [*(session_doc.get("messages") or []), message_payload],
+        content.strip(),
+    )
     set_fields: dict[str, Any] = {
         "draft": None,
+        "workingBrief": working_brief,
         "errorMessage": None,
         "updatedAt": now_utc(),
     }
+    if not session_doc.get("openRouterSessionId"):
+        set_fields["openRouterSessionId"] = f"post-session-{session_oid}"
     if not session_doc.get("title"):
         title = content.strip().splitlines()[0] if content.strip() else ""
         if len(title) > 60:
@@ -1034,7 +1422,19 @@ async def submit_chat_message(
     if not updated_session:
         raise PostCreatorError("Chat session not found.")
 
-    prompt = _build_conversation_prompt(updated_session.get("messages") or [])
+    history_artifacts = await _recent_generation_artifacts(
+        db,
+        updated_session.get("characterId"),
+    )
+    prompt, working_brief = _build_session_context_pack(
+        updated_session,
+        content.strip(),
+        history_artifacts,
+    )
+    await db.post_creator_chat_sessions.update_one(
+        {"_id": session_oid},
+        {"$set": {"workingBrief": working_brief, "updatedAt": now_utc()}},
+    )
     if not prompt:
         prompt = content.strip()
 

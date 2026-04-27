@@ -1,13 +1,16 @@
 from __future__ import annotations
 
 import base64
+import mimetypes
 import re
+import shutil
+import tempfile
 from pathlib import Path
 from typing import Any
 
 from bson import ObjectId
 from fastapi import APIRouter, BackgroundTasks, HTTPException
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, RedirectResponse
 from pydantic import BaseModel
 
 from ..db.mongo import get_db
@@ -25,6 +28,7 @@ from ..services.dataset_builder import (
     sanitize_trigger_word,
     zip_path_for,
 )
+from ..services.storage import s3_enabled, upload_bytes, upload_local_media
 
 router = APIRouter(prefix="/datasets", tags=["datasets"])
 
@@ -43,7 +47,9 @@ def _serialize(doc: dict[str, Any]) -> dict[str, Any]:
     out = dict(doc)
     out["id"] = str(out.pop("_id"))
     folder = Path(out.get("folderPath") or "")
-    out["characterSheetUrl"] = character_sheet_url_for_folder(folder)
+    out["characterSheetUrl"] = out.get(
+        "characterSheetUrl"
+    ) or character_sheet_url_for_folder(folder)
     return out
 
 
@@ -142,7 +148,10 @@ async def _backfill_from_disk(db, doc: dict[str, Any]) -> dict[str, Any]:
     """If the dataset record has no shots but the folder on disk does,
     hydrate the record from disk. Also promote status+zipPath when a zip
     already exists alongside the dataset folder."""
-    folder = Path(doc.get("folderPath") or "")
+    folder_value = doc.get("folderPath")
+    if s3_enabled() and not folder_value:
+        return doc
+    folder = Path(folder_value or "")
     updates: dict[str, Any] = {}
 
     existing_shots = doc.get("shots") or []
@@ -161,8 +170,20 @@ async def _backfill_from_disk(db, doc: dict[str, Any]) -> dict[str, Any]:
     ):
         updates["zipPath"] = str(zip_candidate)
         updates["zipSizeBytes"] = zip_candidate.stat().st_size
+        if s3_enabled():
+            try:
+                uploaded = await upload_local_media(zip_candidate, source="datasets")
+                if uploaded:
+                    updates["zipUrl"] = uploaded.url
+                    updates["zipS3Key"] = uploaded.key
+            except Exception:
+                pass
         if doc.get("status") == "building":
             updates["status"] = "ready"
+
+    sheet_url = character_sheet_url_for_folder(folder)
+    if sheet_url and doc.get("characterSheetUrl") != sheet_url:
+        updates["characterSheetUrl"] = sheet_url
 
     if updates:
         updates["updatedAt"] = now_utc()
@@ -195,14 +216,13 @@ async def ensure_dataset_for_character(character_id: str) -> dict[str, Any]:
 
     char_input = _character_input_from_doc(char)
     char_dir, dataset_folder = dataset_paths(char_input)
-    ensure_dataset_dirs(char_input)
+    if not s3_enabled():
+        ensure_dataset_dirs(char_input)
 
     doc = {
         "characterId": character_id,
         "triggerWord": sanitize_trigger_word(char_input.triggerWord),
         "loraKind": char_input.loraKind,
-        "folderPath": str(dataset_folder),
-        "zipPath": None,
         "zipParts": [],
         "zipSizeBytes": None,
         "shots": [],
@@ -210,6 +230,9 @@ async def ensure_dataset_for_character(character_id: str) -> dict[str, Any]:
         "createdAt": now_utc(),
         "updatedAt": now_utc(),
     }
+    if not s3_enabled():
+        doc["folderPath"] = str(dataset_folder)
+        doc["zipPath"] = None
     res = await db.datasets.insert_one(doc)
     doc["_id"] = res.inserted_id
     return _serialize(doc)
@@ -245,7 +268,18 @@ async def attach_shot(dataset_id: str, payload: AttachShotRequest) -> dict[str, 
         raise HTTPException(400, f"Unknown shot id {payload.shotId}")
 
     image_path = None
-    if payload.imageUrl:
+    image_url = payload.imageUrl
+    image_s3_key = None
+    if payload.imageUrl and s3_enabled():
+        body, content_type, ext = _read_media(payload.imageUrl)
+        uploaded = await upload_bytes(
+            body,
+            key=f"media/datasets/{doc['triggerWord']}/shots/{doc['triggerWord']}_{payload.shotId}{ext}",
+            content_type=content_type,
+        )
+        image_url = uploaded.url
+        image_s3_key = uploaded.key
+    elif payload.imageUrl:
         image_path = _write_shot_image(
             Path(doc["folderPath"]),
             doc["triggerWord"],
@@ -257,17 +291,29 @@ async def attach_shot(dataset_id: str, payload: AttachShotRequest) -> dict[str, 
         txt_path = image_path.with_suffix(".txt")
         txt_path.write_text(caption, encoding="utf-8")
 
+    if image_path and s3_enabled():
+        uploaded = await upload_local_media(image_path, source="datasets")
+        if uploaded:
+            image_url = uploaded.url
+            image_s3_key = uploaded.key
+        caption_path = image_path.with_suffix(".txt")
+        if caption_path.is_file():
+            await upload_local_media(caption_path, source="datasets")
+
     shot_entry = {
         "id": payload.shotId,
         "label": blueprint["label"],
         "category": blueprint["category"],
         "prompt": blueprint.get("enhancedPrompt") or blueprint["basePrompt"],
-        "imagePath": str(image_path) if image_path else None,
-        "imageUrl": _dataset_asset_url(image_path) if image_path else payload.imageUrl,
+        "imageUrl": image_url,
         "caption": caption,
         "approved": payload.approved,
         "generationId": payload.generationId,
     }
+    if image_path and not s3_enabled():
+        shot_entry["imagePath"] = str(image_path)
+    if image_s3_key:
+        shot_entry["imageS3Key"] = image_s3_key
 
     existing_shots = [s for s in doc.get("shots", []) if s["id"] != payload.shotId]
     existing_shots.append(shot_entry)
@@ -301,22 +347,74 @@ async def package(dataset_id: str) -> dict[str, Any]:
         {"$set": {"status": "packaging", "updatedAt": now_utc()}},
     )
 
-    folder = Path(doc["folderPath"])
-    zip_out = zip_path_for(char_input)
-    result = package_dataset(folder, zip_out)
+    if s3_enabled() and doc.get("zipUrl"):
+        await db.datasets.update_one(
+            {"_id": doc["_id"]},
+            {"$set": {"status": "ready", "updatedAt": now_utc()}},
+        )
+        updated = await db.datasets.find_one({"_id": doc["_id"]})
+        return _serialize(updated or {})
+
+    temp_package_root = None
+    if s3_enabled():
+        result, temp_package_root = _package_s3_dataset(doc)
+    else:
+        folder = Path(doc["folderPath"])
+        zip_out = zip_path_for(char_input)
+        result = package_dataset(folder, zip_out)
+
+    zip_url = None
+    zip_s3_key = None
+    zip_parts: list[str] = [str(p) for p in result.parts]
+    zip_part_urls: list[dict[str, Any]] = []
+    if s3_enabled():
+        uploaded = await upload_bytes(
+            result.zip_path.read_bytes(),
+            key=f"media/datasets/{doc['triggerWord']}/zip/{doc['triggerWord']}_dataset.zip",
+            content_type="application/zip",
+        )
+        if uploaded:
+            zip_url = uploaded.url
+            zip_s3_key = uploaded.key
+        for index, part in enumerate(result.parts, start=1):
+            uploaded_part = await upload_bytes(
+                part.read_bytes(),
+                key=(
+                    f"media/datasets/{doc['triggerWord']}/zip/"
+                    f"{doc['triggerWord']}_dataset.zip.{index:03d}"
+                ),
+                content_type="application/octet-stream",
+            )
+            if uploaded_part:
+                zip_part_urls.append(
+                    {
+                        "path": str(part),
+                        "url": uploaded_part.url,
+                        "s3Key": uploaded_part.key,
+                        "bytes": uploaded_part.bytes,
+                    }
+                )
 
     await db.datasets.update_one(
         {"_id": doc["_id"]},
         {
             "$set": {
                 "status": "ready",
-                "zipPath": str(result.zip_path),
-                "zipParts": [str(p) for p in result.parts],
+                "zipParts": zip_parts,
                 "zipSizeBytes": result.total_bytes,
+                "zipUrl": zip_url or doc.get("zipUrl"),
+                "zipS3Key": zip_s3_key or doc.get("zipS3Key"),
+                "zipPartUrls": zip_part_urls or doc.get("zipPartUrls", []),
                 "updatedAt": now_utc(),
             }
         },
     )
+    if not s3_enabled():
+        await db.datasets.update_one(
+            {"_id": doc["_id"]}, {"$set": {"zipPath": str(result.zip_path)}}
+        )
+    if temp_package_root:
+        shutil.rmtree(temp_package_root, ignore_errors=True)
     updated = await db.datasets.find_one({"_id": doc["_id"]})
     return _serialize(updated or {})
 
@@ -327,8 +425,10 @@ async def download_archive(dataset_id: str):
     if db is None:
         raise HTTPException(503)
     doc = await db.datasets.find_one({"_id": ObjectId(dataset_id)})
-    if not doc or not doc.get("zipPath"):
+    if not doc or not (doc.get("zipUrl") or doc.get("zipPath")):
         raise HTTPException(404, "Archive not ready")
+    if doc.get("zipUrl"):
+        return RedirectResponse(str(doc["zipUrl"]))
     path = Path(doc["zipPath"])
     if not path.exists():
         raise HTTPException(404, "Archive file missing on disk")
@@ -363,6 +463,43 @@ def _write_shot_image(folder: Path, trigger: str, shot_id: str, image_url: str) 
         path = folder / f"{fname_base}{ext}"
         path.write_bytes(resp.content)
     return path
+
+
+def _read_media(image_url: str) -> tuple[bytes, str, str]:
+    if image_url.startswith("data:"):
+        header, b64 = image_url.split(",", 1)
+        mime = header[5:].split(";")[0] or "image/png"
+        ext = {"image/png": ".png", "image/jpeg": ".jpg", "image/webp": ".webp"}.get(
+            mime, mimetypes.guess_extension(mime) or ".bin"
+        )
+        return base64.b64decode(b64), mime, ext
+    import httpx
+
+    with httpx.Client(timeout=120) as client:
+        resp = client.get(image_url)
+        resp.raise_for_status()
+        mime = resp.headers.get("content-type", "application/octet-stream").split(";")[
+            0
+        ]
+        ext = mimetypes.guess_extension(mime) or Path(image_url).suffix or ".bin"
+        return resp.content, mime, ext
+
+
+def _package_s3_dataset(doc: dict[str, Any]):
+    root = Path(tempfile.mkdtemp(prefix="dataset-package-"))
+    dataset_folder = root / f"{doc['triggerWord']}_dataset"
+    dataset_folder.mkdir(parents=True, exist_ok=True)
+    for shot in doc.get("shots", []):
+        if not shot.get("approved") or not shot.get("imageUrl"):
+            continue
+        body, _mime, ext = _read_media(str(shot["imageUrl"]))
+        stem = f"{doc['triggerWord']}_{shot['id']}"
+        image_path = dataset_folder / f"{stem}{ext}"
+        image_path.write_bytes(body)
+        caption = shot.get("caption") or _default_caption(doc["triggerWord"], shot)
+        image_path.with_suffix(".txt").write_text(str(caption), encoding="utf-8")
+    zip_out = root / f"{doc['triggerWord']}_dataset.zip"
+    return package_dataset(dataset_folder, zip_out), root
 
 
 def _default_caption(trigger: str, blueprint: dict) -> str:

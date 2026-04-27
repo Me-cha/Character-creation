@@ -1,5 +1,6 @@
 import {
   forwardRef,
+  useCallback,
   useEffect,
   useImperativeHandle,
   useRef,
@@ -46,6 +47,15 @@ function isActiveStatus(status: string | null | undefined): boolean {
   return status === "planning" || status === "executing";
 }
 
+function isTerminalStatus(status: string | null | undefined): boolean {
+  return (
+    status === "completed" ||
+    status === "failed" ||
+    status === "canceled" ||
+    status === "awaiting_user"
+  );
+}
+
 export const AgentRunPanel = forwardRef<
   AgentRunPanelHandle,
   {
@@ -53,15 +63,17 @@ export const AgentRunPanel = forwardRef<
     currentRunId?: string | null;
     characterId: string | null;
     onActiveChange?: (active: boolean) => void;
+    onTerminal?: () => void;
   }
 >(function AgentRunPanel(
-  { sessionId, currentRunId, characterId, onActiveChange },
+  { sessionId, currentRunId, characterId, onActiveChange, onTerminal },
   ref,
 ) {
   const [run, setRun] = useState<PostAgentRunResponse | null>(null);
   const [events, setEvents] = useState<PostAgentEvent[]>([]);
   const [error, setError] = useState<string | null>(null);
   const unsubRef = useRef<(() => void) | null>(null);
+  const notifiedTerminalRunRef = useRef<string | null>(null);
 
   useEffect(() => () => unsubRef.current?.(), []);
 
@@ -70,6 +82,7 @@ export const AgentRunPanel = forwardRef<
     unsubRef.current = null;
     setEvents([]);
     setError(null);
+    notifiedTerminalRunRef.current = null;
 
     if (!currentRunId) {
       setRun(null);
@@ -108,11 +121,46 @@ export const AgentRunPanel = forwardRef<
     onActiveChange?.(isActiveStatus(run?.status));
   }, [run?.status, onActiveChange]);
 
+  useEffect(() => {
+    if (!run?.runId || !isTerminalStatus(run.status)) {
+      return;
+    }
+    if (notifiedTerminalRunRef.current === run.runId) {
+      return;
+    }
+    notifiedTerminalRunRef.current = run.runId;
+    onTerminal?.();
+  }, [onTerminal, run?.runId, run?.status]);
+
+  const refreshRun = useCallback((runId: string) => {
+    void postCreatorService
+      .getAgentRun(runId)
+      .then((response) => setRun(response))
+      .catch(() => null);
+  }, []);
+
   const subscribe = (runId: string) => {
     unsubRef.current?.();
     unsubRef.current = postCreatorService.subscribeToAgentRun(runId, {
       onEvent: (event) => {
         setEvents((prev) => [...prev, event]);
+        if (event.type === "error") {
+          setRun((prev) =>
+            prev
+              ? {
+                  ...prev,
+                  status: event.status ?? "failed",
+                  errorMessage: event.error ?? prev.errorMessage,
+                }
+              : prev,
+          );
+        } else if (event.type === "status" && event.status) {
+          setRun((prev) => (prev ? { ...prev, status: event.status } : prev));
+        } else if (event.type === "final") {
+          setRun((prev) => (prev ? { ...prev, status: "completed" } : prev));
+        } else if (event.type === "ask_user") {
+          setRun((prev) => (prev ? { ...prev, status: "awaiting_user" } : prev));
+        }
         if (
           event.type === "status" ||
           event.type === "final" ||
@@ -121,13 +169,14 @@ export const AgentRunPanel = forwardRef<
           event.type === "tool_result" ||
           event.type === "ask_user"
         ) {
-          void postCreatorService
-            .getAgentRun(runId)
-            .then((r) => setRun((prev) => ({ ...prev, ...r })))
-            .catch(() => null);
+          refreshRun(runId);
         }
       },
-      onError: (message) => setError(message),
+      onError: (message) => {
+        refreshRun(runId);
+        setError(message);
+      },
+      onClose: () => refreshRun(runId),
     });
   };
 
@@ -162,8 +211,7 @@ export const AgentRunPanel = forwardRef<
 
   const status = run?.status;
   const isRunning = isActiveStatus(status);
-  const isFinished =
-    status === "completed" || status === "failed" || status === "canceled";
+  const isFinished = isTerminalStatus(status);
 
   if (!run && !error && !events.length) {
     return null;

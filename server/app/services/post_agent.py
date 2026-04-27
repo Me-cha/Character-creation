@@ -16,7 +16,9 @@ Public surface:
 from __future__ import annotations
 
 import asyncio
+import json
 import logging
+import re
 import uuid
 from collections import defaultdict
 from typing import Any, AsyncIterator
@@ -49,6 +51,10 @@ _RUN_TASKS: dict[str, asyncio.Task] = {}
 _ACTIVE_RUN_STATUSES = {"planning", "executing"}
 _TERMINAL_RUN_STATUSES = {"completed", "failed", "canceled", "awaiting_user"}
 _ABANDONED_RUN_ERROR = "The agent run was interrupted before completion. Send your message again to restart it."
+_URL_RE = re.compile(r"(?:https?://[^\s)\]}>,]+|/api/files/[^\s)\]}>,]+)")
+_OPENROUTER_JSON_RE = re.compile(
+    r"OpenRouter .* failed \((\d+)\):\s*(\{.*\})", re.DOTALL
+)
 
 
 class PostAgentError(Exception):
@@ -90,6 +96,53 @@ def _make_sink(run_id: str):
         await _broadcast(run_id, event)
 
     return _sink
+
+
+def _friendly_tool_error(tool: str, error: str) -> str:
+    details = _openrouter_error_details(error)
+    if details:
+        code = details.get("code") or "OpenRouter request failed"
+        message = details.get("message") or error
+        if code == "InputImageSensitiveContentDetected.PrivacyInformation":
+            return (
+                "OpenRouter blocked the video input image because it may contain a "
+                "real person or private identity. Try a more stylized character "
+                "reference, generate the clip without an input image, or switch to a "
+                "video model/provider that accepts this kind of reference."
+            )
+        if code == "InvalidParameter" and "image_url" in message:
+            return (
+                "OpenRouter rejected the reference image URL for video generation. "
+                "Use a public HTTPS image URL and try again, or generate the video "
+                "without an image reference."
+            )
+        return f"{code}: {message}"
+    cleaned = str(error).strip()
+    return cleaned or f"{tool} failed."
+
+
+def _openrouter_error_details(error: str) -> dict[str, Any] | None:
+    match = _OPENROUTER_JSON_RE.search(str(error))
+    if not match:
+        return None
+    try:
+        outer = json.loads(match.group(2))
+    except json.JSONDecodeError:
+        return None
+    payload: Any = outer.get("error") if isinstance(outer, dict) else outer
+    if isinstance(payload, dict):
+        message = payload.get("message")
+        if isinstance(message, str) and message.startswith("HTTP 400:"):
+            nested = message.split(":", 1)[1].strip()
+            try:
+                nested_payload = json.loads(nested)
+            except json.JSONDecodeError:
+                return payload
+            nested_error = nested_payload.get("error")
+            if isinstance(nested_error, dict):
+                return nested_error
+        return payload
+    return None
 
 
 def _resolve_llm(character_id: str | None, model_id: str | None) -> str:
@@ -230,6 +283,45 @@ def _question_text(result: dict[str, Any] | None) -> str:
     return str(payload["question"]) + "\n\nOptions: " + " | ".join(payload["choices"])
 
 
+def _media_kind_from_url(url: str) -> str:
+    clean = url.split("?", 1)[0].lower()
+    if clean.endswith((".mp4", ".webm", ".mov")):
+        return "video"
+    if clean.endswith((".mp3", ".wav", ".flac", ".aac", ".ogg", ".opus")):
+        return "audio"
+    return "image"
+
+
+def _reference_artifacts_from_prompt(prompt: str) -> list[dict[str, Any]]:
+    artifacts: list[dict[str, Any]] = []
+    seen: set[str] = set()
+    for match in _URL_RE.finditer(prompt or ""):
+        url = match.group(0).rstrip(".,;:")
+        if url in seen:
+            continue
+        seen.add(url)
+        artifacts.append({"kind": _media_kind_from_url(url), "url": url})
+    return artifacts[:12]
+
+
+def _reference_metadata(prompt: str) -> dict[str, Any]:
+    artifacts = _reference_artifacts_from_prompt(prompt)
+    return {
+        "referenceUrls": [artifact["url"] for artifact in artifacts],
+        "referenceArtifacts": artifacts,
+    }
+
+
+def _first_failed_required_step(
+    plan: PostRunPlan, states: list[AgentStepState]
+) -> AgentStepState | None:
+    required = {step.id for step in plan.steps if not step.optional}
+    for state in states:
+        if state.id in required and state.status == "failed":
+            return state
+    return None
+
+
 def _ask_user_payload(result: dict[str, Any] | None) -> dict[str, Any] | None:
     if not isinstance(result, dict):
         return None
@@ -268,6 +360,7 @@ async def _append_session_message(
     ask_user: dict[str, Any] | None = None,
     status: str | None = None,
     error_message: str | None = None,
+    metadata: dict[str, Any] | None = None,
 ) -> None:
     db = get_db()
     if db is None or not session_id:
@@ -288,6 +381,8 @@ async def _append_session_message(
         message["postPackage"] = post_package
     if ask_user is not None:
         message["askUser"] = ask_user
+    if metadata:
+        message["metadata"] = metadata
 
     set_payload: dict[str, Any] = {"updatedAt": now_utc()}
     if status is not None:
@@ -443,12 +538,37 @@ async def _run_agent(
                 text=_question_text(question_payload),
                 ask_user=question_payload,
                 status="awaiting_user",
+                metadata=_reference_metadata(prompt),
             )
             await sink(AgentEvent(type="status", status="awaiting_user"))
             return
 
         # ASSEMBLE: if the plan included a compose_post_package step, use its
         # package; otherwise synthesise one from captured artifacts.
+        failed_state = _first_failed_required_step(plan, states)
+        if failed_state is not None:
+            raw_error = failed_state.errorMessage or f"{failed_state.tool} failed."
+            error = _friendly_tool_error(failed_state.tool, raw_error)
+            await _persist_run(run_id, {"status": "failed", "errorMessage": error})
+            await _persist_session(
+                session_id,
+                {
+                    "status": "failed",
+                    "errorMessage": error,
+                },
+            )
+            await _append_session_message(
+                session_id,
+                role="assistant",
+                kind="text",
+                text=f"I couldn't finish the run because {failed_state.tool} failed: {error}",
+                status="failed",
+                error_message=error,
+                metadata=_reference_metadata(prompt),
+            )
+            await sink(AgentEvent(type="error", error=error, status="failed"))
+            return
+
         package = _extract_package(plan, states)
         if package is not None:
             await _persist_package(
@@ -473,6 +593,7 @@ async def _run_agent(
                 post_package=package.model_dump(mode="json"),
                 status="completed",
                 error_message=None,
+                metadata=_reference_metadata(prompt),
             )
             await sink(AgentEvent(type="final", package=package, status="completed"))
         else:
@@ -491,6 +612,7 @@ async def _run_agent(
                 text="The run finished, but no final package was assembled.",
                 status="completed",
                 error_message=None,
+                metadata=_reference_metadata(prompt),
             )
             await sink(AgentEvent(type="status", status="completed"))
     except PlanningPause as exc:
@@ -518,6 +640,7 @@ async def _run_agent(
             ask_user=question_payload,
             status="awaiting_user",
             error_message=None,
+            metadata=_reference_metadata(prompt),
         )
         await sink(
             AgentEvent(

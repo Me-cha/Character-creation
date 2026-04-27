@@ -195,6 +195,7 @@ async def plan_run(
             tool_choice="auto" if tool_schemas else "none",
             temperature=0.3,
             max_tokens=2048,
+            session_id=f"post-session-{session_id}",
         )
         message = turn["message"]
         messages.append(message)

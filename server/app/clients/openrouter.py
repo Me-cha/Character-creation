@@ -24,6 +24,7 @@ class OpenRouterClient:
         user: str,
         temperature: float = 0.4,
         max_tokens: int = 1200,
+        session_id: str | None = None,
     ) -> str:
         headers = {
             "Authorization": f"Bearer {api_key}",
@@ -39,6 +40,8 @@ class OpenRouterClient:
             "temperature": temperature,
             "max_tokens": max_tokens,
         }
+        if session_id:
+            payload["session_id"] = session_id
         async with httpx.AsyncClient(timeout=120) as client:
             resp = await client.post(
                 f"{BASE_URL}/chat/completions", headers=headers, json=payload
@@ -58,6 +61,7 @@ class OpenRouterClient:
         temperature: float = 0.3,
         max_tokens: int = 2048,
         extra_body: dict[str, Any] | None = None,
+        session_id: str | None = None,
     ) -> dict[str, Any]:
         """Single turn of an OpenAI-compatible chat-completions call with tool support.
 
@@ -80,6 +84,8 @@ class OpenRouterClient:
         if tools:
             payload["tools"] = tools
             payload["tool_choice"] = tool_choice
+        if session_id:
+            payload["session_id"] = session_id
         if extra_body:
             payload.update(extra_body)
 

@@ -12,8 +12,9 @@ class DatasetShotEntry(BaseModel):
     label: str
     category: str
     prompt: str
-    imagePath: str | None = None  # relative to workspace
-    imageUrl: str | None = None  # data url or served url
+    imagePath: str | None = None  # local cache path, only present for local storage
+    imageUrl: str | None = None  # hosted url
+    imageS3Key: str | None = None
     caption: str | None = None
     approved: bool = False
     generationId: str | None = None
@@ -23,10 +24,13 @@ class DatasetRecord(Timestamped):
     characterId: str
     triggerWord: str
     loraKind: Literal["image", "video"] = "image"
-    folderPath: str  # absolute
+    folderPath: str | None = None  # local cache path, only present for local storage
     characterSheetUrl: str | None = None
-    zipPath: str | None = None
+    zipPath: str | None = None  # local cache path, only present for local storage
+    zipUrl: str | None = None
+    zipS3Key: str | None = None
     zipParts: list[str] = Field(default_factory=list)  # multi-part archives
+    zipPartUrls: list[dict[str, str | int | None]] = Field(default_factory=list)
     zipSizeBytes: int | None = None
     shots: list[DatasetShotEntry] = Field(default_factory=list)
     status: Literal[

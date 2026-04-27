@@ -79,6 +79,25 @@ class Settings(BaseSettings):
         default_factory=lambda: os.getenv("OPENROUTER_API_KEY")
     )
 
+    storage_backend: str = Field(
+        default_factory=lambda: os.getenv("STORAGE_BACKEND", "local")
+    )
+    aws_access_key_id: str | None = Field(
+        default_factory=lambda: os.getenv("AWS_ACCESS_KEY_ID")
+    )
+    aws_secret_access_key: str | None = Field(
+        default_factory=lambda: os.getenv("AWS_SECRET_ACCESS_KEY")
+    )
+    aws_region: str = Field(
+        default_factory=lambda: os.getenv("AWS_REGION", "us-east-1")
+    )
+    aws_s3_bucket: str | None = Field(
+        default_factory=lambda: os.getenv("AWS_S3_BUCKET")
+    )
+    s3_public_base_url: str | None = Field(
+        default_factory=lambda: os.getenv("S3_PUBLIC_BASE_URL")
+    )
+
     cors_origins: list[str] = Field(
         default_factory=lambda: [
             "http://localhost:3000",

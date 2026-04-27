@@ -54,3 +54,8 @@ async def _ensure_indexes(db: AsyncIOMotorDatabase) -> None:
     await db.post_runs.create_index([("status", 1), ("updatedAt", -1)])
     await db.post_packages.create_index([("characterId", 1), ("createdAt", -1)])
     await db.post_packages.create_index([("runId", 1)])
+    await db.post_run_events.create_index([("sessionId", 1), ("sequence", 1)])
+    await db.post_run_events.create_index([("runId", 1), ("sequence", 1)])
+    await db.post_artifacts.create_index([("sessionId", 1), ("createdAt", -1)])
+    await db.post_artifacts.create_index([("runId", 1), ("createdAt", -1)])
+    await db.post_references.create_index([("sessionId", 1), ("createdAt", -1)])

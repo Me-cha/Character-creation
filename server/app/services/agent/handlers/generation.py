@@ -101,7 +101,12 @@ def _default_provider_model(
             )
             if model is not None:
                 break
-    if model is None and preferred_generation_types and not provider_id and not model_id:
+    if (
+        model is None
+        and preferred_generation_types
+        and not provider_id
+        and not model_id
+    ):
         for generation_type in preferred_generation_types:
             for candidate_provider in providers:
                 candidate_model = next(
@@ -159,7 +164,11 @@ def _split_url_list(value: Any) -> list[str]:
     if isinstance(value, list):
         return [str(item).strip() for item in value if str(item).strip()]
     if isinstance(value, str):
-        return [chunk.strip() for chunk in value.replace("\n", ",").split(",") if chunk.strip()]
+        return [
+            chunk.strip()
+            for chunk in value.replace("\n", ",").split(",")
+            if chunk.strip()
+        ]
     return []
 
 
@@ -345,6 +354,7 @@ async def _invoke_generation(
         referenceImages=refs,
         parameters=params,
         characterId=ctx.character_id,
+        sessionId=f"post-session-{ctx.session_id}",
     )
     resp = await execute_generation(req)
     return {
@@ -417,10 +427,12 @@ async def _list_generation_options(
     options.sort(
         key=lambda option: (
             not option.get("matchesCharacterDefault"),
-            requested_generation_type
-            not in (option.get("supportsGenerationTypes") or [])
-            if requested_generation_type
-            else False,
+            (
+                requested_generation_type
+                not in (option.get("supportsGenerationTypes") or [])
+                if requested_generation_type
+                else False
+            ),
             option.get("providerLabel") or "",
             option.get("modelLabel") or "",
         )
@@ -485,6 +497,7 @@ async def _enhance_prompt(args: dict[str, Any], ctx: ToolContext) -> dict[str, A
             user=f"{instruction}\n\nPrompt:\n{prompt}",
             temperature=0.4,
             max_tokens=400,
+            session_id=f"post-session-{ctx.session_id}",
         )
     except Exception as exc:  # noqa: BLE001
         return {"error": str(exc)}

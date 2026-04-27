@@ -21,6 +21,7 @@ from urllib.parse import quote, urlparse
 import httpx
 
 from ..config import get_settings
+from .storage import s3_enabled, upload_local_media
 
 logger = logging.getLogger(__name__)
 
@@ -251,15 +252,23 @@ async def download_media(url: str, dest_dir: Path) -> dict[str, Any]:
                     fh.write(chunk)
 
     settings = get_settings()
+    s3_key = None
     try:
         rel = dest.resolve().relative_to(settings.datasets_dir.resolve())
         served_url = f"/api/files/datasets/{quote(rel.as_posix())}"
     except Exception:
         served_url = None
 
+    if s3_enabled():
+        uploaded = await upload_local_media(dest, source="datasets")
+        if uploaded:
+            served_url = uploaded.url
+            s3_key = uploaded.key
+
     return {
         "path": str(dest),
         "url": served_url,
+        "s3Key": s3_key,
         "sourceUrl": url,
         "bytes": total,
         "mimeType": mime,

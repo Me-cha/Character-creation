@@ -140,6 +140,10 @@ async def send_chat_message(
             session_id,
             payload.content,
             payload.llmModelId,
+            payload.attachments,
+            payload.artifactIds,
+            payload.referenceIds,
+            payload.metadata,
         )
     except PostCreatorError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc

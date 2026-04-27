@@ -1,11 +1,11 @@
 from __future__ import annotations
 
 from datetime import datetime
-from typing import Literal
+from typing import Any, Literal
 
 from pydantic import BaseModel, Field
 
-from .common import Artifact
+from .common import Artifact, GenerationType
 
 
 class PostCreatorRequest(BaseModel):
@@ -81,6 +81,10 @@ class PostCreatorChatSessionRequest(BaseModel):
 class PostCreatorChatMessageRequest(BaseModel):
     content: str
     llmModelId: str | None = None
+    attachments: list[dict[str, Any]] = Field(default_factory=list)
+    artifactIds: list[str] = Field(default_factory=list)
+    referenceIds: list[str] = Field(default_factory=list)
+    metadata: dict[str, Any] = Field(default_factory=dict)
 
 
 class PostCreatorChatConfirmRequest(BaseModel):
@@ -138,12 +142,17 @@ class PostCreatorChatMessage(BaseModel):
     plan: PostCreationPlan | None = None
     postPackage: PostCreatorChatPackage | None = None
     askUser: PostCreatorAskUserPrompt | None = None
+    attachments: list[dict[str, Any]] = Field(default_factory=list)
+    artifactIds: list[str] = Field(default_factory=list)
+    referenceIds: list[str] = Field(default_factory=list)
+    metadata: dict[str, Any] = Field(default_factory=dict)
 
 
 class PostCreatorChatSessionResponse(BaseModel):
     id: str
     characterId: str | None = None
     currentRunId: str | None = None
+    openRouterSessionId: str | None = None
     title: str = ""
     status: Literal[
         "idle",
@@ -156,6 +165,7 @@ class PostCreatorChatSessionResponse(BaseModel):
     ] = "idle"
     messages: list[PostCreatorChatMessage] = Field(default_factory=list)
     draft: PostCreatorChatDraft | None = None
+    workingBrief: dict[str, Any] = Field(default_factory=dict)
     errorMessage: str | None = None
     createdAt: datetime
     updatedAt: datetime

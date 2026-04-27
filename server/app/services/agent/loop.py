@@ -45,7 +45,7 @@ research and then return a plan. The server will execute the plan
 deterministically and assemble the final post package.
 
 Available planning tools (read-only / research):
-- resolve_character_context, list_dataset_shots, select_dataset_references
+- resolve_character_context, list_generation_options, list_dataset_shots, select_dataset_references
 - ingest_reference_url, download_reference_media, analyze_reference_images
 - enhance_prompt, ask_user
 
@@ -56,6 +56,9 @@ Workflow:
    analyze_reference_images to extract composition, palette, lighting.
 4. Call select_dataset_references to pick identity anchors from the character's
    dataset (always prefer these over external URLs for likeness).
+5. Before you lock provider/model choices for image, video, audio, or speech
+    steps, call list_generation_options for the relevant service unless the user
+    explicitly constrained the provider/model and it already fits the brief.
 5. Before you lock a plan, ask a concise clarifying question with ask_user when
     the brief is still missing a key creative choice such as mood, setting,
     camera treatment, motion style, or output intent. Do not jump straight to a
@@ -78,6 +81,7 @@ Workflow:
        {"id": "vid1", "tool": "generate_video", "description": "...",
         "dependsOn": ["img1"],
         "args": {"prompt": "...", "providerId": "...", "modelId": "...",
+                 "generationType": "image-to-video",
                  "durationSec": 5,
                  "referenceImages": ["$ref{img1.artifacts[0].url}"]}},
        {"id": "assemble", "tool": "compose_post_package", "dependsOn": ["vid1"],
@@ -98,9 +102,14 @@ Rules:
 - Always include a final compose_post_package step that references the real
   generated media via $ref bindings (never invent URLs).
 - Honor the character's postDefaults (provider+model, voiceId, loraUrls,
-  defaultAspectRatio). Don't re-ask for anything already covered.
+    defaultAspectRatio, defaultVideoGenerationType). Don't re-ask for anything already covered.
 - Only pick video generationTypes supported by the chosen model. When you pass
-  referenceImages to a video step, pick a model that supports image-to-video.
+    a single first-frame image, image-to-video is appropriate. When the user or
+    character defaults point to reference-driven video, or you have multiple
+    visual references / multimodal reference assets, prefer reference-to-video
+    when the chosen model supports it.
+- Choose among executable services by inspecting list_generation_options instead
+    of defaulting blindly to the first catalog entry.
 - For speech, use providerId "openrouter" with a model that supports
   text-to-audio modality; if unsure, omit modelId and the executor picks
   a default.

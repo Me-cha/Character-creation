@@ -19,6 +19,7 @@ from ..clients.gemini_tts import geminiTtsClient
 from ..clients.openai_images import openaiImageClient
 from ..clients.openai_tts import openaiTtsClient
 from ..clients.openrouter_audio import openrouterAudioClient
+from ..clients.openrouter_video import openrouterVideoClient
 from ..config import get_settings
 from ..db.mongo import get_db
 from ..models.common import Artifact, now_utc
@@ -75,7 +76,11 @@ def _select_client(provider_id: str, service: str):
     if provider_id == "openai":
         return openaiImageClient
     if provider_id == "openrouter":
-        return openrouterAudioClient
+        if service == "video":
+            return openrouterVideoClient
+        raise ProviderError(
+            f"No {service} client registered for OpenRouter generations yet."
+        )
     if provider_id == "grok":
         # Grok image routed through fal or xAI REST. We fall back to fal if the
         # model id is a fal path; otherwise we'd need an xAI adapter.

@@ -20,6 +20,10 @@ export interface CharacterPostDefaults {
   imageModelId?: string;
   videoProviderId?: string;
   videoModelId?: string;
+  defaultVideoGenerationType?:
+    | "text-to-video"
+    | "image-to-video"
+    | "reference-to-video";
   audioProviderId?: string;
   audioModelId?: string;
   speechProviderId?: string;

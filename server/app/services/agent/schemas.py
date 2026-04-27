@@ -142,5 +142,5 @@ class AgentEvent(BaseModel):
     createdAt: datetime = Field(default_factory=now_utc)
 
 
-DEFAULT_AGENT_LLM_MODEL = "google/gemini-3.1-pro-preview"
+DEFAULT_AGENT_LLM_MODEL = "xiaomi/mimo-v2-omni"
 DEFAULT_VISION_LLM_MODEL = "google/gemini-2.5-pro"

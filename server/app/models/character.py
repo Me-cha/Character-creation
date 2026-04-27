@@ -12,6 +12,9 @@ class CharacterPostDefaults(BaseModel):
     imageModelId: str | None = None
     videoProviderId: str | None = None
     videoModelId: str | None = None
+    defaultVideoGenerationType: Literal[
+        "text-to-video", "image-to-video", "reference-to-video"
+    ] | None = None
     audioProviderId: str | None = None
     audioModelId: str | None = None
     speechProviderId: str | None = None

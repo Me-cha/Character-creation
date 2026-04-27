@@ -96,7 +96,7 @@ function defaultAgentModel(): string {
   const preferred = models.find((model) =>
     (model.defaultForUseCases ?? []).includes("post-creator-agent"),
   );
-  return preferred?.id ?? models[0]?.id ?? "google/gemini-3.1-pro-preview";
+  return preferred?.id ?? models[0]?.id ?? "xiaomi/mimo-v2-omni";
 }
 
 function readThreadText(message: {
@@ -112,6 +112,27 @@ function readThreadText(message: {
     })
     .join("\n\n")
     .trim();
+}
+
+function firstExternalStoreMessage(
+  message: Parameters<typeof getExternalStoreMessages>[0],
+): PostCreatorChatMessage | undefined {
+  try {
+    for (const item of getExternalStoreMessages<PostCreatorChatMessage>(
+      message,
+    )) {
+      return item;
+    }
+  } catch {
+    return undefined;
+  }
+
+  return undefined;
+}
+
+function isFreeformAskUserChoice(choice: string): boolean {
+  const normalized = choice.trim().toLowerCase().replace(/\s+/g, "");
+  return normalized === "other" || normalized.includes("specify");
 }
 
 function convertChatMessage(
@@ -433,7 +454,7 @@ function AskUserCard({
 
 function UserMessageView() {
   const message = useAuiState((state) => state.message);
-  const source = getExternalStoreMessages<PostCreatorChatMessage>(message)[0];
+  const source = firstExternalStoreMessage(message);
   const text = source?.text || readThreadText(message);
 
   return (
@@ -451,7 +472,7 @@ function UserMessageView() {
 
 function AssistantMessageView() {
   const message = useAuiState((state) => state.message);
-  const source = getExternalStoreMessages<PostCreatorChatMessage>(message)[0];
+  const source = firstExternalStoreMessage(message);
   const text =
     source?.text || readThreadText(message) || "Working on your post...";
   const isRunning = message.status.type === "running";
@@ -628,35 +649,22 @@ function ConfirmationCard({
 
 function EmptyState() {
   return (
-    <div className="mx-auto flex w-full max-w-2xl flex-col gap-5 rounded-4xl border border-white/10 bg-white/3 px-6 py-8 text-left shadow-[0_24px_80px_rgba(0,0,0,0.28)] backdrop-blur-xl sm:px-8">
-      <div className="inline-flex w-fit items-center gap-2 rounded-full border border-cyan-400/20 bg-cyan-500/10 px-3 py-1 text-[11px] uppercase tracking-[0.28em] text-cyan-200">
-        <Sparkles className="h-3.5 w-3.5" />
-        Post Agent
+    <div className="flex max-w-3xl gap-3">
+      <div className="mt-1 flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-white/10 bg-white/5 text-neutral-300">
+        <Bot className="h-4 w-4" />
       </div>
-      <div>
-        <h2 className="text-2xl font-medium tracking-tight text-white">
-          Start a post thread
-        </h2>
-        <p className="mt-2 max-w-xl text-sm leading-7 text-neutral-400">
-          Give the agent the format, channel, goal, and any hard constraints you
-          already know.
+      <div className="min-w-0 flex-1 rounded-3xl border border-white/10 bg-white/4 px-5 py-4 shadow-[0_24px_80px_rgba(0,0,0,0.24)] backdrop-blur-xl sm:px-6 sm:py-5">
+        <div className="mb-2 flex items-center gap-2 text-[11px] uppercase tracking-[0.28em] text-neutral-500">
+          Assistant
+        </div>
+        <div className="text-[15px] leading-7 text-neutral-100">
+          Hey. What do you want to build today?
+        </div>
+        <p className="mt-2 max-w-2xl text-sm leading-7 text-neutral-400">
+          You can keep it short. Say something like “help me plan a cinematic
+          teaser for Myra” or “write an Instagram carousel launch” and I’ll take
+          it from there.
         </p>
-      </div>
-      <div className="grid gap-2 sm:grid-cols-2">
-        <ThreadPrimitive.Suggestion
-          prompt="Create a 3-slide Instagram carousel announcing a new character drop with a warm, premium tone."
-          send
-          className="rounded-2xl border border-white/10 bg-black/20 px-4 py-3 text-left text-sm leading-6 text-neutral-200 transition hover:border-white/20 hover:bg-white/6"
-        >
-          Instagram carousel launch
-        </ThreadPrimitive.Suggestion>
-        <ThreadPrimitive.Suggestion
-          prompt="Plan a short cinematic reel teasing a LoRA release, with a hook, caption, and image prompts."
-          send
-          className="rounded-2xl border border-white/10 bg-black/20 px-4 py-3 text-left text-sm leading-6 text-neutral-200 transition hover:border-white/20 hover:bg-white/6"
-        >
-          Cinematic reel teaser
-        </ThreadPrimitive.Suggestion>
       </div>
     </div>
   );
@@ -699,7 +707,7 @@ function ComposerShell({
           rows={3}
           submitMode="enter"
           disabled={loadingSession || sending || isSessionRunning}
-          placeholder="Send a message..."
+          placeholder="Say hey or describe what you want to build today..."
           className="min-h-24 w-full resize-none bg-transparent px-2 py-2 text-[15px] leading-7 text-neutral-100 outline-none placeholder:text-neutral-500"
         />
 
@@ -1118,6 +1126,11 @@ export function PostCreatorPage({
 
   const handleAskUserChoice = useCallback(
     (choice: string) => {
+      if (isFreeformAskUserChoice(choice)) {
+        composerRef.current?.focus();
+        return;
+      }
+
       void sendSessionMessage(choice);
     },
     [sendSessionMessage],

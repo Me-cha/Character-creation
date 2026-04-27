@@ -184,7 +184,11 @@ def _model_target(provider_id: str | None, model_id: str | None) -> str:
         return f"{provider_id} / {model_id}"
     if provider_id:
         return f"{provider_id} / (default model)"
-    return "(not specified)"
+    return "(planner chooses best fit)"
+
+
+def _generation_type_target(value: str | None) -> str:
+    return value or "(planner chooses best fit)"
 
 
 def _build_user_message(
@@ -224,6 +228,7 @@ def _build_user_message(
             f"personaOverride: {req.personaOverride or '(none)'}",
             f"targetImage: {_model_target(req.targetImageProviderId, req.targetImageModelId)}",
             f"targetVideo: {_model_target(req.targetVideoProviderId, req.targetVideoModelId)}",
+            f"targetVideoGenerationType: {_generation_type_target(req.targetVideoGenerationType)}",
             f"targetSpeech: {_model_target(req.speechProviderId, req.speechModelId)}",
             f"targetSpeechVoice: {req.speechVoiceId or '(not specified)'}",
             "",
@@ -397,20 +402,50 @@ def _resolve_catalog_selection(
     catalog: dict[str, Any],
     provider_id: str | None = None,
     model_id: str | None = None,
+    *,
+    fallback_to_first: bool = True,
 ) -> tuple[dict[str, Any] | None, dict[str, Any] | None]:
     providers = catalog.get("providers", [])
     if not providers:
         return None, None
     provider = next((item for item in providers if item["id"] == provider_id), None)
-    if provider is None:
+    if provider is None and model_id:
+        provider = next(
+            (
+                item
+                for item in providers
+                if any(model.get("id") == model_id for model in item.get("models", []))
+            ),
+            None,
+        )
+    if provider is None and fallback_to_first:
         provider = providers[0]
+    if provider is None:
+        return None, None
     models = provider.get("models", [])
     if not models:
         return provider, None
     model = next((item for item in models if item["id"] == model_id), None)
-    if model is None:
+    if model is None and fallback_to_first:
         model = models[0]
     return provider, model
+
+
+def _resolve_generation_type(
+    model: dict[str, Any] | None,
+    preferred: str | None,
+) -> str | None:
+    if model is None:
+        return preferred
+    supported = model.get("supportsGenerationTypes") or []
+    if preferred and preferred in supported:
+        return preferred
+    default_generation_type = model.get("defaultGenerationType")
+    if default_generation_type in supported:
+        return str(default_generation_type)
+    if supported:
+        return str(supported[0])
+    return preferred
 
 
 def _default_voice_id(model: dict[str, Any] | None) -> str | None:
@@ -515,13 +550,19 @@ def _build_draft_summary(
     character: CharacterInput | None,
 ) -> str:
     deliverable_label = _deliverable_label(draft.deliverable)
-    visual_label = f"{_label(visual_provider, 'Default provider')} / {_label(visual_model, 'Default model')}"
+    visual_label = f"{_label(visual_provider, 'Auto-select provider')} / {_label(visual_model, 'best-fit model')}"
+    video_mode_text = (
+        f" via {draft.targetVideoGenerationType}"
+        if draft.targetVideoGenerationType
+        and DELIVERABLE_HINTS.get(draft.deliverable, {}).get("primaryService") == "video"
+        else ""
+    )
     speech_text = "without a speech pass"
     if draft.speechEnabled:
         voice_text = f" with voice {draft.speechVoiceId}" if draft.speechVoiceId else ""
         speech_text = (
-            f"and {_label(speech_provider, 'Default provider')} / "
-            f"{_label(speech_model, 'Default model')}{voice_text} for voice"
+            f"and {_label(speech_provider, 'Auto-select provider')} / "
+            f"{_label(speech_model, 'best-fit model')}{voice_text} for voice"
         )
     references = _reference_summary(
         dataset_doc,
@@ -530,7 +571,7 @@ def _build_draft_summary(
         bool(character),
     )
     return (
-        f"{deliverable_label} using {visual_label} {speech_text}. "
+        f"{deliverable_label} using {visual_label}{video_mode_text} {speech_text}. "
         f"References: {references}."
     )
 
@@ -611,16 +652,19 @@ def _draft_from_message(
         load_image_catalog(),
         defaults.imageProviderId,
         defaults.imageModelId,
+        fallback_to_first=False,
     )
     video_provider, video_model = _resolve_catalog_selection(
         load_video_catalog(),
         defaults.videoProviderId,
         defaults.videoModelId,
+        fallback_to_first=False,
     )
     speech_provider, speech_model = _resolve_catalog_selection(
         load_speech_catalog(),
         defaults.speechProviderId,
         defaults.speechModelId,
+        fallback_to_first=False,
     )
     llm_catalog = load_llm_catalog()
     llm_provider = next(
@@ -656,6 +700,10 @@ def _draft_from_message(
         targetImageModelId=image_model.get("id") if image_model else None,
         targetVideoProviderId=video_provider.get("id") if video_provider else None,
         targetVideoModelId=video_model.get("id") if video_model else None,
+        targetVideoGenerationType=_resolve_generation_type(
+            video_model,
+            defaults.defaultVideoGenerationType,
+        ),
         referenceUrls=_extract_urls(content),
         referenceAssetUrls=_auto_reference_asset_urls(dataset_doc),
         loraUrls=_dedupe(selected_lora_urls),
@@ -1075,6 +1123,7 @@ def _request_from_draft(
         targetImageModelId=draft.targetImageModelId,
         targetVideoProviderId=draft.targetVideoProviderId,
         targetVideoModelId=draft.targetVideoModelId,
+        targetVideoGenerationType=draft.targetVideoGenerationType,
         referenceUrls=draft.referenceUrls,
         referenceAssetUrls=draft.referenceAssetUrls,
         referenceImages=draft.referenceImages,

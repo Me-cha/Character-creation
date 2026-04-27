@@ -62,6 +62,11 @@ export interface PostCreatorChatDraft {
   targetImageModelId?: string | null;
   targetVideoProviderId?: string | null;
   targetVideoModelId?: string | null;
+  targetVideoGenerationType?:
+    | "text-to-video"
+    | "image-to-video"
+    | "reference-to-video"
+    | null;
   referenceUrls: string[];
   referenceAssetUrls: string[];
   referenceImages: string[];

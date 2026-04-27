@@ -234,7 +234,7 @@ export function defaultAgentModelId(models: AgentModelOption[]): string {
   const preferred = models.find((m) =>
     (m.defaultForUseCases ?? []).includes("post-creator-agent"),
   );
-  return preferred?.id ?? models[0]?.id ?? "google/gemini-3.1-pro-preview";
+  return preferred?.id ?? models[0]?.id ?? "xiaomi/mimo-v2-omni";
 }
 
 export function extractUrls(text: string): string[] {

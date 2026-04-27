@@ -39,8 +39,17 @@
           ],
           "supportsTools": true,
           "supportsVision": true,
-          "defaultForUseCases": ["post-creator-agent"],
           "defaultTemperature": 0.35,
+          "maxCompletionTokens": 2048
+        },
+        {
+          "id": "xiaomi/mimo-v2-omni",
+          "label": "MiMo V2 Omni",
+          "description": "Xiaomi MiMo V2 Omni on OpenRouter with strong agentic capability, native multimodal input handling, and tool use for post-creator runs.",
+          "supportsUseCases": ["post-creator-agent"],
+          "supportsTools": true,
+          "defaultForUseCases": ["post-creator-agent"],
+          "defaultTemperature": 0.3,
           "maxCompletionTokens": 2048
         },
         {

@@ -21,6 +21,7 @@ class PostCreatorRequest(BaseModel):
     targetImageModelId: str | None = None
     targetVideoProviderId: str | None = None
     targetVideoModelId: str | None = None
+    targetVideoGenerationType: GenerationType | None = None
     referenceUrls: list[str] = Field(default_factory=list)
     referenceAssetUrls: list[str] = Field(default_factory=list)
     referenceImages: list[str] = Field(default_factory=list)
@@ -99,6 +100,7 @@ class PostCreatorChatDraft(BaseModel):
     targetImageModelId: str | None = None
     targetVideoProviderId: str | None = None
     targetVideoModelId: str | None = None
+    targetVideoGenerationType: GenerationType | None = None
     referenceUrls: list[str] = Field(default_factory=list)
     referenceAssetUrls: list[str] = Field(default_factory=list)
     referenceImages: list[str] = Field(default_factory=list)

@@ -20,24 +20,24 @@ pip install -r requirements.txt
 python -m uvicorn app.main:app --reload --port 8000
 ```
 
-Or from `creative-studio/`: `npm run dev` (boots backend + frontend concurrently).
+Or from `client/`: `npm run dev` (boots backend + frontend concurrently).
 
 ## Environment
 
 Reads `server/.env`.
 
-| Var                  | Purpose                                                        |
-| -------------------- | -------------------------------------------------------------- |
-| `MONGODB_URI`        | Mongo connection string                                        |
-| `MONGODB_DB`         | DB name (default `ai_persona_studio`)                          |
-| `FAL_KEY`            | fal.ai key (video, image-edit, LoRA training)                  |
-| `GEMINI_API_KEY`     | Google Gemini image models                                     |
-| `OPENAI_API_KEY`     | OpenAI image models                                            |
-| `XAI_API_KEY`        | xAI Grok (if not routed through fal)                           |
-| `OPENROUTER_API_KEY` | Prompt enhancement LLMs                                        |
-| `WORKSPACE_ROOT`     | Absolute path to repo root (auto-detected if blank)            |
-| `OUTPUT_DIR`         | Defaults to `<workspace>/output`                               |
-| `DATASETS_DIR`       | Defaults to `<workspace>/datasets`                             |
-| `PROVIDERS_DIR`      | Defaults to `<workspace>/creative-studio/src/config/providers` |
-| `LOGS_DIR`           | Defaults to `server/logs`                                      |
-| `MAX_UPLOAD_MB`      | Dataset archive part size (default 900)                        |
+| Var                  | Purpose                                               |
+| -------------------- | ----------------------------------------------------- |
+| `MONGODB_URI`        | Mongo connection string                               |
+| `MONGODB_DB`         | DB name (default `ai_persona_studio`)                 |
+| `FAL_KEY`            | fal.ai key (video, image-edit, LoRA training)         |
+| `GEMINI_API_KEY`     | Google Gemini image models                            |
+| `OPENAI_API_KEY`     | OpenAI image models                                   |
+| `XAI_API_KEY`        | xAI Grok (if not routed through fal)                  |
+| `OPENROUTER_API_KEY` | Prompt enhancement LLMs                               |
+| `WORKSPACE_ROOT`     | Absolute path to repo root (auto-detected if blank)   |
+| `OUTPUT_DIR`         | Defaults to `<workspace>/output`                      |
+| `DATASETS_DIR`       | Defaults to `<workspace>/datasets`                    |
+| `PROVIDERS_DIR`      | Defaults to `<workspace>/client/src/config/providers` |
+| `LOGS_DIR`           | Defaults to `server/logs`                             |
+| `MAX_UPLOAD_MB`      | Dataset archive part size (default 900)               |

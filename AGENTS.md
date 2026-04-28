@@ -2,10 +2,10 @@
 
 ## Workspace Map
 
-- `creative-studio/` is the React 19 + Vite 6 + TypeScript client.
+- `client/` is the React 19 + Vite 6 + TypeScript client.
 - `server/` is the FastAPI + Motor backend.
 - `datasets/` and `output/` are shared repo-root storage used by the app.
-- Provider catalogs live in `creative-studio/src/config/providers/` and are read by both runtimes.
+- Provider catalogs live in `client/src/config/providers/` and are read by both runtimes.
 
 ## Operating Rules
 
@@ -17,15 +17,15 @@
 
 ## Validation
 
-- Frontend build: `cd creative-studio && npm run build`
-- Frontend typecheck: `cd creative-studio && npm run lint`
+- Frontend build: `cd client && npm run build`
+- Frontend typecheck: `cd client && npm run lint`
 - Backend quick validation: `cd server && python3 -m py_compile <touched files>`
-- Full local dev: `cd creative-studio && npm run dev`
+- Full local dev: `cd client && npm run dev`
 
 ## Progressive Disclosure
 
 - Use this file for repo-wide rules only.
 - If you are editing backend files, also load `server/AGENTS.md`, `server/CLAUDE.md`, or `server/llms.txt`.
-- If you are editing frontend files, also load `creative-studio/AGENTS.md`, `creative-studio/CLAUDE.md`, or `creative-studio/llms.txt`.
+- If you are editing frontend files, also load `client/AGENTS.md`, `client/CLAUDE.md`, or `client/llms.txt`.
 - Use `.github/instructions/` and `.claude/rules/` for path-scoped guidance.
 - Use `.claude/skills/` for repeatable workflows and `.github/prompts/*.prompt.md` for single-task slash commands.

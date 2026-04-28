@@ -2,8 +2,8 @@
 
 ## Frontend
 
-- Build: `cd creative-studio && npm run build`
-- TypeScript check: `cd creative-studio && npm run lint`
+- Build: `cd client && npm run build`
+- TypeScript check: `cd client && npm run lint`
 
 ## Backend
 

@@ -47,11 +47,11 @@ Short inventory so the plan reuses, not rebuilds.
 - [models/character.py](../../server/app/models/character.py) — `CharacterInput` already has `postDefaults` (image/video/speech provider+model, voiceId, loraUrls).
 - `db.post_creator_chat_sessions` — chat state with `draft` + `messages` + status machine `idle | awaiting_confirmation | running | completed | failed`.
 
-### Frontend ([creative-studio/src/](../../creative-studio/src/))
+### Frontend ([client/src/](../../client/src/))
 
-- [features/post-creator/pages/PostCreatorPage.tsx](../../creative-studio/src/features/post-creator/pages/PostCreatorPage.tsx)
-- [features/post-creator/services/postCreatorService.ts](../../creative-studio/src/features/post-creator/services/postCreatorService.ts)
-- [api/postCreator.ts](../../creative-studio/src/api/postCreator.ts)
+- [features/post-creator/pages/PostCreatorPage.tsx](../../client/src/features/post-creator/pages/PostCreatorPage.tsx)
+- [features/post-creator/services/postCreatorService.ts](../../client/src/features/post-creator/services/postCreatorService.ts)
+- [api/postCreator.ts](../../client/src/api/postCreator.ts)
 
 ### Gaps vs. the agent vision
 
@@ -595,7 +595,7 @@ The frontend stores these into the Zustand store and renders a step timeline.
 
 ## 12. Frontend changes
 
-Feature: [creative-studio/src/features/post-creator/](../../creative-studio/src/features/post-creator/).
+Feature: [client/src/features/post-creator/](../../client/src/features/post-creator/).
 
 ### 12.1 Layout
 
@@ -661,7 +661,7 @@ Following the repo's `full-stack-validation` skill.
 
 ### 14.3 Frontend
 
-- `cd creative-studio && npm run build` — type-check + bundle.
+- `cd client && npm run build` — type-check + bundle.
 - Manual: run `npm run dev`, open Post Creator, submit the canonical example from §3, watch the timeline populate.
 
 ### 14.4 Backend quick-check
@@ -759,7 +759,7 @@ server/app/
     post_creator.py                          # + PostRunPlan, AgentStep, AgentEvent, PostPackage
   db/mongo.py                                # + post_runs, post_packages indexes
 
-creative-studio/src/
+client/src/
   features/post-creator/
     pages/PostCreatorPage.tsx                # restructure to two-column agent workspace
     components/AgentStepCard.tsx             # new

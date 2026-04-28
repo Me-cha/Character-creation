@@ -10,7 +10,7 @@
 ## Validation commands
 
 - Backend compile: `cd server && python3 -m py_compile app/services/dataset_builder.py app/routers/datasets.py app/services/lora_trainer.py scripts/seed_local.py`
-- Frontend build when dataset UI changes: `cd creative-studio && npm run build`
+- Frontend build when dataset UI changes: `cd client && npm run build`
 - Refresh seeded local state if needed: `cd server && python3 -m scripts.seed_local`
 
 ## Data checks

@@ -1,4 +1,4 @@
-"""Load provider catalogs from the shared JSON files under creative-studio/src/config/providers.
+"""Load provider catalogs from the shared JSON files under client/src/config/providers.
 Single source of truth for frontend and backend.
 """
 

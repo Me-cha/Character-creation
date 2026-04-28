@@ -1,6 +1,6 @@
 # AI Persona Studio
 
-> Full-stack media studio with a React/Vite client in `creative-studio/`, a FastAPI backend in `server/`, and shared repo-root storage in `datasets/` and `output/`.
+> Full-stack media studio with a React/Vite client in `client/`, a FastAPI backend in `server/`, and shared repo-root storage in `datasets/` and `output/`.
 
 Use this file as the shortest routing map for language models. Start with the core docs, then move to the relevant folder root.
 
@@ -12,7 +12,7 @@ Use this file as the shortest routing map for language models. Start with the co
 
 ## Folder Roots
 
-- [creative-studio/llms.txt](./creative-studio/llms.txt): Frontend commands, source-of-truth files, and UI/provider-catalog guidance.
+- [client/llms.txt](./client/llms.txt): Frontend commands, source-of-truth files, and UI/provider-catalog guidance.
 - [server/llms.txt](./server/llms.txt): Backend commands, runtime code paths, and dataset/LoRA conventions.
 
 ## AI Customization

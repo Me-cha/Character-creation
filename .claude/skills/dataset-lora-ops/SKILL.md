@@ -21,7 +21,7 @@ argument-hint: "character, dataset path, or issue to investigate"
    - `datasets/<Character>/zip/<trigger>_dataset.zip`
    - `datasets/<Character>/Lora/`
 3. If behavior changes, update the full slice together: [dataset builder](../../../server/app/services/dataset_builder.py), [dataset router](../../../server/app/routers/datasets.py), [LoRA trainer](../../../server/app/services/lora_trainer.py), and [seed script](../../../server/scripts/seed_local.py).
-4. If UI payload or display changes, also update [dataset API types](../../../creative-studio/src/api/datasets.ts) and the [dataset page](../../../creative-studio/src/features/datasets/pages/DatasetDetailPage.tsx).
+4. If UI payload or display changes, also update [dataset API types](../../../client/src/api/datasets.ts) and the [dataset page](../../../client/src/features/datasets/pages/DatasetDetailPage.tsx).
 5. Validate with the commands in [checks](./references/checks.md).
 
 ## Output

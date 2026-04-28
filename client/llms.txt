@@ -1,6 +1,6 @@
 # AI Persona Studio Frontend
 
-> React 19 + Vite 6 + TypeScript client under `creative-studio/`. It renders the studio UI, datasets UI, and provider-driven controls, while delegating persistence and secrets to the backend.
+> React 19 + Vite 6 + TypeScript client under `client/`. It renders the studio UI, datasets UI, and provider-driven controls, while delegating persistence and secrets to the backend.
 
 Use this file before broad frontend exploration. It routes to the main commands, source-of-truth files, and cross-stack seams.
 

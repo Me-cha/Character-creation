@@ -3,7 +3,7 @@
 ## Always-on
 
 - `AGENTS.md` at the repo root for shared cross-agent guidance.
-- Folder-root `AGENTS.md` files for progressive disclosure in `server/` and `creative-studio/`.
+- Folder-root `AGENTS.md` files for progressive disclosure in `server/` and `client/`.
 - `CLAUDE.md` files import nearby `AGENTS.md` files instead of duplicating them.
 
 ## Path-scoped

@@ -6,7 +6,7 @@ Status: Proposed
 
 ## 1. Objective
 
-Move the full provider/model/parameter catalog (image, video, audio, speech, LLM) from the frontend (`creative-studio/src/config/providers/*.json`) to the backend as a single source of truth, expose it via a versioned HTTP API, and refactor both runtimes around two factories:
+Move the full provider/model/parameter catalog (image, video, audio, speech, LLM) from the frontend (`client/src/config/providers/*.json`) to the backend as a single source of truth, expose it via a versioned HTTP API, and refactor both runtimes around two factories:
 
 - **Provider client factory** — dispatches a provider id + service to a concrete API client.
 - **Generation service factory** — dispatches a service mode (image / video / audio / speech / llm) to the matching orchestrator.
@@ -17,7 +17,7 @@ The frontend must fetch all catalog data (providers, models, task types, paramet
 
 ### Backend
 
-- [server/app/providers/catalog.py](server/app/providers/catalog.py) loads JSON from `providers_dir`, which currently points to `creative-studio/src/config/providers/`.
+- [server/app/providers/catalog.py](server/app/providers/catalog.py) loads JSON from `providers_dir`, which currently points to `client/src/config/providers/`.
 - [server/app/routers/providers.py](server/app/routers/providers.py) exposes `GET /providers/{domain}` for `image | video | audio | speech | llm | media`, returning the shared catalog directly.
 - [server/app/services/generation_runtime.py](server/app/services/generation_runtime.py) contains an ad-hoc `_select_client(provider_id, service)` switch and a `_catalog_for(service)` switch.
 - Clients under [server/app/clients/](server/app/clients/) implement the `GenerationClient` protocol ad-hoc, one module per provider, exported as module-level singletons (`falClient`, `geminiClient`, etc.).
@@ -25,10 +25,10 @@ The frontend must fetch all catalog data (providers, models, task types, paramet
 
 ### Frontend
 
-- [creative-studio/src/config/providers/index.ts](creative-studio/src/config/providers/index.ts) statically imports five JSON files and exports merged catalogs + `llmProviderCatalog`.
-- [creative-studio/src/features/studio/services/providerCatalogRegistry.ts](creative-studio/src/features/studio/services/providerCatalogRegistry.ts) constructs `ProviderCatalogRegistry` singletons at module load.
-- [creative-studio/src/features/studio/store/studioStores.ts](creative-studio/src/features/studio/store/studioStores.ts) builds Zustand stores from those registries synchronously at module load.
-- [creative-studio/src/features/settings/pages/SettingsPage.tsx](creative-studio/src/features/settings/pages/SettingsPage.tsx) iterates `mediaProviderCatalog` + `llmProviderCatalog` directly.
+- [client/src/config/providers/index.ts](client/src/config/providers/index.ts) statically imports five JSON files and exports merged catalogs + `llmProviderCatalog`.
+- [client/src/features/studio/services/providerCatalogRegistry.ts](client/src/features/studio/services/providerCatalogRegistry.ts) constructs `ProviderCatalogRegistry` singletons at module load.
+- [client/src/features/studio/store/studioStores.ts](client/src/features/studio/store/studioStores.ts) builds Zustand stores from those registries synchronously at module load.
+- [client/src/features/settings/pages/SettingsPage.tsx](client/src/features/settings/pages/SettingsPage.tsx) iterates `mediaProviderCatalog` + `llmProviderCatalog` directly.
 - No frontend provider-catalog API client is in use yet; the studio still reads the shared JSON catalogs directly.
 
 ### Gaps vs. goal
@@ -68,7 +68,7 @@ The catalog schema no longer carries browser env-key metadata; provider API key 
 ```
 server/app/providers/
   __init__.py
-  catalog/                     # JSON catalogs (moved from creative-studio)
+  catalog/                     # JSON catalogs (moved from client)
   schema.py                    # Pydantic models
   catalog.py                   # load + validate + hash + cache
   registry.py                  # ProviderClientRegistry  (new)
@@ -103,7 +103,7 @@ ProviderClientRegistry.register("fal", ["image", "video", "audio", "speech"], fa
 ### 3.4 Frontend: runtime-loaded catalog
 
 ```
-creative-studio/src/
+client/src/
   api/providers.ts                     # typed client for /providers/*
   features/providers/
     hooks/useProviderCatalog.ts        # TanStack Query hook → bundle endpoint
@@ -147,7 +147,7 @@ Key changes:
 
 ### Phase 2 — Move catalog files
 
-7. Move `creative-studio/src/config/providers/*.json` → `server/app/providers/catalog/`.
+7. Move `client/src/config/providers/*.json` → `server/app/providers/catalog/`.
 8. Update `config.providers_dir` default to `_SERVER_ROOT / "app" / "providers" / "catalog"`.
 9. Delete frontend JSON imports once (8) lands; temporarily leave the `index.ts` file empty with a deprecation comment to avoid breaking build until Phase 3 completes.
 
@@ -238,7 +238,7 @@ Rollback: each phase is independent; reverting Phase 4 restores JSON imports fro
 
 ## 9. Acceptance Criteria
 
-- No provider/model literal exists in `creative-studio/src/` (grep `fal-ai/|models/gemini-|openai|grok-imagine` in `src/` returns only type definitions and helper utilities).
+- No provider/model literal exists in `client/src/` (grep `fal-ai/|models/gemini-|openai|grok-imagine` in `src/` returns only type definitions and helper utilities).
 - `GET /providers/catalog` returns a valid bundle for image, video, audio, speech, and llm domains; schema matches Pydantic models; ETag honoured.
 - Backend provider dispatch routes exclusively through `ProviderClientRegistry`; `_select_client` is removed.
 - `GenerationServiceFactory.build(service)` handles all current service modes and is the only entry point from `routers/generate.py`.
@@ -257,8 +257,8 @@ Rollback: each phase is independent; reverting Phase 4 restores JSON imports fro
 - [server/app/providers/catalog.py](server/app/providers/catalog.py)
 - [server/app/routers/providers.py](server/app/routers/providers.py)
 - [server/app/services/generation_runtime.py](server/app/services/generation_runtime.py)
-- [creative-studio/src/config/providers/index.ts](creative-studio/src/config/providers/index.ts)
-- [creative-studio/src/features/studio/services/providerCatalogRegistry.ts](creative-studio/src/features/studio/services/providerCatalogRegistry.ts)
-- [creative-studio/src/features/studio/store/studioStores.ts](creative-studio/src/features/studio/store/studioStores.ts)
-- [creative-studio/src/features/settings/pages/SettingsPage.tsx](creative-studio/src/features/settings/pages/SettingsPage.tsx)
-- [creative-studio/src/api/providers.ts](creative-studio/src/api/providers.ts)
+- [client/src/config/providers/index.ts](client/src/config/providers/index.ts)
+- [client/src/features/studio/services/providerCatalogRegistry.ts](client/src/features/studio/services/providerCatalogRegistry.ts)
+- [client/src/features/studio/store/studioStores.ts](client/src/features/studio/store/studioStores.ts)
+- [client/src/features/settings/pages/SettingsPage.tsx](client/src/features/settings/pages/SettingsPage.tsx)
+- [client/src/api/providers.ts](client/src/api/providers.ts)

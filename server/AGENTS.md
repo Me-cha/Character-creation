@@ -18,7 +18,7 @@
 - Keep shared storage rooted at the repo: `output/` and `datasets/`.
 - `db.lora_jobs` is a Mongo collection for job state; do not recreate a filesystem `lora_jobs/` cache.
 - When dataset or LoRA path conventions change, update the router, builder, trainer, seed script, and docs together.
-- Backend reads provider catalogs from `../creative-studio/src/config/providers/`; keep cross-runtime schema changes in sync.
+- Backend reads provider catalogs from `../client/src/config/providers/`; keep cross-runtime schema changes in sync.
 
 ## Validation
 

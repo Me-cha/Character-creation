@@ -1,6 +1,6 @@
 ---
-description: "Use when editing React, Vite, dataset UI, or provider catalog code under creative-studio/. Covers thin-client boundaries, shared catalog alignment, and validation commands."
-applyTo: "creative-studio/src/**/*.ts, creative-studio/src/**/*.tsx, creative-studio/src/**/*.css, creative-studio/package.json, creative-studio/**/*.md"
+description: "Use when editing React, Vite, dataset UI, or provider catalog code under client/. Covers thin-client boundaries, shared catalog alignment, and validation commands."
+applyTo: "client/src/**/*.ts, client/src/**/*.tsx, client/src/**/*.css, client/package.json, client/**/*.md"
 ---
 
 # Frontend Instructions
@@ -9,4 +9,4 @@ applyTo: "creative-studio/src/**/*.ts, creative-studio/src/**/*.tsx, creative-st
 - Shared provider catalog source lives in `src/config/providers/`; when the model shape changes, keep the catalog JSON, TS types, and matching backend runtime code aligned.
 - Prefer edits inside the owning feature slice under `src/features/` and typed clients under `src/api/`.
 - Dataset UI depends on backend-provided URLs (`imageUrl`, `characterSheetUrl`, archive endpoints). Keep the UI and payload types aligned with backend responses.
-- Validate frontend changes with `cd creative-studio && npm run build` and `cd creative-studio && npm run lint`.
+- Validate frontend changes with `cd client && npm run build` and `cd client && npm run lint`.

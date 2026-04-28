@@ -26,11 +26,7 @@ _PATH_DEFAULTS: dict[str, Path] = {
     "output_dir": _WORKSPACE_ROOT / "output",
     "datasets_dir": _WORKSPACE_ROOT / "datasets",
     "logs_dir": _SERVER_ROOT / "logs",
-    "providers_dir": _WORKSPACE_ROOT
-    / "creative-studio"
-    / "src"
-    / "config"
-    / "providers",
+    "providers_dir": _WORKSPACE_ROOT / "client" / "src" / "config" / "providers",
 }
 
 

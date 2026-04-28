@@ -2,7 +2,7 @@
 
 ## Scope
 
-- Applies to everything under `creative-studio/`.
+- Applies to everything under `client/`.
 - The frontend is a thin client over `/api/*`; backend owns secrets and long-running jobs.
 
 ## Key Files
@@ -21,5 +21,5 @@
 
 ## Validation
 
-- `cd creative-studio && npm run build`
-- `cd creative-studio && npm run lint`
+- `cd client && npm run build`
+- `cd client && npm run lint`

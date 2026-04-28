@@ -14,11 +14,11 @@ argument-hint: "provider, service mode, model, or catalog issue"
 
 ## Procedure
 
-1. Start from the [frontend map](../../../creative-studio/llms.txt) and [backend map](../../../server/llms.txt).
-2. Edit the shared catalog under `creative-studio/src/config/providers/`.
+1. Start from the [frontend map](../../../client/llms.txt) and [backend map](../../../server/llms.txt).
+2. Edit the shared catalog under `client/src/config/providers/`.
 3. If the catalog shape changes, update the corresponding TS types and backend runtime or client code listed in [sync map](./references/sync-map.md).
 4. Keep provider credentials server-side. Frontend provider metadata should stay UI-only.
-5. Validate with `cd creative-studio && npm run build` and targeted `cd server && python3 -m py_compile <touched files>`.
+5. Validate with `cd client && npm run build` and targeted `cd server && python3 -m py_compile <touched files>`.
 
 ## Output
 

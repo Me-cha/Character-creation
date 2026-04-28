@@ -11,4 +11,4 @@ Use the bundled UI/UX workflow in [PROMPT.md](./ui-ux-pro-max/PROMPT.md) and its
 1. Read the workflow document before acting.
 2. Treat its `python3 .../search.py ...` commands as the source of truth for design-system generation.
 3. Combine that workflow with [AGENTS.md](../../AGENTS.md) and [frontend instructions](../instructions/frontend.instructions.md) instead of inventing a new design process.
-4. If you implement UI changes, validate them with `cd creative-studio && npm run build`.
+4. If you implement UI changes, validate them with `cd client && npm run build`.

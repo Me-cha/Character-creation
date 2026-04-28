@@ -87,7 +87,10 @@ def _build_arguments(ctx: GenerationRequestCtx, endpoint: str) -> dict[str, Any]
     # image inputs
     if ctx.reference_images:
         if ctx.generation_type == "reference-to-video":
-            args["image_urls"] = list(ctx.reference_images)
+            if endpoint == "xai/grok-imagine-video/reference-to-video":
+                args["reference_image_urls"] = list(ctx.reference_images)
+            else:
+                args["image_urls"] = list(ctx.reference_images)
         else:
             args["image_url"] = ctx.reference_images[0]
             if len(ctx.reference_images) > 1:

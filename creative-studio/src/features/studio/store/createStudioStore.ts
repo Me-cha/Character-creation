@@ -57,6 +57,27 @@ function sanitizeHistory(history: HistoryItem[]): HistoryItem[] {
     .slice(0, 24);
 }
 
+function buildPersistedSnapshot(
+  state: StudioStoreState,
+): StudioPersistedState {
+  return {
+    prompt: state.prompt,
+    negativePrompt: state.negativePrompt,
+    providerId: state.providerId,
+    modelId: state.modelId,
+    generationType: state.generationType,
+    parameterValues: state.parameterValues,
+    apiKeys: state.apiKeys,
+    // Uploaded files should stay in-memory only; persisting data URLs quickly
+    // exhausts sessionStorage quota, especially in the video studio.
+    referenceImages: [],
+    resultArtifact: sanitizeArtifact(state.resultArtifact),
+    history: sanitizeHistory(state.history),
+    showByok: state.showByok,
+    showHistory: state.showHistory,
+  };
+}
+
 export interface StudioStoreState extends StudioPersistedState {
   error: string | null;
   negativePrompt: string;
@@ -254,20 +275,7 @@ export function createStudioStore({
       {
         name: storageKey,
         storage: createJSONStorage(() => sessionStorage),
-        partialize: (s) => ({
-          prompt: s.prompt,
-          negativePrompt: s.negativePrompt,
-          providerId: s.providerId,
-          modelId: s.modelId,
-          generationType: s.generationType,
-          parameterValues: s.parameterValues,
-          apiKeys: s.apiKeys,
-          referenceImages: s.referenceImages,
-          resultArtifact: s.resultArtifact,
-          history: s.history,
-          showByok: s.showByok,
-          showHistory: s.showHistory,
-        }),
+        partialize: (s) => buildPersistedSnapshot(s),
         merge: (persisted, current) => ({
           ...current,
           ...buildInitial(

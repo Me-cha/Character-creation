@@ -872,18 +872,14 @@
           ]
         },
         {
-          "id": "xai/grok-imagine-video",
-          "label": "Grok Imagine Video",
-          "description": "xAI Grok Imagine Video \u2014 supports T2V and I2V.",
-          "supportsGenerationTypes": ["text-to-video", "image-to-video"],
-          "defaultGenerationType": "text-to-video",
+          "id": "fal-ai/veo3.1/reference-to-video",
+          "label": "Veo 3.1 Reference to Video",
+          "description": "Google's Veo 3.1 reference-to-video endpoint on fal. Animate up to 3 reference images into a single 8s clip.",
+          "supportsGenerationTypes": ["reference-to-video"],
+          "defaultGenerationType": "reference-to-video",
           "imageInputs": {
-            "max": 1,
-            "requiredForTypes": ["image-to-video"]
-          },
-          "endpoints": {
-            "text-to-video": "xai/grok-imagine-video/text-to-video",
-            "image-to-video": "xai/grok-imagine-video/image-to-video"
+            "max": 3,
+            "requiredForTypes": ["reference-to-video"]
           },
           "parameters": [
             {
@@ -902,7 +898,7 @@
                   "label": "9:16"
                 }
               ],
-              "description": "Frame shape. Example: 16:9 for widescreen, 9:16 for TikTok/Reels, 1:1 for square posts. 'auto' lets the model pick based on the reference image."
+              "description": "Frame shape. Example: 16:9 for widescreen or 9:16 for TikTok/Reels."
             },
             {
               "key": "resolution",
@@ -918,9 +914,195 @@
                 {
                   "value": "1080p",
                   "label": "1080p"
+                },
+                {
+                  "value": "4k",
+                  "label": "4K"
+                }
+              ],
+              "description": "Output resolution. Higher values cost more and take longer."
+            },
+            {
+              "key": "duration",
+              "label": "Duration",
+              "type": "select",
+              "group": "size",
+              "defaultValue": "8s",
+              "options": [
+                {
+                  "value": "8s",
+                  "label": "8s"
+                }
+              ],
+              "description": "Clip length in seconds. This endpoint currently generates 8 second clips only."
+            },
+            {
+              "key": "generateAudio",
+              "label": "Generate Audio",
+              "type": "boolean",
+              "group": "quality",
+              "defaultValue": true,
+              "description": "Generate synchronized audio with the video."
+            },
+            {
+              "key": "autoFix",
+              "label": "Auto Fix",
+              "type": "boolean",
+              "group": "additional",
+              "defaultValue": false,
+              "description": "Automatically attempt to rewrite prompts that fail policy or validation checks."
+            },
+            {
+              "key": "safetyTolerance",
+              "label": "Safety Tolerance",
+              "type": "select",
+              "group": "additional",
+              "defaultValue": "4",
+              "options": [
+                {
+                  "value": "1",
+                  "label": "1"
+                },
+                {
+                  "value": "2",
+                  "label": "2"
+                },
+                {
+                  "value": "3",
+                  "label": "3"
+                },
+                {
+                  "value": "4",
+                  "label": "4"
+                },
+                {
+                  "value": "5",
+                  "label": "5"
+                },
+                {
+                  "value": "6",
+                  "label": "6"
+                }
+              ],
+              "description": "Content moderation strictness. 1 is the most strict and 6 is the least strict."
+            }
+          ]
+        },
+        {
+          "id": "xai/grok-imagine-video",
+          "label": "Grok Imagine Video",
+          "description": "xAI Grok Imagine Video — supports T2V, I2V, and reference-guided video.",
+          "supportsGenerationTypes": [
+            "text-to-video",
+            "image-to-video",
+            "reference-to-video"
+          ],
+          "defaultGenerationType": "text-to-video",
+          "imageInputs": {
+            "max": 7,
+            "requiredForTypes": ["image-to-video", "reference-to-video"]
+          },
+          "endpoints": {
+            "text-to-video": "xai/grok-imagine-video/text-to-video",
+            "image-to-video": "xai/grok-imagine-video/image-to-video",
+            "reference-to-video": "xai/grok-imagine-video/reference-to-video"
+          },
+          "parameters": [
+            {
+              "key": "aspectRatio",
+              "label": "Aspect Ratio",
+              "type": "select",
+              "group": "size",
+              "defaultValue": "16:9",
+              "appliesTo": ["text-to-video", "image-to-video"],
+              "options": [
+                {
+                  "value": "16:9",
+                  "label": "16:9"
+                },
+                {
+                  "value": "9:16",
+                  "label": "9:16"
+                }
+              ],
+              "description": "Frame shape. Example: 16:9 for widescreen, 9:16 for TikTok/Reels, 1:1 for square posts. 'auto' lets the model pick based on the reference image."
+            },
+            {
+              "key": "aspectRatio",
+              "label": "Aspect Ratio",
+              "type": "select",
+              "group": "size",
+              "defaultValue": "16:9",
+              "appliesTo": ["reference-to-video"],
+              "options": [
+                {
+                  "value": "16:9",
+                  "label": "16:9"
+                },
+                {
+                  "value": "4:3",
+                  "label": "4:3"
+                },
+                {
+                  "value": "3:2",
+                  "label": "3:2"
+                },
+                {
+                  "value": "1:1",
+                  "label": "1:1"
+                },
+                {
+                  "value": "2:3",
+                  "label": "2:3"
+                },
+                {
+                  "value": "3:4",
+                  "label": "3:4"
+                },
+                {
+                  "value": "9:16",
+                  "label": "9:16"
+                }
+              ],
+              "description": "Frame shape for Grok reference-to-video. Use @Image1, @Image2, etc. in the prompt to refer to uploaded references."
+            },
+            {
+              "key": "resolution",
+              "label": "Resolution",
+              "type": "select",
+              "group": "quality",
+              "defaultValue": "720p",
+              "appliesTo": ["text-to-video", "image-to-video"],
+              "options": [
+                {
+                  "value": "720p",
+                  "label": "720p"
+                },
+                {
+                  "value": "1080p",
+                  "label": "1080p"
                 }
               ],
               "description": "Output resolution. Higher values cost more and take longer. Example: 720p is cheap and fast, 1080p is high quality."
+            },
+            {
+              "key": "resolution",
+              "label": "Resolution",
+              "type": "select",
+              "group": "quality",
+              "defaultValue": "480p",
+              "appliesTo": ["reference-to-video"],
+              "options": [
+                {
+                  "value": "480p",
+                  "label": "480p"
+                },
+                {
+                  "value": "720p",
+                  "label": "720p"
+                }
+              ],
+              "description": "Output resolution for Grok reference-to-video."
             },
             {
               "key": "duration",
@@ -928,6 +1110,7 @@
               "type": "select",
               "group": "size",
               "defaultValue": "6",
+              "appliesTo": ["text-to-video", "image-to-video"],
               "options": [
                 {
                   "value": "6",
@@ -935,6 +1118,18 @@
                 }
               ],
               "description": "Clip length in seconds. Example: 5s for short action, 10s for a beat. Higher duration multiplies cost."
+            },
+            {
+              "key": "duration",
+              "label": "Duration (seconds)",
+              "type": "number",
+              "group": "size",
+              "defaultValue": 8,
+              "min": 1,
+              "max": 10,
+              "step": 1,
+              "appliesTo": ["reference-to-video"],
+              "description": "Video duration in seconds for Grok reference-to-video. Fal accepts integers from 1 to 10."
             },
             {
               "key": "negativePrompt",

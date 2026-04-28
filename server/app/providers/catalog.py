@@ -5,38 +5,34 @@ Single source of truth for frontend and backend.
 from __future__ import annotations
 
 import json
-from functools import lru_cache
 from typing import Any
 
 from ..config import get_settings
 
 
-@lru_cache(maxsize=1)
+_CATALOG_CACHE: dict[str, tuple[int, dict[str, Any]]] = {}
+
+
 def load_image_catalog() -> dict[str, Any]:
     return _load("imageProviders.json")
 
 
-@lru_cache(maxsize=1)
 def load_video_catalog() -> dict[str, Any]:
     return _load("videoProviders.json")
 
 
-@lru_cache(maxsize=1)
 def load_audio_catalog() -> dict[str, Any]:
     return _load("audioProviders.json")
 
 
-@lru_cache(maxsize=1)
 def load_speech_catalog() -> dict[str, Any]:
     return _load("speechProviders.json")
 
 
-@lru_cache(maxsize=1)
 def load_llm_catalog() -> dict[str, Any]:
     return _load("llmProviders.json")
 
 
-@lru_cache(maxsize=1)
 def load_media_catalog() -> dict[str, Any]:
     """Merged image + video catalog (shape matches frontend mediaProviderCatalog)."""
     merged: dict[str, Any] = {"providers": []}
@@ -92,5 +88,12 @@ def find_model(provider: dict[str, Any], model_id: str) -> dict[str, Any]:
 
 def _load(filename: str) -> dict[str, Any]:
     path = get_settings().providers_dir / filename
+    cache_key = str(path)
+    mtime_ns = path.stat().st_mtime_ns
+    cached = _CATALOG_CACHE.get(cache_key)
+    if cached and cached[0] == mtime_ns:
+        return cached[1]
     with path.open("r", encoding="utf-8") as fh:
-        return json.load(fh)
+        catalog = json.load(fh)
+    _CATALOG_CACHE[cache_key] = (mtime_ns, catalog)
+    return catalog

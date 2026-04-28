@@ -46,6 +46,43 @@ function getDefaultParameterValue(
   }
 }
 
+function isParameterValueCompatible(
+  parameter: ModelParameterDefinition,
+  value: ParameterValue | undefined,
+): value is ParameterValue {
+  if (value === undefined) {
+    return false;
+  }
+
+  switch (parameter.type) {
+    case "select":
+      return (
+        typeof value === "string" &&
+        !!parameter.options?.some((option) => option.value === value)
+      );
+    case "boolean":
+      return typeof value === "boolean";
+    case "number":
+      return (
+        typeof value === "number" &&
+        Number.isFinite(value) &&
+        (parameter.min === undefined || value >= parameter.min) &&
+        (parameter.max === undefined || value <= parameter.max)
+      );
+    case "media-list":
+      return (
+        Array.isArray(value) &&
+        value.every((item) => typeof item === "string") &&
+        (parameter.maxItems === undefined || value.length <= parameter.maxItems)
+      );
+    case "media":
+    case "text":
+      return typeof value === "string";
+    default:
+      return false;
+  }
+}
+
 export class ProviderCatalogRegistry {
   constructor(
     private readonly catalog: ProviderCatalog,
@@ -133,8 +170,13 @@ export class ProviderCatalogRegistry {
     return this.getVisibleParameters(model, generationType).reduce<
       Record<string, ParameterValue>
     >((accumulator, parameter) => {
-      accumulator[parameter.key] =
-        existingValues[parameter.key] ?? getDefaultParameterValue(parameter);
+      const existingValue = existingValues[parameter.key];
+      accumulator[parameter.key] = isParameterValueCompatible(
+        parameter,
+        existingValue,
+      )
+        ? existingValue
+        : getDefaultParameterValue(parameter);
       return accumulator;
     }, {});
   }

@@ -10,7 +10,7 @@ _temp
 __pycache__
 tmp/
 output/
-datasets/
+datasets-collection/
 
 logs/
 .venv/
